@@ -1,5 +1,6 @@
 ﻿using MauiApp1.Models;
 using MauiApp1.Services;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
@@ -27,8 +28,8 @@ namespace MauiApp1
         }
 
         /// <summary>
-        /// Pobiera z endpointu <c>api/Rosaries/user/{userId}/rosaries</c> listę róż różańcowych, do których należy lub którymi opiekuje się wskazany użytkownik.
-        /// W przypadku braku aktywnego tokenu JWT lub błędu połączenia zwraca pustą kolekcję <see cref="List{RosaryInfo}"/>.
+        /// Pobiera z endpointu <c>api/Rosaries/user/{userId}/rosaries</c> listę zatwierdzonych róż różańcowych, do których należy lub którymi opiekuje się wskazany użytkownik.
+        /// W przypadku braku aktywnego tokenu JWT, odpowiedzi 404 lub błędu połączenia zwraca pustą kolekcję <see cref="List{RosaryInfo}"/>.
         /// </summary>
         /// <param name="userId">Identyfikator zalogowanego użytkownika, którego grupy różańcowe mają zostać pobrane.</param>
         /// <returns>Lista obiektów <see cref="RosaryInfo"/> przypisanych do użytkownika lub pusta lista w razie niepowodzenia.</returns>
@@ -36,21 +37,57 @@ namespace MauiApp1
         {
             try
             {
-                // Adres Twojego API
                 string url = $"api/Rosaries/user/{userId}/rosaries";
 
-                // Pobranie i automatyczna deserializacja JSON do listy obiektów
                 if (string.IsNullOrEmpty(_authService.Token))
                 {
                     return new List<RosaryInfo>();
                 }
 
                 _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
-                var response = await _httpClient.GetFromJsonAsync<List<RosaryInfo>>(url);
+                var response = await _httpClient.GetAsync(url);
+                if (response.StatusCode == HttpStatusCode.NotFound || !response.IsSuccessStatusCode)
+                {
+                    return new List<RosaryInfo>();
+                }
 
-                return response ?? new List<RosaryInfo>();
+                var data = await response.Content.ReadFromJsonAsync<List<RosaryInfo>>();
+                return data ?? new List<RosaryInfo>();
             }
-            catch (Exception ex)
+            catch (Exception)
+            {
+                return new List<RosaryInfo>();
+            }
+        }
+
+        /// <summary>
+        /// Pobiera z endpointu <c>api/Rosaries/user/{userId}/pending-rosaries</c> listę róż różańcowych,
+        /// w których zgłoszenie wskazanego użytkownika oczekuje na akceptację zelatora.
+        /// </summary>
+        /// <param name="userId">Identyfikator zalogowanego użytkownika, którego oczekujące prośby mają zostać sprawdzone.</param>
+        /// <returns>Lista obiektów <see cref="RosaryInfo"/> oczekujących na zatwierdzenie lub pusta lista w przypadku ich braku bądź błędu sieci.</returns>
+        public async Task<List<RosaryInfo>> GetPendingUserRosariesAsync(int userId)
+        {
+            try
+            {
+                string url = $"api/Rosaries/user/{userId}/pending-rosaries";
+
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return new List<RosaryInfo>();
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var response = await _httpClient.GetAsync(url);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return new List<RosaryInfo>();
+                }
+
+                var data = await response.Content.ReadFromJsonAsync<List<RosaryInfo>>();
+                return data ?? new List<RosaryInfo>();
+            }
+            catch (Exception)
             {
                 return new List<RosaryInfo>();
             }
@@ -136,7 +173,10 @@ namespace MauiApp1
                 if (!response.IsSuccessStatusCode)
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    return (false, errorContent ?? "Nieznany błąd serwera");
+                    string cleaned = string.IsNullOrWhiteSpace(errorContent)
+                        ? "Nieznany błąd serwera"
+                        : errorContent.Trim().Trim('"');
+                    return (false, cleaned);
                 }
                 return (true, null);
             }

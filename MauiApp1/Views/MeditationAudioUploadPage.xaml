@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp1.Views.MeditationAudioUploadPage"
+             Title="Nagrania audio tajemnic"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{DynamicResource Primary}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Nagłówek -->
+        <Border Grid.Row="0"
+                BackgroundColor="{DynamicResource Primary}"
+                StrokeThickness="0"
+                Padding="16,14">
+            <Border.Shadow>
+                <Shadow Brush="{DynamicResource Secondary}" Offset="0,2" Radius="10" Opacity="0.45"/>
+            </Border.Shadow>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Grid.Column="0"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        BackgroundColor="{DynamicResource Secondary}"
+                        StrokeThickness="0"
+                        VerticalOptions="Center"
+                        SemanticProperties.Description="Wstecz">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="19"/>
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="BackButton_Tapped"/>
+                    </Border.GestureRecognizers>
+                    <Path Data="M 15,4 L 7,12 L 15,20"
+                          Stroke="{DynamicResource Text}"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          WidthRequest="20"
+                          HeightRequest="20"
+                          Aspect="Uniform"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center"
+                          InputTransparent="True"/>
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                    <Label Text="Nagrania audio tajemnic"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Text}"/>
+                    <Label Text="Wgrywanie i podmiana plików MP3 (dni 0–31)"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"/>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Główna treść -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout MaximumWidthRequest="1100"
+                                 HorizontalOptions="Fill"
+                                 Padding="24,18,24,32"
+                                 Spacing="16">
+
+                <!-- Karta wyboru tajemnicy i dnia -->
+                <Border BackgroundColor="{DynamicResource Primary}"
+                        Stroke="{DynamicResource Accent}"
+                        StrokeThickness="1"
+                        Padding="18,16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Border.StrokeShape>
+                    <Border.Shadow>
+                        <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="1. Wybierz tajemnicę i dzień"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+
+                        <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                            <Picker x:Name="MysteryPicker"
+                                    Title="Wybierz tajemnicę różańcową"
+                                    SelectedIndexChanged="OnMysteryChanged"/>
+                        </Border>
+
+                        <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                            <Picker x:Name="DayPicker"
+                                    Title="Wybierz dzień (0 = Wprowadzenie, 31 = Dodatek)"
+                                    SelectedIndexChanged="OnDayChanged"/>
+                        </Border>
+
+                        <!-- Status wybranego dnia na serwerze -->
+                        <Border BackgroundColor="{DynamicResource Secondary}"
+                                StrokeThickness="0"
+                                Padding="12,10">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10"/>
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4">
+                                <Label x:Name="ServerFileStatusTitle"
+                                       Text="Wybierz tajemnicę i dzień, aby sprawdzić stan na serwerze."
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{DynamicResource Text}"/>
+                                <Label x:Name="ServerFileStatusDetail"
+                                       Text=""
+                                       FontSize="12"
+                                       TextColor="{DynamicResource FadedText}"
+                                       IsVisible="False"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Karta wyboru lokalnego pliku MP3 i wysyłki -->
+                <Border BackgroundColor="{DynamicResource Primary}"
+                        Stroke="{DynamicResource Accent}"
+                        StrokeThickness="1"
+                        Padding="18,16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Border.StrokeShape>
+                    <Border.Shadow>
+                        <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="2. Wybierz plik MP3 i wyślij na serwer"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+
+                        <Border BackgroundColor="{DynamicResource Secondary}"
+                                StrokeThickness="0"
+                                Padding="12,10">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10"/>
+                            </Border.StrokeShape>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                                    <Label x:Name="SelectedFileLabel"
+                                           Text="Nie wybrano jeszcze pliku MP3"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{DynamicResource Text}"
+                                           LineBreakMode="TailTruncation"/>
+                                    <Label x:Name="SelectedFileSizeLabel"
+                                           Text="Obsługiwany format: .mp3 (maksymalnie 50 MB)"
+                                           FontSize="12"
+                                           TextColor="{DynamicResource FadedText}"/>
+                                </VerticalStackLayout>
+
+                                <Button x:Name="PreviewButton"
+                                        Grid.Column="1"
+                                        Text="▶ Odsłuchaj"
+                                        IsVisible="False"
+                                        Clicked="PreviewAudio_Clicked"
+                                        BackgroundColor="{DynamicResource Primary}"
+                                        TextColor="{DynamicResource Text}"
+                                        BorderColor="{DynamicResource Tertiary}"
+                                        BorderWidth="1"
+                                        CornerRadius="10"
+                                        Padding="12,6"
+                                        VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button x:Name="PickFileButton"
+                                    Grid.Column="0"
+                                    Text="Wybierz plik MP3"
+                                    Clicked="PickFile_Clicked"
+                                    CornerRadius="12"
+                                    HeightRequest="48"
+                                    BackgroundColor="{DynamicResource Secondary}"
+                                    TextColor="{StaticResource TextOnSecondary}"
+                                    FontAttributes="Bold"/>
+
+                            <Button x:Name="UploadButton"
+                                    Grid.Column="1"
+                                    Text="Wyślij na serwer"
+                                    Clicked="Upload_Clicked"
+                                    IsEnabled="False"
+                                    CornerRadius="12"
+                                    HeightRequest="48"
+                                    BackgroundColor="{DynamicResource Tertiary}"
+                                    TextColor="White"
+                                    FontAttributes="Bold"/>
+                        </Grid>
+
+                        <HorizontalStackLayout x:Name="BusyPanel"
+                                               IsVisible="False"
+                                               Spacing="10"
+                                               HorizontalOptions="Center">
+                            <ActivityIndicator x:Name="BusyIndicator"
+                                               IsRunning="False"
+                                               Color="{DynamicResource Tertiary}"/>
+                            <Label x:Name="BusyLabel"
+                                   Text="Przetwarzanie..."
+                                   VerticalOptions="Center"
+                                   TextColor="{DynamicResource FadedText}"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Karta przeglądu 32 dni tajemnicy na serwerze -->
+                <Border x:Name="OverviewCard"
+                        IsVisible="False"
+                        BackgroundColor="{DynamicResource Primary}"
+                        Stroke="{DynamicResource Accent}"
+                        StrokeThickness="1"
+                        Padding="18,16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16"/>
+                    </Border.StrokeShape>
+                    <Border.Shadow>
+                        <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Stan nagrań tajemnicy na serwerze"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource Text}"
+                                   VerticalOptions="Center"/>
+                            <Label x:Name="OverviewCountLabel"
+                                   Grid.Column="1"
+                                   Text="0 / 32"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource Tertiary}"
+                                   VerticalOptions="Center"/>
+                        </Grid>
+
+                        <Label Text="Dotknij numeru dnia, aby szybko wybrać go do wgrania lub podmiany pliku."
+                               FontSize="12"
+                               TextColor="{DynamicResource FadedText}"/>
+
+                        <FlexLayout x:Name="DaysStatusGrid"
+                                    Wrap="Wrap"
+                                    JustifyContent="Start"
+                                    AlignItems="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

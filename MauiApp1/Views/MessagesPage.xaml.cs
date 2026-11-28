@@ -33,32 +33,35 @@ public partial class MessagesPage : ContentPage, IQueryAttributable
 
     /// <summary>
     /// Odbiera parametry zapytania przekazane podczas nawigacji Shell do widoku wiadomości.
-    /// Odczytuje identyfikator wybranej róży z klucza <c>RosaryId</c> i zapisuje go we właściwości strony.
+    /// Bezpiecznie odczytuje identyfikator wybranej róży z klucza <c>RosaryId</c> i zapisuje go we właściwości strony.
     /// </summary>
     /// <param name="query">Słownik atrybutów nawigacyjnych przekazanych do strony.</param>
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (query.ContainsKey("RosaryId"))
+        if (query.TryGetValue("RosaryId", out object? rawRosaryId) && rawRosaryId != null)
         {
-            string _RosaryId = query["RosaryId"] as string;
-            RosaryId = int.Parse(_RosaryId);
+            if (int.TryParse(rawRosaryId.ToString(), out int parsedId))
+            {
+                RosaryId = parsedId;
+            }
         }
     }
 
     /// <summary>
     /// Metoda cyklu życia wywoływana przy pojawieniu się strony wiadomości na ekranie.
-    /// Pobiera najnowszą listę komunikatów róży i ustawia widoczność przycisku tworzenia wiadomości (<c>FabButton</c>) na podstawie uprawnień użytkownika.
+    /// Pobiera najnowszą listę komunikatów róży i ustawia widoczność przycisku tworzenia wiadomości (<c>FabButton</c>) na podstawie uprawnień roli oraz flagi wysyłki SMS.
     /// </summary>
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        UpdateData();
+        FabButton.IsVisible = false;
+        await UpdateDataAsync();
         FabButton.IsVisible = await _authService.CanUserSendSmsAsync();
     }
 
     /// <summary>
     /// Obsługuje kliknięcie pływającego przycisku dodawania nowej wiadomości (FAB).
-    /// Wyświetla okno modalne <see cref="NewMessagePopup"/> i po jego zatwierdzeniu przekazuje utworzony komunikat do wysłania.
+    /// Wyświetla okno modalne <see cref="NewMessagePopup"/> i po jego zatwierdzeniu oczekuje na wysłanie utworzonego komunikatu.
     /// </summary>
     /// <param name="sender">Pływający przycisk akcji otwierający formularz nowej wiadomości.</param>
     /// <param name="e">Argumenty zdarzenia kliknięcia przycisku.</param>
@@ -70,31 +73,37 @@ public partial class MessagesPage : ContentPage, IQueryAttributable
         }
 
         _isLoading = true;
-
-        var popup = new NewMessagePopup(new RosaryMessage());
-        var result = await this.ShowPopupAsync<RosaryMessage>(popup);
-
-        if (!result.WasDismissedByTappingOutsideOfPopup)
+        try
         {
-            RosaryMessage message = result.Result;
-            if (message != null)
+            var popup = new NewMessagePopup(new RosaryMessage());
+            var result = await this.ShowPopupAsync<RosaryMessage>(popup);
+
+            if (!result.WasDismissedByTappingOutsideOfPopup)
             {
-                SendMessage(message);
+                RosaryMessage message = result.Result;
+                if (message != null)
+                {
+                    await SendMessageAsync(message);
+                }
             }
         }
-
-        _isLoading = false;
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     /// <summary>
     /// Uzupełnia metadane autora oraz daty utworzenia wiadomości na podstawie tokenu JWT i zapisuje ją na serwerze API.
-    /// Jeżeli do róży przypisane są numery zewnętrzne, otwiera również domyślną aplikację SMS urządzenia z gotową treścią i listą odbiorców, a na końcu odświeża widok wiadomości.
+    /// W przypadku błędu wyświetla komunikat diagnostyczny, a po powodzeniu otwiera opcjonalnie systemowy kompozytor SMS dla członków zewnętrznych i odświeża listę wiadomości.
     /// </summary>
     /// <param name="message">Obiekt nowej wiadomości zawierający tytuł i treść wprowadzone przez nadawcę.</param>
-    private async void SendMessage(RosaryMessage message)
+    /// <returns>Zadanie asynchroniczne reprezentujące proces wysłania wiadomości i odświeżenia widoku.</returns>
+    private async Task SendMessageAsync(RosaryMessage message)
     {
         if (string.IsNullOrEmpty(_authService.Token))
         {
+            await DisplayAlertAsync("Brak sesji", "Zaloguj się ponownie, aby wysłać wiadomość.", "OK");
             return;
         }
 
@@ -107,9 +116,9 @@ public partial class MessagesPage : ContentPage, IQueryAttributable
         message.AuthorName = userName;
         message.CreatedAt = DateTime.Now;
 
-        var success = await _messagesService.NewMessageAsync(message);
+        var sendResult = await _messagesService.NewMessageWithErrorAsync(message);
 
-        if (success)
+        if (sendResult.IsSuccess)
         {
             var externalPhones = await _messagesService.getExternalNumbers(RosaryId);
             if (externalPhones != null && externalPhones.Any())
@@ -125,35 +134,51 @@ public partial class MessagesPage : ContentPage, IQueryAttributable
                 }
                 catch (FeatureNotSupportedException)
                 {
-                    await DisplayAlertAsync("Błąd", "SMS nie jest obsługiwany na tym urządzeniu.", "OK");
+                    await DisplayAlertAsync("Informacja", "Wiadomość w aplikacji została zapisana, ale SMS nie jest obsługiwany na tym urządzeniu.", "OK");
                 }
                 catch (Exception ex)
                 {
-                    await DisplayAlertAsync("Błąd", $"Nie udało się wysłać SMS : {ex.Message}", "OK");
+                    await DisplayAlertAsync("Błąd SMS", $"Wiadomość w aplikacji została zapisana, ale nie udało się otworzyć SMS: {ex.Message}", "OK");
                 }
             }
 
-            UpdateData();
+            await UpdateDataAsync();
+        }
+        else
+        {
+            await DisplayAlertAsync("Błąd wysyłania", sendResult.ErrorMessage ?? "Nie udało się wysłać wiadomości.", "OK");
         }
     }
 
     /// <summary>
     /// Pobiera z serwera listę wiadomości przypisanych do bieżącej róży i aktualizuje kontrolkę <c>MessagesList</c>.
-    /// Gdy lista zawiera elementy, automatycznie przewija widok na sam dół do najnowszej wiadomości.
+    /// Gdy lista zawiera elementy, automatycznie przewija widok na sam dół do najnowszej wiadomości; w przeciwnym razie aktywuje widok pustego stanu.
     /// </summary>
-    private async void UpdateData()
+    /// <returns>Zadanie asynchroniczne reprezentujące odświeżenie listy ogłoszeń.</returns>
+    private async Task UpdateDataAsync()
     {
+        if (RosaryId <= 0)
+        {
+            MessagesList.ItemsSource = new List<RosaryMessage>();
+            return;
+        }
+
         var message = await _messagesService.GetMessagesAsync(RosaryId);
         if (message.isSuccess)
         {
-            MessagesList.ItemsSource = message.Data;
-            if (message.Data?.Count > 0)
+            var items = message.Data ?? new List<RosaryMessage>();
+            MessagesList.ItemsSource = items;
+            if (items.Count > 0)
             {
                 MessagesList.ScrollTo(
-                    message.Data.Count - 1,
+                    items.Count - 1,
                     position: ScrollToPosition.End,
                     animate: false);
             }
+        }
+        else
+        {
+            MessagesList.ItemsSource = new List<RosaryMessage>();
         }
     }
 

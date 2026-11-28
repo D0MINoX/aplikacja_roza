@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
              x:Class="MauiApp1.Views.SelectParish"
-             Title="SelectParish"
+             Title="Wybierz parafię"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
 
     <Grid RowDefinitions="auto,*,auto,auto" RowSpacing="10">

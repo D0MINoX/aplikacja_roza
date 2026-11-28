@@ -384,7 +384,7 @@ namespace MauiApp1.Services
 
         /// <summary>
         /// Pobiera z serwera rejestr zgód użytkowników (m.in. zgód na przetwarzanie danych i kontakt SMS wraz ze znacznikiem czasu oraz adresem IP).
-        /// Dane są prezentowane w panelu administracyjnym w module zarządzania zgodami i audytu.
+        /// Wymaga aktywnej sesji JWT administratora i prezentuje dane w module audytu zgód.
         /// </summary>
         /// <returns>Krotka zawierająca flagę sukcesu, listę obiektów <see cref="UserConsent"/> oraz opcjonalny komunikat błędu w razie niepowodzenia.</returns>
         public async Task<(bool isSuccess, List<UserConsent> Data, string ErrorMessage)> AdminConsentsShow()
@@ -392,6 +392,12 @@ namespace MauiApp1.Services
             string url = $"api/Admin/ConsentsShow";
             try
             {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, null, "Błąd dostępu");
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
@@ -545,6 +551,290 @@ namespace MauiApp1.Services
 
                 var errorContent = await response.Content.ReadAsStringAsync();
                 return (false, errorContent ?? $"Błąd serwera: {response.StatusCode}");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Pobiera z serwera raport obecności plików audio MP3 dla wszystkich 32 dni (0–31) wskazanej tajemnicy różańcowej.
+        /// Wymaga aktywnego tokenu JWT administratora (rola 0) i jest wykorzystywany w panelu zarządzania nagraniami audio.
+        /// </summary>
+        /// <param name="mysteryTitle">Pełna nazwa tajemnicy różańcowej, dla której sprawdzane są nagrania na serwerze.</param>
+        /// <returns>Krotka ze statusem powodzenia, raportem <see cref="MeditationAudioMysteryStatus"/> oraz ewentualnym komunikatem błędu.</returns>
+        public async Task<(bool isSuccess, MeditationAudioMysteryStatus? Data, string? ErrorMessage)> GetMysteryAudioStatusAsync(string mysteryTitle)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, null, "Brak aktywnej sesji administratora.");
+                }
+
+                string url = $"api/Meditations/audio/status?title={Uri.EscapeDataString(mysteryTitle.Trim())}";
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var response = await _httpClient.GetAsync(url);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var data = await response.Content.ReadFromJsonAsync<MeditationAudioMysteryStatus>();
+                    return (true, data, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                string cleaned = string.IsNullOrWhiteSpace(errorContent)
+                    ? $"Błąd serwera: {response.StatusCode}"
+                    : errorContent.Trim().Trim('"');
+                return (false, null, cleaned);
+            }
+            catch (Exception ex)
+            {
+                return (false, null, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Przesyła wybrany przez administratora plik MP3 na serwer (endpoint <c>api/Meditations/audio/upload</c>) jako formularz <c>multipart/form-data</c>,
+        /// zapisując lub podmieniając nagranie dla wskazanej tajemnicy różańcowej i numeru dnia (0–31).
+        /// </summary>
+        /// <param name="mysteryTitle">Pełna nazwa tajemnicy różańcowej.</param>
+        /// <param name="day">Numer dnia cyklu (0 = Wprowadzenie, 1–30 = dni miesiąca, 31 = Dodatek).</param>
+        /// <param name="fileStream">Otwarty strumień danych binarnych przesyłanego pliku MP3.</param>
+        /// <param name="fileName">Nazwa przesyłanego pliku z rozszerzeniem <c>.mp3</c>.</param>
+        /// <returns>Krotka ze statusem powodzenia operacji oraz ewentualnym komunikatem błędu zwróconym przez API lub warstwę sieciową.</returns>
+        public async Task<(bool isSuccess, string? ErrorMessage)> UploadMeditationAudioAsync(
+            string mysteryTitle,
+            int day,
+            Stream fileStream,
+            string fileName)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, "Brak aktywnej sesji administratora.");
+                }
+
+                using var content = new MultipartFormDataContent();
+                content.Add(new StringContent(mysteryTitle.Trim()), "title");
+                content.Add(new StringContent(day.ToString()), "date");
+
+                var streamContent = new StreamContent(fileStream);
+                streamContent.Headers.ContentType = new MediaTypeHeaderValue("audio/mpeg");
+                content.Add(streamContent, "file", string.IsNullOrWhiteSpace(fileName) ? $"dzien_{day:D2}.mp3" : fileName);
+
+                using var request = new HttpRequestMessage(HttpMethod.Post, "api/Meditations/audio/upload")
+                {
+                    Content = content
+                };
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+
+                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+                var response = await _httpClient.SendAsync(request, cts.Token);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                string cleaned = string.IsNullOrWhiteSpace(errorContent)
+                    ? $"Błąd serwera ({(int)response.StatusCode})."
+                    : errorContent.Trim().Trim('"');
+                return (false, cleaned);
+            }
+            catch (TaskCanceledException)
+            {
+                return (false, "Przekroczono limit czasu wysyłania pliku audio.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Pobiera szczegółowe metadane pojedynczej róży różańcowej (nazwę, parafię, bieżącego zelatora oraz liczbę członków) z endpointu <c>api/Admin/rosary/{rosaryId}/details</c>.
+        /// </summary>
+        /// <param name="rosaryId">Identyfikator róży różańcowej.</param>
+        /// <returns>Krotka ze statusem powodzenia, modelem <see cref="AdminRosaryDetails"/> oraz ewentualnym opisem błędu.</returns>
+        public async Task<(bool isSuccess, AdminRosaryDetails? Data, string? ErrorMessage)> GetRosaryDetailsAsync(int rosaryId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, null, "Brak aktywnej sesji.");
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var response = await _httpClient.GetAsync($"api/Admin/rosary/{rosaryId}/details");
+                if (response.IsSuccessStatusCode)
+                {
+                    var data = await response.Content.ReadFromJsonAsync<AdminRosaryDetails>();
+                    return (true, data, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, null, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent.Trim().Trim('"'));
+            }
+            catch (Exception ex)
+            {
+                return (false, null, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Aktualizuje nazwę istniejącej róży różańcowej oraz opcjonalnie zmienia przypisanego do niej zelatora poprzez endpoint <c>api/Admin/UpdateRosary/{rosaryId}</c>.
+        /// </summary>
+        /// <param name="rosaryId">Identyfikator modyfikowanej róży różańcowej.</param>
+        /// <param name="name">Nowa nazwa róży różańcowej.</param>
+        /// <param name="zelatorId">Opcjonalny identyfikator nowego zelatora róży lub <c>null</c>, gdy zelator pozostaje bez zmian.</param>
+        /// <returns>Krotka ze statusem powodzenia oraz ewentualnym komunikatem błędu zwróconym przez API.</returns>
+        public async Task<(bool isSuccess, string? ErrorMessage)> UpdateRosaryAsync(int rosaryId, string name, int? zelatorId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, "Brak aktywnej sesji.");
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var payload = new { Name = name, ZelatorId = zelatorId };
+                var response = await _httpClient.PutAsJsonAsync($"api/Admin/UpdateRosary/{rosaryId}", payload);
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent.Trim().Trim('"'));
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Trwale usuwa wskazaną różę różańcową wraz z jej powiązaniami i wiadomościami poprzez endpoint <c>api/Admin/DeleteRosary/{rosaryId}</c>.
+        /// </summary>
+        /// <param name="rosaryId">Identyfikator róży przeznaczonej do usunięcia.</param>
+        /// <returns>Krotka ze statusem powodzenia oraz ewentualnym komunikatem błędu.</returns>
+        public async Task<(bool isSuccess, string? ErrorMessage)> DeleteRosaryAsync(int rosaryId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, "Brak aktywnej sesji.");
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var response = await _httpClient.DeleteAsync($"api/Admin/DeleteRosary/{rosaryId}");
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent.Trim().Trim('"'));
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Pobiera szczegółowy wykaz wszystkich parafii wraz z liczbą przypisanych róż i głównym zelatorem z endpointu <c>api/Admin/ParishesDetails</c>.
+        /// </summary>
+        /// <returns>Krotka ze statusem powodzenia, listą modeli <see cref="AdminParishDetails"/> oraz ewentualnym opisem błędu.</returns>
+        public async Task<(bool isSuccess, List<AdminParishDetails>? Data, string? ErrorMessage)> GetParishesDetailsAsync()
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, null, "Brak aktywnej sesji.");
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var response = await _httpClient.GetAsync("api/Admin/ParishesDetails");
+                if (response.IsSuccessStatusCode)
+                {
+                    var data = await response.Content.ReadFromJsonAsync<List<AdminParishDetails>>();
+                    return (true, data ?? new List<AdminParishDetails>(), null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, null, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent.Trim().Trim('"'));
+            }
+            catch (Exception ex)
+            {
+                return (false, null, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Aktualizuje nazwę istniejącej parafii oraz opcjonalnie zmienia jej głównego zelatora poprzez endpoint <c>api/Admin/UpdateParish/{parishId}</c>.
+        /// </summary>
+        /// <param name="parishId">Identyfikator edytowanej parafii.</param>
+        /// <param name="name">Nowa nazwa parafii.</param>
+        /// <param name="zelatorId">Identyfikator nowego głównego zelatora, <c>0</c> dla odpięcia obecnego albo <c>null</c> dla zachowania obecnego przypisania.</param>
+        /// <returns>Krotka ze statusem powodzenia oraz ewentualnym opisem błędu.</returns>
+        public async Task<(bool isSuccess, string? ErrorMessage)> UpdateParishAsync(int parishId, string name, int? zelatorId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, "Brak aktywnej sesji.");
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var payload = new { Name = name, ZelatorId = zelatorId };
+                var response = await _httpClient.PutAsJsonAsync($"api/Admin/UpdateParish/{parishId}", payload);
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent.Trim().Trim('"'));
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Usuwa wskazaną parafię z bazy danych poprzez endpoint <c>api/Admin/DeleteParish/{parishId}</c>, o ile nie zawiera ona żadnych róż różańcowych.
+        /// </summary>
+        /// <param name="parishId">Identyfikator parafii przeznaczonej do usunięcia.</param>
+        /// <returns>Krotka ze statusem powodzenia oraz ewentualnym komunikatem błędu zwróconym przez serwer.</returns>
+        public async Task<(bool isSuccess, string? ErrorMessage)> DeleteParishAsync(int parishId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, "Brak aktywnej sesji.");
+                }
+
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
+                var response = await _httpClient.DeleteAsync($"api/Admin/DeleteParish/{parishId}");
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent.Trim().Trim('"'));
             }
             catch (Exception ex)
             {

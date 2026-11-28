@@ -103,24 +103,40 @@ public partial class RosaryAddPage : ContentPage
 
     /// <summary>
     /// Obsługuje kliknięcie przycisku zatwierdzającego utworzenie nowej róży różańcowej.
-    /// Wyodrębnia nazwę róży oraz identyfikatory wybranej parafii i zelatora, wysyła żądanie rejestracji przez <see cref="AdminService"/> i wyświetla alert z wynikiem operacji.
+    /// Waliduje nazwę róży, wybraną parafię oraz zelatora, wysyła żądanie rejestracji przez <see cref="AdminService"/> i czyści formularz po powodzeniu.
     /// </summary>
     /// <param name="sender">Przycisk formularza inicjujący utworzenie róży.</param>
     /// <param name="e">Argumenty zdarzenia kliknięcia przycisku.</param>
     private async void Register_Clicked(object sender, EventArgs e)
     {
-        string Name = NameEntry.Text;
-        int Parish = int.Parse(ParishPicker.SelectedItem.ToString().Split(" ")[0]);
-        int zelator = int.Parse(ZelatorPicker.SelectedItem.ToString().Split(" ")[0]);
-        bool isSuccess = await _adminService.RegisterAsync(Name, Parish, zelator);
+        string name = NameEntry.Text?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            await DisplayAlertAsync("Brak nazwy", "Wpisz nazwę nowej róży różańcowej.", "OK");
+            return;
+        }
+
+        if (ParishPicker.SelectedItem == null || !int.TryParse(ParishPicker.SelectedItem.ToString()?.Split(' ')[0], out int parishId) || parishId <= 0)
+        {
+            await DisplayAlertAsync("Brak parafii", "Wybierz parafię dla nowej róży.", "OK");
+            return;
+        }
+
+        if (ZelatorPicker.SelectedItem == null || !int.TryParse(ZelatorPicker.SelectedItem.ToString()?.Split(' ')[0], out int zelatorId))
+        {
+            await DisplayAlertAsync("Brak zelatora", "Wybierz zelatora prowadzącego różę.", "OK");
+            return;
+        }
+
+        bool isSuccess = await _adminService.RegisterAsync(name, parishId, zelatorId);
         if (isSuccess)
         {
             await DisplayAlertAsync("Sukces", "Róża została utworzona!", "OK");
+            NameEntry.Text = string.Empty;
         }
         else
         {
-            await DisplayAlertAsync("Błąd", "Rejestracja nie powiodła się. Może róża już istnieje", "OK");
-            ZelatorPicker.ItemsSource = null;
+            await DisplayAlertAsync("Błąd", "Rejestracja róży nie powiodła się. Sprawdź, czy róża już nie istnieje.", "OK");
         }
     }
 }

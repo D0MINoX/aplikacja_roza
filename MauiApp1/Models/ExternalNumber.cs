@@ -19,6 +19,25 @@ namespace MauiApp1.Models
         public int RosaryId { get; set; }
         public DateTime CreatedAt { get; set; }
 
+        /// <summary>
+        /// Pełne imię i nazwisko zewnętrznego uczestnika lub komunikat zastępczy, gdy pola są puste.
+        /// </summary>
+        public string FullNameDisplay
+        {
+            get
+            {
+                string full = $"{Name} {Surname}".Trim();
+                return string.IsNullOrWhiteSpace(full) ? "Bez imienia i nazwiska" : full;
+            }
+        }
+
+        /// <summary>
+        /// Sformatowana data dodania zewnętrznego numeru do róży.
+        /// </summary>
+        public string CreatedAtDisplay => CreatedAt == default
+            ? "—"
+            : CreatedAt.ToString("dd.MM.yyyy HH:mm");
+
         private bool isEditing;
         public bool IsEditing
         {

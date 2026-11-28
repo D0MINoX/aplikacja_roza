@@ -3,84 +3,303 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.ErrorManagementPage"
              xmlns:conv="clr-namespace:MauiApp1.Converters"
-             Title="Zarządzanie błędami"
+             Title="Zgłoszone błędy"
              BackgroundColor="{DynamicResource Primary}">
+
     <ContentPage.Resources>
-        <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
-    </ContentPage.Resources>
-    <Grid RowDefinitions="*,auto">
+        <conv:InvertedBoolConverter x:Key="InvertedBoolConverter"/>
 
-        <!-- Nagłówki kolumn -->
-        <Grid RowDefinitions="Auto, *" Margin="10" Grid.Row="0">
-            <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,150" BackgroundColor="{DynamicResource Secondary}" Padding="10">
-                <Label Text="Numer telefonu" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="0"/>
-                <Label Text="Opis błędu" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="1"/>
-                <Label Text="Status" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="2"/>
-                <Label Text="Utworzono" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="3"/>
-                <Label Text="Akcje" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="4"/>
-            </Grid>
+        <!-- Karta zgłoszenia dla ekranów mobilnych / wąskich okien -->
+        <DataTemplate x:Key="CompactErrorTemplate">
+            <Border Margin="0,5"
+                    Padding="14,12"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,2" Radius="8" Opacity="0.35"/>
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0"
+                               Text="{Binding CreatedAtDisplay}"
+                               FontSize="12"
+                               TextColor="{DynamicResource FadedText}"
+                               VerticalOptions="Center"/>
 
-            <!-- Lista błędów -->
-            <CollectionView Grid.Row="1" x:Name="ErrorsList" VerticalScrollBarVisibility="Always">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Border StrokeShape="RoundRectangle 0" StrokeThickness="0.5" Stroke="{DynamicResource Accent}">
-                            <Grid ColumnDefinitions="*,*,*,*,150" Padding="10" BackgroundColor="{DynamicResource Primary}">
-
-                                <!-- Numer telefonu -->
-                                <Label Text="{Binding UserPhone}"
-                                       Grid.Column="0"
-                                       FontSize="12"
-                                       VerticalOptions="Center"/>
-
-                                <!-- Opis błędu -->
-                                <Label Text="{Binding ErrorMessage}"
-                                       Grid.Column="1"
-                                       FontSize="12"
-                                       VerticalOptions="Center"/>
-
-                                <!-- Status => Picker do edycji -->
-                                <Picker Grid.Column="2" 
-                                        ItemsSource="{Binding AvailableStatuses}" 
-                                        SelectedItem="{Binding Status, Mode=TwoWay}" 
-                                        IsVisible="{Binding IsEditing}"
-                                        TextColor="{DynamicResource Text}"
-                                        FontSize="12"/>
-                                <Label Text="{Binding Status}"
-                                       Grid.Column="2"
-                                       IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"
-                                       FontSize="12"
-                                       VerticalOptions="Center"/>
-
-                                <!-- Data utworzenia -->
-                                <Label Text="{Binding CreatedAt, StringFormat='{0:yyyy-MM-dd HH:mm:ss}'}"
-                                       Grid.Column="3"
-                                       FontSize="12"
-                                       VerticalOptions="Center"/>
-
-                                <!-- Akcje -->
-                                <HorizontalStackLayout Grid.Column="4" Spacing="5">
-                                    <!-- Edytuj -->
-                                    <Button Text="✏️"
-                                            BackgroundColor="CadetBlue"
-                                            TextColor="White"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnEditClicked"
-                                            IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
-
-                                    <!-- Zapisz -->
-                                    <Button Text="💾"
-                                            BackgroundColor="Green"
-                                            TextColor="White"
-                                            CommandParameter="{Binding .}"
-                                            Clicked="OnSaveClicked"
-                                            IsVisible="{Binding IsEditing}"/>
-                                </HorizontalStackLayout>
-                            </Grid>
+                        <Border Grid.Column="1"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                Stroke="{DynamicResource Tertiary}"
+                                StrokeThickness="1"
+                                Padding="10,4"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10"/>
+                            </Border.StrokeShape>
+                            <Label Text="{Binding Status}"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource Text}"/>
                         </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+                    </Grid>
+
+                    <Label Text="{Binding ErrorMessage}"
+                           FontSize="14"
+                           TextColor="{DynamicResource Text}"
+                           LineBreakMode="WordWrap"/>
+
+                    <Label Text="{Binding UserPhoneDisplay, StringFormat='Kontakt: {0}'}"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"/>
+
+                    <Border StrokeShape="RoundRectangle 8"
+                            Stroke="{DynamicResource Accent}"
+                            StrokeThickness="1"
+                            Padding="8,0"
+                            IsVisible="{Binding IsEditing}">
+                        <Picker Title="Zmień status"
+                                ItemsSource="{Binding AvailableStatuses}"
+                                SelectedItem="{Binding Status, Mode=TwoWay}"/>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0"
+                                Grid.ColumnSpan="2"
+                                Text="Zmień status"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                TextColor="{StaticResource TextOnSecondary}"
+                                FontAttributes="Bold"
+                                CommandParameter="{Binding .}"
+                                Clicked="OnEditClicked"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
+
+                        <Button Grid.Column="0"
+                                Text="Zapisz"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="#116438"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                CommandParameter="{Binding .}"
+                                Clicked="OnSaveClicked"
+                                IsVisible="{Binding IsEditing}"/>
+
+                        <Button Grid.Column="1"
+                                Text="Anuluj"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="{DynamicResource Primary}"
+                                TextColor="{DynamicResource Text}"
+                                BorderColor="{DynamicResource Accent}"
+                                BorderWidth="1"
+                                CommandParameter="{Binding .}"
+                                Clicked="OnCancelEditClicked"
+                                IsVisible="{Binding IsEditing}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <!-- Wiersz tabelaryczny dla ekranów desktopowych -->
+        <DataTemplate x:Key="DesktopErrorTemplate">
+            <Border Margin="0,3"
+                    Padding="14,10"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="0.8">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="1.1*,2.4*,1.1*,1.1*,Auto" ColumnSpacing="12">
+                    <Label Grid.Column="0"
+                           Text="{Binding UserPhoneDisplay}"
+                           FontSize="13"
+                           VerticalOptions="Center"
+                           LineBreakMode="TailTruncation"/>
+
+                    <Label Grid.Column="1"
+                           Text="{Binding ErrorMessage}"
+                           FontSize="13"
+                           VerticalOptions="Center"
+                           LineBreakMode="WordWrap"/>
+
+                    <Grid Grid.Column="2" VerticalOptions="Center">
+                        <Border BackgroundColor="{DynamicResource Secondary}"
+                                Stroke="{DynamicResource Tertiary}"
+                                StrokeThickness="1"
+                                Padding="10,4"
+                                HorizontalOptions="Start"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10"/>
+                            </Border.StrokeShape>
+                            <Label Text="{Binding Status}"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource Text}"/>
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 6"
+                                Stroke="{DynamicResource Accent}"
+                                StrokeThickness="1"
+                                Padding="6,0"
+                                IsVisible="{Binding IsEditing}">
+                            <Picker ItemsSource="{Binding AvailableStatuses}"
+                                    SelectedItem="{Binding Status, Mode=TwoWay}"
+                                    FontSize="12"/>
+                        </Border>
+                    </Grid>
+
+                    <Label Grid.Column="3"
+                           Text="{Binding CreatedAtDisplay}"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"
+                           VerticalOptions="Center"/>
+
+                    <HorizontalStackLayout Grid.Column="4" Spacing="6" VerticalOptions="Center">
+                        <Button Text="Zmień status"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                TextColor="{StaticResource TextOnSecondary}"
+                                FontAttributes="Bold"
+                                CommandParameter="{Binding .}"
+                                Clicked="OnEditClicked"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
+
+                        <Button Text="Zapisz"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                BackgroundColor="#116438"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                CommandParameter="{Binding .}"
+                                Clicked="OnSaveClicked"
+                                IsVisible="{Binding IsEditing}"/>
+
+                        <Button Text="Anuluj"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="10,0"
+                                BackgroundColor="{DynamicResource Primary}"
+                                TextColor="{DynamicResource Text}"
+                                BorderColor="{DynamicResource Accent}"
+                                BorderWidth="1"
+                                CommandParameter="{Binding .}"
+                                Clicked="OnCancelEditClicked"
+                                IsVisible="{Binding IsEditing}"/>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="14,12" RowSpacing="10">
+
+        <!-- Pasek wyszukiwania i filtra statusu -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Border Grid.Column="0"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="4,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <SearchBar x:Name="ErrorSearchBar"
+                           Placeholder="Szukaj w opisie lub numerze..."
+                           TextChanged="OnFilterChanged"/>
+            </Border>
+
+            <Border Grid.Column="1"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="8,0"
+                    VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Picker x:Name="StatusFilterPicker"
+                        Title="Status"
+                        SelectedIndexChanged="OnFilterChanged">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Wszystkie</x:String>
+                            <x:String>Nowe</x:String>
+                            <x:String>Odebrane</x:String>
+                            <x:String>Zamknięte</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Border>
+
+            <Border Grid.Column="2"
+                    BackgroundColor="{DynamicResource Secondary}"
+                    StrokeThickness="0"
+                    Padding="12,8"
+                    VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Label x:Name="CountBadgeLabel"
+                       Text="0"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextOnSecondary}"
+                       VerticalOptions="Center"/>
+            </Border>
         </Grid>
+
+        <!-- Nagłówek kolumn (tylko Desktop) -->
+        <Border x:Name="DesktopHeader"
+                Grid.Row="1"
+                IsVisible="False"
+                BackgroundColor="{DynamicResource Secondary}"
+                StrokeThickness="0"
+                Padding="14,10">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10"/>
+            </Border.StrokeShape>
+            <Grid ColumnDefinitions="1.1*,2.4*,1.1*,1.1*,140" ColumnSpacing="12">
+                <Label Grid.Column="0" Text="Telefon" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="1" Text="Opis błędu" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="2" Text="Status" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="3" Text="Utworzono" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="4" Text="Akcje" FontAttributes="Bold" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource TextOnSecondary}"/>
+            </Grid>
+        </Border>
+
+        <!-- Lista zgłoszeń -->
+        <CollectionView Grid.Row="2"
+                        x:Name="ErrorsList"
+                        VerticalScrollBarVisibility="Always"
+                        ItemSizingStrategy="MeasureAllItems">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="24" Spacing="6">
+                    <Label Text="Brak zgłoszeń błędów."
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource Text}"/>
+                    <Label Text="Nie znaleziono zgłoszeń pasujących do wybranego filtra."
+                           FontSize="12"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource FadedText}"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
     </Grid>
 </ContentPage>

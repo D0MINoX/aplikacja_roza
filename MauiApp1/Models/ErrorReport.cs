@@ -63,6 +63,12 @@ namespace MauiApp1.Models
 
         public DateTime? UpdatedAt { get; set; }
 
+        public string CreatedAtDisplay => CreatedAt == default
+            ? "—"
+            : CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+
+        public string UserPhoneDisplay => string.IsNullOrWhiteSpace(UserPhone) ? "Brak numeru" : UserPhone;
+
         // Flaga trybu edycji danego zgłoszenia
         public bool IsEditing
         {

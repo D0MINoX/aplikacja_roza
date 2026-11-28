@@ -110,11 +110,15 @@ namespace MauiApp1
 
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<FullMeditationPage>();
+            builder.Services.AddTransient<FullRosaryPage>();
             builder.Services.AddTransient<SettingsPage>();
+            builder.Services.AddTransient<UserGuidePage>();
             builder.Services.AddTransient<MyRosaryPage>();
             builder.Services.AddTransient<RosaryMeditationsPage>();
             builder.Services.AddTransient<LoginPage>();
+            builder.Services.AddTransient<LoginRequiredPage>();
             builder.Services.AddTransient<ProfilePage>();
+            builder.Services.AddTransient<SelectParish>();
             builder.Services.AddTransient<JoinRosaryPage>();
             builder.Services.AddTransient<RegisterPage>();
             builder.Services.AddTransient<AdminPage>();
@@ -123,6 +127,7 @@ namespace MauiApp1
             builder.Services.AddTransient<AdminRosariesPage>();
             builder.Services.AddTransient<RosaryAddPage>();
             builder.Services.AddTransient<MeditationAddPage>();
+            builder.Services.AddTransient<MeditationAudioUploadPage>();
             builder.Services.AddTransient<ChangeUserPrivilagiesPage>();
             builder.Services.AddTransient<MessagesPage>();
             builder.Services.AddTransient<MyRosariesListPage>();
@@ -131,6 +136,7 @@ namespace MauiApp1
             builder.Services.AddTransient<AgreementsMenagementPage>();
             builder.Services.AddTransient<ExternalNumbersPage>();
             builder.Services.AddTransient<ErrorManagementPage>();
+            builder.Services.AddTransient<ReportBugPage>();
 
             return builder.Build();
         }

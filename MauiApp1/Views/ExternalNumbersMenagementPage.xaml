@@ -2,218 +2,378 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.ExternalNumbersMenagementPage"
-            xmlns:conv="clr-namespace:MauiApp1.Converters"
+             xmlns:conv="clr-namespace:MauiApp1.Converters"
              xmlns:controls="clr-namespace:MauiApp1.Controls"
-             Title="ExternalNumbersMenagementPage">
-    <Grid RowDefinitions="*,auto">
-        
-   
-    <Grid RowDefinitions="Auto, *" Margin="10" Grid.Row="0">
-        <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*, 150" BackgroundColor="{DynamicResource Secondary}" Padding="10">
-            <Label Text="Użytkownik" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="0"/>
-            <Label Text="Numer telefonu" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="1"/>
-            <Label Text="Róża" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="2"/>
-            <Label Text="Dodano" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="3"/>
+             Title="Zewnętrzne numery SMS"
+             BackgroundColor="{DynamicResource Primary}">
 
-            <Label Text="Akcje" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="4"/>
-        </Grid>
+    <ContentPage.Resources>
+        <conv:InvertedBoolConverter x:Key="InvertedBoolConverter"/>
 
-            <CollectionView Grid.Row="1" x:Name="NumbersList" VerticalScrollBarVisibility="Always">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border StrokeShape="RoundRectangle 0" StrokeThickness="0.5" Stroke="{DynamicResource Accent}">
-                        <Grid ColumnDefinitions="*, *,*,*, 150" Padding="10" BackgroundColor="{DynamicResource Primary}">
-
-                            <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="5">
-                                    <Label Text="{Binding Name}">
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label"
-                                                 Binding="{Binding IsEditing}"
-                                                 Value="True">
-                                                <Setter Property="IsVisible" Value="False" />
-                                            </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
-
-                                    <Entry Text="{Binding Name}" TextColor="{DynamicResource Text}">
-                                        <Entry.Triggers>
-                                            <DataTrigger TargetType="Entry"
-                                                 Binding="{Binding IsEditing}"
-                                                 Value="False">
-                                                <Setter Property="IsVisible" Value="False" />
-                                            </DataTrigger>
-                                        </Entry.Triggers>
-                                    </Entry>
-                                    <Label Text="{Binding Surname}">
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label"
-                                                 Binding="{Binding IsEditing}"
-                                                 Value="True">
-                                                <Setter Property="IsVisible" Value="False" />
-                                            </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
-                                    <Entry x:Name="SurnameEntry"
-                                        Placeholder="Nazwisko"
-                                           Text="{Binding Surname}" TextColor="{DynamicResource Text}">
-                                        <Entry.Triggers>
-                                            <DataTrigger TargetType="Entry"
-                                                 Binding="{Binding IsEditing}"
-                                                 Value="False">
-                                                <Setter Property="IsVisible" Value="False" />
-                                            </DataTrigger>
-                                        </Entry.Triggers>
-                                    </Entry>
-                                </HorizontalStackLayout>
-
-                                <Label Text="{Binding PhoneNumber}" 
-                               VerticalOptions="Center" 
-                               Grid.Column="1" 
-                               FontSize="12"
-                                >
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label"
-                                                 Binding="{Binding IsEditing}"
-                                                 Value="True">
-                                            <Setter Property="IsVisible" Value="False" />
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
-                                <Entry x:Name="PhoneNumberEntry"
-                                    Placeholder="numer telefonu"
-                                    Grid.Column="1" 
-                                       TextColor="{DynamicResource Text}"
-                                    Text="{Binding PhoneNumber}">
-                                    <Entry.Triggers>
-                                        <DataTrigger TargetType="Entry"
-                                             Binding="{Binding IsEditing}"
-                                             Value="False">
-                                            <Setter Property="IsVisible" Value="False" />
-                                        </DataTrigger>
-                                    </Entry.Triggers>
-                                </Entry>
-                                <Label Text="{Binding RosaryId}" 
-                                VerticalOptions="Center" 
-                                Grid.Column="2" 
-                                FontSize="12"/>
-                            <Label Text="{Binding CreatedAt}" 
-                                VerticalOptions="Center" 
-                                Grid.Column="3" 
-                                FontSize="12"/>
-
-                            <HorizontalStackLayout Grid.Column="4" Spacing="5" HorizontalOptions="Center">
-                                
-                                <Button Text="🗑"
-                                        FontSize="12"
-                                        BackgroundColor="Red" 
-                                        TextColor="White"
-                                        HeightRequest="35" WidthRequest="35" Padding="0"
-                                        Clicked="OnDeleteClicked" 
-                                        CommandParameter="{Binding .}"/>
-                                    <Button Text="✏️"
-        FontSize="12"
-        BackgroundColor="CadetBlue"
-        TextColor="White"
-        HeightRequest="35"
-        WidthRequest="35"
-        Padding="0"
-        Clicked="OnEditClicked"
-        CommandParameter="{Binding .}">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button"
-                     Binding="{Binding IsEditing}"
-                     Value="True">
-                                                <Setter Property="IsVisible" Value="False" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-                                    <Button Text="💾"
-        FontSize="12"
-        BackgroundColor="Green"
-        TextColor="White"
-        HeightRequest="35"
-        WidthRequest="35"
-        Padding="0"
-        Clicked="OnSaveClicked"
-        CommandParameter="{Binding .}">
-                                        <Button.Triggers>
-                                            <DataTrigger TargetType="Button"
-                     Binding="{Binding IsEditing}"
-                     Value="False">
-                                                <Setter Property="IsVisible" Value="False" />
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-
-                                </HorizontalStackLayout>
+        <!-- Karta kontaktu dla ekranów mobilnych / wąskich okien -->
+        <DataTemplate x:Key="CompactNumberTemplate">
+            <Border Margin="0,5"
+                    Padding="14,12"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,2" Radius="8" Opacity="0.35"/>
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="8">
+                    <!-- Tryb podglądu -->
+                    <VerticalStackLayout Spacing="4"
+                                         IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Grid.Column="0"
+                                   Text="{Binding FullNameDisplay}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource Text}"
+                                   LineBreakMode="WordWrap"/>
+                            <Label Grid.Column="1"
+                                   Text="{Binding CreatedAtDisplay}"
+                                   FontSize="11"
+                                   TextColor="{DynamicResource FadedText}"
+                                   VerticalOptions="Center"/>
                         </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
-    <Border Style="{StaticResource MenuOption}" x:Name="newNumber" IsVisible="False" Grid.Row="1">
-        <VerticalStackLayout Spacing="5">
+                        <Label Text="{Binding PhoneNumber}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Tertiary}"/>
+                    </VerticalStackLayout>
 
-            <Label Text="Dodaj zewnętrzenego użytkownika"
-               Style="{StaticResource HeaderLabel}"
-               HorizontalOptions="Center"/>
+                    <!-- Tryb edycji -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsEditing}">
+                        <Border StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                            <Entry Placeholder="Imię" Text="{Binding Name}"/>
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                            <Entry Placeholder="Nazwisko" Text="{Binding Surname}"/>
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                            <Entry Placeholder="Numer telefonu" Text="{Binding PhoneNumber}" Keyboard="Telephone"/>
+                        </Border>
+                    </VerticalStackLayout>
 
-            <controls:MyEntry x:Name="NameEntry"
-                          Placeholder="Imię"/>
+                    <!-- Przyciski akcji -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,2,0,0">
+                        <Button Grid.Column="0"
+                                Text="Edytuj"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                TextColor="{StaticResource TextOnSecondary}"
+                                FontAttributes="Bold"
+                                Clicked="OnEditClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
 
-            <controls:MyEntry x:Name="SurnameEntry"
-                          Placeholder="Nazwisko"/>
+                        <Button Grid.Column="0"
+                                Text="Zapisz"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="#116438"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                Clicked="OnSaveClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing}"/>
 
-            <controls:MyEntry x:Name="PhoneEntry"
-                          Placeholder="numer telefonu"/>
+                        <Button Grid.Column="1"
+                                Text="Usuń"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="#B02A2A"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                Clicked="OnDeleteClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
 
-                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                <CheckBox x:Name="AcceptTermsCheckBox" Color="{DynamicResource Text}"/>
-                <Label VerticalOptions="Center">
-                    <Label.FormattedText>
-                        <FormattedString>
+                        <Button Grid.Column="1"
+                                Text="Anuluj"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="{DynamicResource Primary}"
+                                TextColor="{DynamicResource Text}"
+                                BorderColor="{DynamicResource Accent}"
+                                BorderWidth="1"
+                                Clicked="OnCancelEditClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
 
-                                <Span Text="Oświadczam że mam zgodę pisemną lub ustną osoby na wpisanie jej do systemu powiadomień SMS" />
+        <!-- Wiersz tabelaryczny dla ekranów desktopowych -->
+        <DataTemplate x:Key="DesktopNumberTemplate">
+            <Border Margin="0,3"
+                    Padding="14,10"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="0.8">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="1.8*,1.3*,1.1*,Auto" ColumnSpacing="12">
+                    <!-- Imię i nazwisko -->
+                    <Grid Grid.Column="0" VerticalOptions="Center">
+                        <Label Text="{Binding FullNameDisplay}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"
+                               IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6" IsVisible="{Binding IsEditing}">
+                            <Border Grid.Column="0" StrokeShape="RoundRectangle 6" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="6,0">
+                                <Entry Placeholder="Imię" Text="{Binding Name}" HeightRequest="38"/>
+                            </Border>
+                            <Border Grid.Column="1" StrokeShape="RoundRectangle 6" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="6,0">
+                                <Entry Placeholder="Nazwisko" Text="{Binding Surname}" HeightRequest="38"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
 
-                                <Span Text="Polityka Prywatności"
-                              TextColor="{DynamicResource Tertiary}"
-                              TextDecorations="Underline">
-                                <Span.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OpenPrywatnoscClicked" />
-                                </Span.GestureRecognizers>
-                            </Span>
-                            <Span Text="*" TextColor="red"/>
+                    <!-- Numer telefonu -->
+                    <Grid Grid.Column="1" VerticalOptions="Center">
+                        <Label Text="{Binding PhoneNumber}"
+                               FontSize="14"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Tertiary}"
+                               VerticalOptions="Center"
+                               IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
+                        <Border StrokeShape="RoundRectangle 6" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="6,0"
+                                IsVisible="{Binding IsEditing}">
+                            <Entry Placeholder="Numer telefonu" Text="{Binding PhoneNumber}" Keyboard="Telephone" HeightRequest="38"/>
+                        </Border>
+                    </Grid>
 
-                        </FormattedString>
-                    </Label.FormattedText>
-                </Label>
-            </HorizontalStackLayout>
+                    <!-- Data dodania -->
+                    <Label Grid.Column="2"
+                           Text="{Binding CreatedAtDisplay}"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"
+                           VerticalOptions="Center"/>
 
-            <Border Style="{StaticResource NavButton}" HeightRequest="50" WidthRequest="250">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="RegisterClicked"/>
-                </Border.GestureRecognizers>
-                <Label InputTransparent="True" Style="{StaticResource OptionLabel}">
-                    Dodaj osobę
-                </Label>
+                    <!-- Akcje -->
+                    <HorizontalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="Center">
+                        <Button Text="Edytuj"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                TextColor="{StaticResource TextOnSecondary}"
+                                FontAttributes="Bold"
+                                Clicked="OnEditClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
+
+                        <Button Text="Zapisz"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                BackgroundColor="#116438"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                Clicked="OnSaveClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing}"/>
+
+                        <Button Text="Anuluj"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="10,0"
+                                BackgroundColor="{DynamicResource Primary}"
+                                TextColor="{DynamicResource Text}"
+                                BorderColor="{DynamicResource Accent}"
+                                BorderWidth="1"
+                                Clicked="OnCancelEditClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing}"/>
+
+                        <Button Text="Usuń"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                BackgroundColor="#B02A2A"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                Clicked="OnDeleteClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- Górna część: wyszukiwarka + nagłówek + lista -->
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto,*" Padding="14,12" RowSpacing="10">
+
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Border Grid.Column="0"
+                        BackgroundColor="{DynamicResource Primary}"
+                        Stroke="{DynamicResource Accent}"
+                        StrokeThickness="1"
+                        Padding="4,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12"/>
+                    </Border.StrokeShape>
+                    <SearchBar x:Name="NumbersSearchBar"
+                               Placeholder="Szukaj po imieniu, nazwisku lub numerze..."
+                               TextChanged="OnSearchTextChanged"/>
+                </Border>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="{DynamicResource Secondary}"
+                        StrokeThickness="0"
+                        Padding="14,8"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12"/>
+                    </Border.StrokeShape>
+                    <Label x:Name="CountBadgeLabel"
+                           Text="Numery: 0"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource TextOnSecondary}"
+                           VerticalOptions="Center"/>
+                </Border>
+            </Grid>
+
+            <!-- Nagłówek kolumn (tylko Desktop) -->
+            <Border x:Name="DesktopHeader"
+                    Grid.Row="1"
+                    IsVisible="False"
+                    BackgroundColor="{DynamicResource Secondary}"
+                    StrokeThickness="0"
+                    Padding="14,10">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="1.8*,1.3*,1.1*,150" ColumnSpacing="12">
+                    <Label Grid.Column="0" Text="Imię i nazwisko" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                    <Label Grid.Column="1" Text="Numer telefonu" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                    <Label Grid.Column="2" Text="Dodano" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                    <Label Grid.Column="3" Text="Akcje" FontAttributes="Bold" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource TextOnSecondary}"/>
+                </Grid>
             </Border>
 
-        </VerticalStackLayout>
-    </Border>
+            <!-- Lista numerów -->
+            <CollectionView Grid.Row="2"
+                            x:Name="NumbersList"
+                            VerticalScrollBarVisibility="Always"
+                            ItemSizingStrategy="MeasureAllItems">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="24" Spacing="6">
+                        <Label Text="Brak zewnętrznych numerów SMS."
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{DynamicResource Text}"/>
+                        <Label Text="Naciśnij przycisk +, aby dodać osobę odbierającą ogłoszenia przez SMS."
+                               FontSize="12"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{DynamicResource FadedText}"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Grid>
+
+        <!-- Rozwijany formularz dodawania nowego numeru -->
+        <Border x:Name="newNumber"
+                Grid.Row="1"
+                IsVisible="False"
+                Margin="14,0,14,14"
+                Padding="16"
+                BackgroundColor="{DynamicResource Primary}"
+                Stroke="{DynamicResource Tertiary}"
+                StrokeThickness="1.2">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="16"/>
+            </Border.StrokeShape>
+            <Border.Shadow>
+                <Shadow Brush="{DynamicResource Secondary}" Offset="0,-2" Radius="14" Opacity="0.5"/>
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Dodaj zewnętrznego uczestnika SMS"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{DynamicResource Text}"/>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Border Grid.Column="0" StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                        <controls:MyEntry x:Name="NameEntry" Placeholder="Imię" UnderlineColor="Transparent"/>
+                    </Border>
+                    <Border Grid.Column="1" StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                        <controls:MyEntry x:Name="SurnameEntry" Placeholder="Nazwisko" UnderlineColor="Transparent"/>
+                    </Border>
+                </Grid>
+
+                <Border StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                    <controls:MyEntry x:Name="PhoneEntry" Placeholder="Numer telefonu (np. 600123456)" Keyboard="Telephone" UnderlineColor="Transparent"/>
+                </Border>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                    <CheckBox Grid.Column="0" x:Name="AcceptTermsCheckBox" VerticalOptions="Start"/>
+                    <Label Grid.Column="1" FontSize="12" VerticalOptions="Center" LineBreakMode="WordWrap">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Oświadczam, że mam zgodę pisemną lub ustną tej osoby na wpisanie jej do systemu powiadomień SMS. "/>
+                                <Span Text="Polityka Prywatności"
+                                      TextColor="{DynamicResource Tertiary}"
+                                      TextDecorations="Underline">
+                                    <Span.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OpenPrywatnoscClicked"/>
+                                    </Span.GestureRecognizers>
+                                </Span>
+                                <Span Text=" *" TextColor="#B02A2A"/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Grid>
+
+                <Button Text="Dodaj osobę"
+                        Clicked="RegisterClicked"
+                        CornerRadius="12"
+                        HeightRequest="44"
+                        BackgroundColor="{DynamicResource Secondary}"
+                        TextColor="{StaticResource TextOnSecondary}"
+                        FontAttributes="Bold"/>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Przycisk FAB dodawania nowego numeru -->
         <Button x:Name="FabButton"
-            Text="+"
-            FontSize="24"
-            FontAttributes="Bold"
-            BackgroundColor="{DynamicResource Accent}"
-            TextColor="White"
-            CornerRadius="30"
-            HeightRequest="60"
-            WidthRequest="60"
-            Padding="0"
-            HorizontalOptions="End"
-            VerticalOptions="End"
-            Margin="0,0,20,20"
-            Clicked="OnFabClicked"/>
+                Grid.Row="0"
+                Text="+"
+                FontSize="24"
+                FontAttributes="Bold"
+                BackgroundColor="{DynamicResource Tertiary}"
+                TextColor="White"
+                CornerRadius="28"
+                HeightRequest="56"
+                WidthRequest="56"
+                Padding="0"
+                HorizontalOptions="End"
+                VerticalOptions="End"
+                Margin="0,0,18,18"
+                Clicked="OnFabClicked"/>
     </Grid>
 </ContentPage>

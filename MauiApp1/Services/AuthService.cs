@@ -144,7 +144,7 @@ namespace MauiApp1.Services
                 var jsonToken = handler.ReadJwtToken(Token);
                 var roleClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "role" || c.Type == ClaimTypes.Role);
 
-                if (int.Parse(roleClaim?.Value ?? "5") > 2)
+                if (!int.TryParse(roleClaim?.Value, out int parsedRole) || parsedRole > 2)
                 {
                     return false;
                 }

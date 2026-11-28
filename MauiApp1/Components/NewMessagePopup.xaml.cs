@@ -34,15 +34,26 @@ public partial class NewMessagePopup : Popup<RosaryMessage>
     }
 
     /// <summary>
-    /// Przypisuje wprowadzony tytuł oraz treść ogłoszenia do obiektu wiadomości i zamyka okno dialogowe.
-    /// Zwraca uzupełniony model <see cref="RosaryMessage"/> do widoku wiadomości w celu wysłania go na serwer.
+    /// Weryfikuje, czy nadawca uzupełnił tytuł oraz treść ogłoszenia, przypisuje je do obiektu wiadomości i zamyka okno dialogowe.
+    /// W przypadku pustych pól wyświetla komunikat walidacyjny bez zamykania formularza; po zatwierdzeniu zwraca uzupełniony model <see cref="RosaryMessage"/>.
     /// </summary>
     /// <param name="sender">Kontrolka przycisku wysyłania będąca źródłem zdarzenia.</param>
     /// <param name="e">Argumenty zdarzenia zatwierdzenia nowej wiadomości.</param>
     public async void Send_Tapped(object sender, EventArgs e)
     {
-        _message.MessageTitle = TitleEntry.Text;
-        _message.MessageBody = BodyEditor.Text;
+        string title = TitleEntry.Text?.Trim() ?? string.Empty;
+        string body = BodyEditor.Text?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(body))
+        {
+            ValidationLabel.Text = "Wpisz zarówno tytuł, jak i treść wiadomości.";
+            ValidationLabel.IsVisible = true;
+            return;
+        }
+
+        ValidationLabel.IsVisible = false;
+        _message.MessageTitle = title;
+        _message.MessageBody = body;
         await this.CloseAsync(_message);
     }
 }

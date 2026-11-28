@@ -53,6 +53,8 @@ namespace MauiApp1.Models
         }
 
         public string CanSendSmsText => UserCanSendSMS ? "Tak" : "Nie";
+        public string FullNameDisplay => $"{UserName} {UserSurname}".Trim();
+        public string VerificationStatusText => IsAuthorized ? "Zweryfikowany" : "Oczekuje";
 
         public event PropertyChangedEventHandler PropertyChanged;
 

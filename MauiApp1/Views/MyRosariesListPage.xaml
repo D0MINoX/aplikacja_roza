@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
              x:Class="MauiApp1.Views.MyRosariesListPage"
-             Title="MyRosariesListPage"
+             Title="Lista Róż"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
     
@@ -37,7 +37,7 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="3" x:Name="SendMessage" Style="{StaticResource NavButton}">
+        <Border Grid.Row="3" x:Name="SendMessage" IsVisible="False" Style="{StaticResource NavButton}">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="Send_Tapped"/>
             </Border.GestureRecognizers>

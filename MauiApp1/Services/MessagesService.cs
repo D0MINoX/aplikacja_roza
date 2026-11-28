@@ -1,5 +1,6 @@
 ﻿using MauiApp1.Models;
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -29,7 +30,7 @@ namespace MauiApp1.Services
 
         /// <summary>
         /// Pobiera z serwera listę wiadomości i ogłoszeń duszpasterskich przypisanych do wskazanej róży różańcowej.
-        /// Wymaga ważnego tokenu JWT i zwraca szczegółowy komunikat błędu w przypadku braku autoryzacji lub niedostępności sieci.
+        /// Wymaga ważnego tokenu JWT; odpowiedź 404 (brak wiadomości w starszej wersji API) traktuje jako pustą listę, a inne błędy zwraca z czytelnym opisem.
         /// </summary>
         /// <param name="rosaryId">Identyfikator róży różańcowej, której historia wiadomości ma zostać odczytana.</param>
         /// <returns>Krotka zawierająca flagę powodzenia, listę obiektów <see cref="RosaryMessage"/> (lub <c>null</c> przy błędzie) oraz ewentualny opis błędu.</returns>
@@ -48,13 +49,16 @@ namespace MauiApp1.Services
                 if (response.IsSuccessStatusCode)
                 {
                     var data = await response.Content.ReadFromJsonAsync<List<RosaryMessage>>();
-                    return (true, data, null);
+                    return (true, data ?? new List<RosaryMessage>(), null);
                 }
-                else
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
                 {
-                    var errorContent = await response.Content.ReadAsStringAsync();
-                    return (false, null, errorContent ?? $"Błąd serwera: {response.StatusCode}");
+                    return (true, new List<RosaryMessage>(), null);
                 }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, null, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent.Trim().Trim('"'));
             }
             catch (Exception ex)
             {
@@ -63,34 +67,56 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
-        /// Publikuje na serwerze nową wiadomość skierowaną do członków wybranej róży różańcowej poprzez endpoint <c>api/Messages/newMessage</c>.
-        /// Operacja jest wykonywana przez zelatora lub administratora przy użyciu autoryzacji tokenem Bearer JWT.
+        /// Publikuje na serwerze nową wiadomość skierowaną do członków wybranej róży różańcowej poprzez endpoint <c>api/Messages/newMessage</c>,
+        /// zwracając szczegółowy komunikat błędu w przypadku braku uprawnień, niepoprawnych danych lub problemu z siecią.
         /// </summary>
         /// <param name="message">Obiekt <see cref="RosaryMessage"/> zawierający identyfikator róży, tytuł oraz treść wysyłanego ogłoszenia.</param>
-        /// <returns><c>true</c>, gdy wiadomość została pomyślnie zapisana na serwerze; w przeciwnym razie <c>false</c>.</returns>
-        public async Task<bool> NewMessageAsync(RosaryMessage message)
+        /// <returns>Krotka zawierająca flagę powodzenia (<c>IsSuccess</c>) oraz ewentualny komunikat błędu dla użytkownika (<c>ErrorMessage</c>).</returns>
+        public async Task<(bool IsSuccess, string ErrorMessage)> NewMessageWithErrorAsync(RosaryMessage message)
         {
             try
             {
                 string url = $"api/Messages/newMessage";
                 if (string.IsNullOrEmpty(_authService.Token))
                 {
-                    return false;
+                    return (false, "Brak aktywnej sesji użytkownika. Zaloguj się ponownie.");
                 }
 
                 _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PostAsJsonAsync(url, message);
-                if (!response.IsSuccessStatusCode)
+                if (response.IsSuccessStatusCode)
                 {
-                    return false;
+                    return (true, null);
                 }
-                return true;
+
+                if (response.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    return (false, "Nie masz uprawnień do wysyłania wiadomości w tej róży.");
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                string cleaned = string.IsNullOrWhiteSpace(errorContent)
+                    ? $"Błąd serwera ({(int)response.StatusCode})."
+                    : errorContent.Trim().Trim('"');
+                return (false, cleaned);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Błąd rejestracji: {ex.Message}");
-                return false;
+                Debug.WriteLine($"Błąd wysyłania wiadomości: {ex.Message}");
+                return (false, $"Błąd połączenia: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Publikuje na serwerze nową wiadomość skierowaną do członków wybranej róży różańcowej poprzez endpoint <c>api/Messages/newMessage</c>.
+        /// Operacja jest wykonywana przez uprawnionego zelatora lub administratora przy użyciu autoryzacji tokenem Bearer JWT.
+        /// </summary>
+        /// <param name="message">Obiekt <see cref="RosaryMessage"/> zawierający identyfikator róży, tytuł oraz treść wysyłanego ogłoszenia.</param>
+        /// <returns><c>true</c>, gdy wiadomość została pomyślnie zapisana na serwerze; w przeciwnym razie <c>false</c>.</returns>
+        public async Task<bool> NewMessageAsync(RosaryMessage message)
+        {
+            var result = await NewMessageWithErrorAsync(message);
+            return result.IsSuccess;
         }
 
         /// <summary>

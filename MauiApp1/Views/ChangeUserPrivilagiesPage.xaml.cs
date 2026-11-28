@@ -13,6 +13,7 @@ namespace MauiApp1.Views;
 public partial class ChangeUserPrivilagiesPage : ContentPage
 {
     private readonly AdminService _adminService;
+    private List<AdminUserView> _allUsers = new();
 
     public int UserRole { get; set; }
 
@@ -42,22 +43,56 @@ public partial class ChangeUserPrivilagiesPage : ContentPage
     }
 
     /// <summary>
-    /// Pobiera z serwisu administracyjnego listę użytkowników z uwzględnieniem poziomu uprawnień zalogowanego użytkownika.
-    /// W razie powodzenia przypisuje dane do kontrolki <c>UsersList</c>, natomiast przy błędzie wyświetla alert i czyści listę.
+    /// Pobiera z serwisu administracyjnego listę użytkowników z uwzględnieniem poziomu uprawnień zalogowanego użytkownika
+    /// i nakłada aktualnie wpisany filtr wyszukiwania na kontrolkę <c>UsersList</c>.
     /// </summary>
     private async void LoadUsers()
     {
         var result = await _adminService.UsersPrivilagiesShow(UserRole);
 
-        if (result.isSuccess)
+        if (result.isSuccess && result.Data != null)
         {
-            UsersList.ItemsSource = result.Data;
+            _allUsers = result.Data;
+            ApplyUserFilter(UserSearchBar?.Text);
         }
         else
         {
             await DisplayAlertAsync("Błąd", result.ErrorMessage, "OK");
+            _allUsers = new List<AdminUserView>();
             UsersList.ItemsSource = null;
         }
+    }
+
+    /// <summary>
+    /// Reaguje na zmianę tekstu w polu wyszukiwania użytkowników i na bieżąco filtruje wyświetlaną listę kont.
+    /// </summary>
+    /// <param name="sender">Kontrolka <see cref="SearchBar"/> wywołująca zdarzenie.</param>
+    /// <param name="e">Argumenty zawierające nowy tekst zapytania wyszukiwania.</param>
+    private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
+    {
+        ApplyUserFilter(e.NewTextValue);
+    }
+
+    /// <summary>
+    /// Filtruje pełną listę użytkowników po imieniu, nazwisku, adresie e-mail/telefonie lub identyfikatorze ID i aktualizuje źródło kontrolki <c>UsersList</c>.
+    /// </summary>
+    /// <param name="query">Wpisana przez administratora fraza wyszukiwania.</param>
+    private void ApplyUserFilter(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            UsersList.ItemsSource = _allUsers;
+            return;
+        }
+
+        string needle = query.Trim();
+        UsersList.ItemsSource = _allUsers
+            .Where(u =>
+                (u.UserName?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (u.UserSurname?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (u.UserEmail?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
+                || u.UserId.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 
     /// <summary>
@@ -125,17 +160,33 @@ public partial class ChangeUserPrivilagiesPage : ContentPage
 
     /// <summary>
     /// Obsługuje kliknięcie przycisku usunięcia konta wybranego użytkownika.
-    /// Wywołuje metodę usuwania w serwisie administracyjnym i po pomyślnym wykonaniu odświeża listę użytkowników lub wyświetla komunikat błędu.
+    /// Przed trwałym usunięciem konta wymaga wyraźnego potwierdzenia przez administratora, a po wykonaniu odświeża listę użytkowników.
     /// </summary>
     /// <param name="sender">Przycisk usuwania zawierający w <c>CommandParameter</c> dane wybranego użytkownika.</param>
     /// <param name="e">Argumenty zdarzenia kliknięcia przycisku.</param>
     private async void OnDeleteClicked(object sender, EventArgs e)
     {
-        var user = (sender as Button).CommandParameter as AdminUserView;
+        if ((sender as Button)?.CommandParameter is not AdminUserView user)
+        {
+            return;
+        }
+
+        bool confirm = await DisplayAlertAsync(
+            "Potwierdź trwałe usunięcie",
+            $"Czy na pewno chcesz trwale usunąć konto użytkownika {user.UserName} {user.UserSurname} ({user.UserEmail})?\nTej operacji nie można cofnąć.",
+            "USUŃ KONTO",
+            "Anuluj");
+
+        if (!confirm)
+        {
+            return;
+        }
+
         var result = await _adminService.deleteUser(user.UserId);
 
         if (result.isSuccess)
         {
+            await DisplayAlertAsync("Usunięto", "Konto użytkownika zostało usunięte.", "OK");
             LoadUsers();
         }
         else

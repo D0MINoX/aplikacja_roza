@@ -3,56 +3,220 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:conv="clr-namespace:MauiApp1.Converters"
              x:Class="MauiApp1.Views.UserVerificationPage"
-             Title="UserVerificationPage">
+             Title="Weryfikacja użytkowników"
+             BackgroundColor="{DynamicResource Primary}">
+
     <ContentPage.Resources>
-        <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
-    </ContentPage.Resources>
-    <Grid RowDefinitions="Auto, *" Margin="10">
-        <Grid Grid.Row="0" ColumnDefinitions="*, *, 150" BackgroundColor="{DynamicResource Secondary}" Padding="10">
-            <Label Text="Użytkownik" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="0"/>
-            <Label Text="Email" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="1"/>
-            <Label Text="Akcje" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="2"/>
-        </Grid>
+        <conv:InvertedBoolConverter x:Key="InvertedBoolConverter"/>
 
-        <CollectionView Grid.Row="1" x:Name="UsersList" VerticalScrollBarVisibility="Always">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border StrokeShape="RoundRectangle 0" StrokeThickness="0.5" Stroke="{DynamicResource Accent}">
-                        <Grid ColumnDefinitions="*, *, 150" Padding="10" BackgroundColor="{DynamicResource Primary}">
+        <!-- Karta członka dla ekranów mobilnych -->
+        <DataTemplate x:Key="CompactMemberTemplate">
+            <Border Margin="0,5"
+                    Padding="14,12"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,2" Radius="8" Opacity="0.35"/>
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0"
+                               Text="{Binding FullNameDisplay}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"/>
+                        <Border Grid.Column="1"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                Stroke="{DynamicResource Tertiary}"
+                                StrokeThickness="1"
+                                Padding="10,4"
+                                VerticalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10"/>
+                            </Border.StrokeShape>
+                            <Label Text="{Binding VerificationStatusText}"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource Text}"/>
+                        </Border>
+                    </Grid>
 
-                            <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="5">
-                                <Label Text="{Binding UserName}" />
-                               
-                                <Label Text="{Binding UserSurname}" />
-                            </HorizontalStackLayout>
+                    <Label Text="{Binding RosaryName, StringFormat='Róża: {0}'}"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"/>
 
-                            <Label Text="{Binding RosaryName}" 
-                           VerticalOptions="Center" 
-                           Grid.Column="1" 
-                           FontSize="12"/>
-
-                            <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="Center">
-                                <Button Text="✓" 
-                                FontSize="12"
-                                BackgroundColor="Green" 
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0"
+                                Text="✓ Zatwierdź"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="#116438"
                                 TextColor="White"
-                                HeightRequest="35" WidthRequest="35" Padding="0"
-                                Clicked="OnVerifyClicked" 
+                                FontAttributes="Bold"
+                                Clicked="OnVerifyClicked"
                                 CommandParameter="{Binding .}"
                                 IsVisible="{Binding IsAuthorized, Converter={StaticResource InvertedBoolConverter}}"/>
 
-                                <Button Text="🗑"
-                                FontSize="12"
-                                BackgroundColor="Red" 
+                        <Button Grid.Column="1"
+                                Text="Usuń z róży"
+                                FontSize="13"
+                                CornerRadius="10"
+                                HeightRequest="38"
+                                BackgroundColor="#B02A2A"
                                 TextColor="White"
-                                HeightRequest="35" WidthRequest="35" Padding="0"
-                                Clicked="OnDeleteClicked" 
+                                FontAttributes="Bold"
+                                Clicked="OnDeleteClicked"
                                 CommandParameter="{Binding .}"/>
-                            </HorizontalStackLayout>
-                        </Grid>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <!-- Wiersz tabelaryczny dla ekranów desktopowych -->
+        <DataTemplate x:Key="DesktopMemberTemplate">
+            <Border Margin="0,3"
+                    Padding="14,10"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="0.8">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="1.6*,1.4*,1*,Auto" ColumnSpacing="12">
+                    <Label Grid.Column="0"
+                           Text="{Binding FullNameDisplay}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"/>
+
+                    <Label Grid.Column="1"
+                           Text="{Binding RosaryName}"
+                           FontSize="13"
+                           TextColor="{DynamicResource FadedText}"
+                           VerticalOptions="Center"/>
+
+                    <Border Grid.Column="2"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            Stroke="{DynamicResource Tertiary}"
+                            StrokeThickness="1"
+                            Padding="10,4"
+                            HorizontalOptions="Start"
+                            VerticalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10"/>
+                        </Border.StrokeShape>
+                        <Label Text="{Binding VerificationStatusText}"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
                     </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+
+                    <HorizontalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="Center">
+                        <Button Text="✓ Zatwierdź"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                BackgroundColor="#116438"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                Clicked="OnVerifyClicked"
+                                CommandParameter="{Binding .}"
+                                IsVisible="{Binding IsAuthorized, Converter={StaticResource InvertedBoolConverter}}"/>
+
+                        <Button Text="Usuń"
+                                FontSize="12"
+                                CornerRadius="8"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                BackgroundColor="#B02A2A"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                Clicked="OnDeleteClicked"
+                                CommandParameter="{Binding .}"/>
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="14,12" RowSpacing="10">
+
+        <!-- Wyszukiwarka + podsumowanie -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Border Grid.Column="0"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="4,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <SearchBar x:Name="MemberSearchBar"
+                           Placeholder="Szukaj członka po imieniu lub nazwisku..."
+                           TextChanged="OnSearchTextChanged"/>
+            </Border>
+
+            <Border Grid.Column="1"
+                    BackgroundColor="{DynamicResource Secondary}"
+                    StrokeThickness="0"
+                    Padding="14,8"
+                    VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Label x:Name="SummaryBadgeLabel"
+                       Text="Członkowie: 0"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextOnSecondary}"
+                       VerticalOptions="Center"/>
+            </Border>
+        </Grid>
+
+        <!-- Nagłówek kolumn (tylko Desktop) -->
+        <Border x:Name="DesktopHeader"
+                Grid.Row="1"
+                IsVisible="False"
+                BackgroundColor="{DynamicResource Secondary}"
+                StrokeThickness="0"
+                Padding="14,10">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10"/>
+            </Border.StrokeShape>
+            <Grid ColumnDefinitions="1.6*,1.4*,1*,170" ColumnSpacing="12">
+                <Label Grid.Column="0" Text="Użytkownik" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="1" Text="Róża" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="2" Text="Status" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="3" Text="Akcje" FontAttributes="Bold" FontSize="13" HorizontalOptions="Center" TextColor="{StaticResource TextOnSecondary}"/>
+            </Grid>
+        </Border>
+
+        <!-- Lista użytkowników róży -->
+        <CollectionView Grid.Row="2"
+                        x:Name="UsersList"
+                        VerticalScrollBarVisibility="Always"
+                        ItemSizingStrategy="MeasureAllItems">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="24" Spacing="6">
+                    <Label Text="Brak użytkowników przypisanych do tej róży."
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource Text}"/>
+                    <Label Text="Gdy ktoś wyśle prośbę o dołączenie, pojawi się na górze listy."
+                           FontSize="12"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource FadedText}"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
         </CollectionView>
     </Grid>
 </ContentPage>

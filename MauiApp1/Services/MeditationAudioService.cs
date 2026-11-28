@@ -11,6 +11,33 @@ namespace MauiApp1.Services
     {
         public const string AutoDownloadAudioPreferenceKey = "AutoDownloadAudio";
 
+        /// <summary>
+        /// Uporządkowana lista 20 oficjalnych nazw tajemnic różańcowych obsługiwanych przez moduł nagrań audio MP3.
+        /// </summary>
+        public static IReadOnlyList<string> MysteryTitles { get; } = new List<string>
+        {
+            "Zwiastowanie Najświętszej Maryi Pannie",
+            "Nawiedzenie św. Elżbiety",
+            "Narodzenie Pana Jezusa",
+            "Ofiarowanie Pana Jezusa w świątyni",
+            "Odnalezienie Pana Jezusa w świątyni",
+            "Chrzest Pana Jezusa w Jordanie",
+            "Objawienie się Pana Jezusa w Kanie Galilejskiej",
+            "Głoszenie Królestwa Bożego i wzywanie do nawrócenia",
+            "Przemienienie na górze Tabor",
+            "Ustanowienie Eucharystii",
+            "Modlitwa Pana Jezusa w Ogrójcu",
+            "Biczowanie Pana Jezusa",
+            "Cierniem ukoronowanie Pana Jezusa",
+            "Dźwiganie krzyża na Kalwarię",
+            "Ukrzyżowanie i śmierć Pana Jezusa",
+            "Zmartwychwstanie Pana Jezusa",
+            "Wniebowstąpienie Pana Jezusa",
+            "Zesłanie Ducha Świętego",
+            "Wniebowzięcie Najświętszej Maryi Panny",
+            "Ukoronowanie Najświętszej Maryi Panny na Królową Nieba i Ziemi"
+        };
+
         private static readonly Dictionary<string, string> MysteryFolders = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Zwiastowanie Najświętszej Maryi Pannie"] = "01_Zwiastowanie",
@@ -206,6 +233,23 @@ namespace MauiApp1.Services
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Usuwa lokalnie zbuforowany plik MP3 dla wskazanej tajemnicy i dnia, wymuszając pobranie nowej wersji nagrania z serwera przy kolejnym odtwarzaniu.
+        /// </summary>
+        /// <param name="mysteryTitle">Pełna nazwa tajemnicy różańcowej identyfikująca podkatalog w pamięci podręcznej.</param>
+        /// <param name="day">Numer dnia rozważania (od 0 do 31), którego plik cache ma zostać unieważniony.</param>
+        public void InvalidateCachedAudio(string mysteryTitle, int day)
+        {
+            if (day < 0 || day > 31 || string.IsNullOrWhiteSpace(mysteryTitle))
+            {
+                return;
+            }
+
+            string folder = ResolveFolderKey(mysteryTitle);
+            string path = Path.Combine(_cacheRoot, folder, $"dzien_{day:D2}.mp3");
+            SafeDelete(path);
         }
 
         /// <summary>

@@ -2,43 +2,44 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.MeditationAddPage"
-             Title="MeditationAddPage">
-    <VerticalStackLayout>
-        <Grid RowDefinitions="auto,*" Padding="20"  RowSpacing="50">
+             Title="Edycja rozważań"
+             BackgroundColor="{DynamicResource Primary}">
+    <ScrollView>
+        <Grid RowDefinitions="auto,*" Padding="20" RowSpacing="24">
             <!-- Header -->
             <Border Grid.Row="0" Background="{DynamicResource Primary}" Padding="15">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10"/>
                 </Border.StrokeShape>
                 <Grid ColumnDefinitions="auto,*">
-                    <Image Grid.Column="0" Source="book_icon.png" HeightRequest="100" WidthRequest="100" VerticalOptions="Center"/>
-                    <Label Grid.Column="1" TextColor="{DynamicResource Text}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontSize="Large">
+                    <Image Grid.Column="0" Source="book_icon.png" HeightRequest="80" WidthRequest="80" VerticalOptions="Center"/>
+                    <Label Grid.Column="1" TextColor="{DynamicResource Text}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontSize="Large" FontAttributes="Bold">
                         EDYTUJ ROZWAŻANIE
                     </Label>
                 </Grid>
             </Border>
 
-            <!-- Panel z rejestracją -->
-            <VerticalStackLayout Padding="20" Spacing="10" Grid.Row="1">
-                <Border Padding="25"
-                     StrokeShape="RoundRectangle 20"
-                     BackgroundColor="{DynamicResource Primary}"
-                     StrokeThickness="0">
+            <!-- Panel edycji -->
+            <VerticalStackLayout Padding="10" Spacing="10" Grid.Row="1">
+                <Border Padding="20"
+                        StrokeShape="RoundRectangle 20"
+                        BackgroundColor="{DynamicResource Primary}"
+                        Stroke="{DynamicResource Accent}"
+                        StrokeThickness="1">
 
                     <VerticalStackLayout Spacing="15">
 
-                        <Picker x:Name="MysteryPicker" Title="Wybierz tajemnicę"                  
-                             TitleColor="{DynamicResource Text}"
-                             TextColor="{DynamicResource Text}"
-                              SelectedIndexChanged="OnDetailChanged"
-                                >
+                        <Picker x:Name="MysteryPicker" Title="Wybierz tajemnicę"
+                                TitleColor="{DynamicResource Text}"
+                                TextColor="{DynamicResource Text}"
+                                SelectedIndexChanged="OnDetailChanged">
                             <Picker.ItemsSource>
                                 <x:Array Type="{x:Type x:String}">
                                     <x:String>Zwiastowanie Najświętszej Maryi Pannie</x:String>
                                     <x:String>Nawiedzenie św. Elżbiety</x:String>
                                     <x:String>Narodzenie Pana Jezusa</x:String>
-                                    <x:String>Ofiarowanie Pana Jezusa w Świątyni</x:String>
-                                    <x:String>Odnalezienie Pana Jezusa w Świątyni</x:String>
+                                    <x:String>Ofiarowanie Pana Jezusa w świątyni</x:String>
+                                    <x:String>Odnalezienie Pana Jezusa w świątyni</x:String>
                                     <x:String>Chrzest Pana Jezusa w Jordanie</x:String>
                                     <x:String>Objawienie się Pana Jezusa w Kanie Galilejskiej</x:String>
                                     <x:String>Głoszenie Królestwa Bożego i wzywanie do nawrócenia</x:String>
@@ -57,30 +58,31 @@
                                 </x:Array>
                             </Picker.ItemsSource>
                         </Picker>
-                        <Picker x:Name="DayPicker" Title="Wybierz dzień"                  
-                             TitleColor="{DynamicResource Text}"
-                             TextColor="{DynamicResource Text}"
-                             SelectedIndexChanged="OnDetailChanged"  
-                                >
-                        </Picker>
+
+                        <Picker x:Name="DayPicker" Title="Wybierz dzień"
+                                TitleColor="{DynamicResource Text}"
+                                TextColor="{DynamicResource Text}"
+                                SelectedIndexChanged="OnDetailChanged"/>
 
                         <Border StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}" HeightRequest="300">
-                            <WebView 
+                            <WebView
                                 x:Name="HtmlEditorWebView"
-                                HorizontalOptions="FillAndExpand"
-                                VerticalOptions="FillAndExpand" />
+                                HorizontalOptions="Fill"
+                                VerticalOptions="Fill"/>
                         </Border>
-                        <Button Text="EDYTUJ ROZWAŻANIE" 
-                              Clicked="Edit_Clicked"
-                              CornerRadius="10"
-                              HeightRequest="50"
-                              Margin="0,10,0,0"
-                              BackgroundColor="{DynamicResource Secondary}"
-                              TextColor="{StaticResource TextOnSecondary}"/>
+
+                        <Button Text="ZAPISZ ROZWAŻANIE"
+                                Clicked="Edit_Clicked"
+                                CornerRadius="10"
+                                HeightRequest="50"
+                                Margin="0,10,0,0"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                TextColor="{StaticResource TextOnSecondary}"
+                                FontAttributes="Bold"/>
 
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>
         </Grid>
-    </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

@@ -2,8 +2,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.JoinRosaryPage"
-              xmlns:mauiapp1="clr-namespace:MauiApp1"
-             Title="JoinRosaryPage"
+             xmlns:mauiapp1="clr-namespace:MauiApp1"
+             Title="Dołącz do róży"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
     
     <Grid RowDefinitions="auto,*,auto,auto,auto" RowSpacing="10">

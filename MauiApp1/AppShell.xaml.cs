@@ -36,6 +36,7 @@ namespace MauiApp1
             Routing.RegisterRoute("AdminRosaries", typeof(AdminRosariesPage));
             Routing.RegisterRoute("RosaryAdd", typeof(RosaryAddPage));
             Routing.RegisterRoute("MeditationAdd", typeof(MeditationAddPage));
+            Routing.RegisterRoute("MeditationAudioUpload", typeof(MeditationAudioUploadPage));
             Routing.RegisterRoute("ChangeUserPrivilagies", typeof(ChangeUserPrivilagiesPage));
             Routing.RegisterRoute("Messages", typeof(MessagesPage));
             Routing.RegisterRoute("MyRosariesList", typeof(MyRosariesListPage));

@@ -131,7 +131,7 @@ public partial class ProfilePage : ContentPage
             this.UserId = id;
         }
 
-        List<string> roles = ["Rola: admin", "Rola: główny zeletor", "Zelator: ", "Członek rózy: "];
+        List<string> roles = ["Rola: Administrator", "Rola: Główny Zelator", "Zelator:", "Członek róży:"];
 
         Name.Text = "Witaj " + username;
         var names = username.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
@@ -149,23 +149,38 @@ public partial class ProfilePage : ContentPage
     }
 
     /// <summary>
-    /// Pobiera z serwera listę róż różańcowych, do których przypisany jest bieżący użytkownik.
-    /// W wątku głównym aktualizuje etykietę <c>Role</c> o nazwę róży lub odkrywa sekcję <c>RosariesContainer</c> zachęcającą do dołączenia do grupy.
+    /// Pobiera z serwera listę zatwierdzonych oraz oczekujących róż różańcowych przypisanych do bieżącego użytkownika.
+    /// W wątku głównym aktualizuje etykietę <c>Role</c> o nazwę róży lub status oczekiwania na akceptację zelatora oraz steruje widocznością sekcji dołączania <c>RosariesContainer</c>.
     /// </summary>
     private async void RosariesShow()
     {
         List<RosaryInfo> rosaryInfos = await _rosaryService.GetUserRosariesAsync(UserId);
+        List<RosaryInfo> pendingRosaries = rosaryInfos == null || rosaryInfos.Count == 0
+            ? await _rosaryService.GetPendingUserRosariesAsync(UserId)
+            : new List<RosaryInfo>();
+
         MainThread.BeginInvokeOnMainThread(() =>
         {
             if (rosaryInfos == null || rosaryInfos.Count == 0)
             {
-                Role.Text = "Nie należysz do żadnej róży";
+                if (pendingRosaries != null && pendingRosaries.Count > 0)
+                {
+                    string pendingNames = string.Join(", ", pendingRosaries.Select(r => r.Name));
+                    Role.Text = $"Oczekuje na akceptację Zelatora: {pendingNames}";
+                }
+                else
+                {
+                    Role.Text = "Nie należysz do żadnej róży";
+                }
+
                 RosariesContainer.IsVisible = true;
             }
             else
             {
-                List<string> roles = ["Rola: admin", "Rola: główny zeletor", "Zelator: ", "Członek rózy: "];
-                Role.Text = roles[UserRole] + " " + rosaryInfos[0].Name;
+                List<string> roles = ["Rola: Administrator", "Rola: Główny Zelator", "Zelator:", "Członek róży:"];
+                string rolePrefix = UserRole >= 0 && UserRole < roles.Count ? roles[UserRole] : "Róża:";
+                Role.Text = $"{rolePrefix} {rosaryInfos[0].Name}";
+                RosariesContainer.IsVisible = false;
             }
         });
     }

@@ -2,28 +2,168 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.RosaryMenagementPage"
-             Title="RosaryMenagementPage">
-    <VerticalStackLayout>
-        <!-- Header -->
-        <Border Style="{StaticResource Header}">
-            <Grid ColumnDefinitions="auto,auto">
-                <Image Grid.Column="0" Source="flower_icon.png" Style="{StaticResource HeaderImage}"/>
-                <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">
-                    Zażądzaj różami
-                </Label>
-            </Grid>
-        </Border>
+             Title="Zarządzaj różą"
+             BackgroundColor="{DynamicResource Primary}">
 
-        <Border Style="{StaticResource MenuOption}">
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="UserVerification_Tapped"/>
-            </Border.GestureRecognizers>
-            <Grid ColumnDefinitions="auto,*" ColumnSpacing="20">
-                <Image Grid.Column="0" Source="flower_icon.png" Style="{StaticResource OptionImage}"/>
-                <Label Grid.Column="1" Style="{StaticResource OptionLabel}">
-                    weryfikacja użytkowników
-                </Label>
-            </Grid>
-        </Border>
-    </VerticalStackLayout>
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="1100"
+                             HorizontalOptions="Fill"
+                             Padding="24,18,24,32"
+                             Spacing="16">
+
+            <!-- Nagłówek z podsumowaniem róży -->
+            <Border BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="18,16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                </Border.Shadow>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Image Grid.Column="0"
+                           Source="flower_icon.png"
+                           WidthRequest="60"
+                           HeightRequest="60"
+                           VerticalOptions="Center"/>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label x:Name="RosaryTitleLabel"
+                               Text="Zarządzaj różą"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+                        <Label x:Name="RosaryMetaLabel"
+                               Text="Ładowanie informacji o róży..."
+                               FontSize="13"
+                               TextColor="{DynamicResource FadedText}"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Kafelek weryfikacji członków -->
+            <Border BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="18,16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                </Border.Shadow>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="UserVerification_Tapped"/>
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Border Grid.Column="0"
+                            WidthRequest="44"
+                            HeightRequest="44"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            StrokeThickness="0"
+                            VerticalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="22"/>
+                        </Border.StrokeShape>
+                        <Path Data="M12,4 C9.5,4 7.5,6 7.5,8.5 C7.5,11 9.5,13 12,13 C14.5,13 16.5,11 16.5,8.5 C16.5,6 14.5,4 12,4 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
+                              Stroke="{DynamicResource Tertiary}"
+                              StrokeThickness="1.8"
+                              WidthRequest="22"
+                              HeightRequest="22"
+                              Aspect="Uniform"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center"
+                              InputTransparent="True"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Weryfikacja użytkowników"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+                        <Label Text="Zatwierdzaj nowe zgłoszenia i zarządzaj listą członków róży"
+                               FontSize="12"
+                               TextColor="{DynamicResource FadedText}"/>
+                    </VerticalStackLayout>
+                    <Path Grid.Column="2"
+                          Data="M 9,5 L 16,12 L 9,19"
+                          Stroke="{DynamicResource FadedText}"
+                          StrokeThickness="1.8"
+                          WidthRequest="18"
+                          HeightRequest="18"
+                          Aspect="Uniform"
+                          VerticalOptions="Center"
+                          InputTransparent="True"/>
+                </Grid>
+            </Border>
+
+            <!-- Edycja nazwy i zelatora (tylko Administrator i Główny Zelator) -->
+            <Border x:Name="EditRosarySection"
+                    IsVisible="False"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="18,16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Edycja danych róży"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Text}"/>
+
+                    <Label Text="Nazwa róży" FontSize="12" TextColor="{DynamicResource FadedText}"/>
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                        <Entry x:Name="RosaryNameEntry" Placeholder="Wpisz nazwę róży"/>
+                    </Border>
+
+                    <Label Text="Zelator róży" FontSize="12" TextColor="{DynamicResource FadedText}"/>
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                        <Picker x:Name="ZelatorPicker" Title="Wybierz zelatora róży"/>
+                    </Border>
+
+                    <Button Text="Zapisz zmiany"
+                            Clicked="SaveRosary_Clicked"
+                            CornerRadius="12"
+                            HeightRequest="46"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            TextColor="{StaticResource TextOnSecondary}"
+                            FontAttributes="Bold"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Strefa usuwania róży (tylko Administrator i Główny Zelator) -->
+            <Border x:Name="DeleteRosarySection"
+                    IsVisible="False"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="#B02A2A"
+                    StrokeThickness="1"
+                    Padding="18,16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Usuwanie róży różańcowej"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="#B02A2A"/>
+                    <Label Text="Usunięcie róży trwale skasuje jej ogłoszenia, listę przypisanych członków oraz zewnętrzne numery SMS. Same konta użytkowników pozostaną w systemie."
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"/>
+                    <Button Text="Usuń tę różę"
+                            Clicked="DeleteRosary_Clicked"
+                            CornerRadius="12"
+                            HeightRequest="44"
+                            BackgroundColor="#B02A2A"
+                            TextColor="White"
+                            FontAttributes="Bold"/>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

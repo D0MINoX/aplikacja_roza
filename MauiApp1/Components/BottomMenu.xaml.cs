@@ -86,7 +86,8 @@ public partial class BottomMenu : ContentView
 
     /// <summary>
     /// Obsługuje dotknięcie przycisku sekcji róży różańcowej i kieruje użytkownika do właściwego widoku na podstawie stanu sesji i uprawnień z tokenu JWT.
-    /// Niezalogowanych użytkowników przekierowuje do ekranu wymagającego logowania, administratorów i głównych zelatorów do listy róż, natomiast zwykłych użytkowników do ich róży lub ekranu wyboru parafii.
+    /// Niezalogowanych użytkowników przekierowuje do ekranu wymagającego logowania, administratorów, głównych zelatorów oraz osoby należące do wielu róż do listy róż,
+    /// zwykłych członków do ich zatwierdzonej róży, a osoby oczekujące na weryfikację informuje o statusie zgłoszenia przed ewentualnym wyborem parafii.
     /// </summary>
     /// <param name="sender">Obiekt wizualny przycisku róży różańcowej, który został dotknięty.</param>
     /// <param name="e">Argumenty zdarzenia opisujące wykonany gest dotknięcia.</param>
@@ -102,34 +103,52 @@ public partial class BottomMenu : ContentView
         var jsonToken = handler.ReadJwtToken(_authService.Token);
 
         var roleClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "role" || c.Type == ClaimTypes.Role);
-        int userRole = int.Parse(roleClaim?.Value ?? "5");
+        int userRole = int.TryParse(roleClaim?.Value, out int parsedRole) ? parsedRole : 5;
 
         if (userRole == 0 || userRole == 1)
         {
             await NavigateOnceAsync("MyRosariesList", typeof(MyRosariesListPage));
+            return;
         }
-        else
+
+        var idClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "nameid" || c.Type == ClaimTypes.NameIdentifier);
+        if (idClaim != null && int.TryParse(idClaim.Value, out int userId))
         {
-            var IdClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "nameid" || c.Type == ClaimTypes.NameIdentifier);
-            if (IdClaim != null && int.TryParse(IdClaim.Value, out int Id))
+            List<RosaryInfo> rosaryInfos = await _rosaryService.GetUserRosariesAsync(userId);
+            if (rosaryInfos != null && rosaryInfos.Count == 1)
             {
-                int rosaryId;
-                List<RosaryInfo> rosaryInfos = await _rosaryService.GetUserRosariesAsync(Id);
-                if (rosaryInfos != null && rosaryInfos.Count == 1)
+                var navigationParameter = new Dictionary<string, object>
                 {
-                    rosaryId = rosaryInfos[0].Id;
-                    var navigationParameter = new Dictionary<string, object>
-                    {
-                        { "RosaryId", rosaryId.ToString() },
-                        { "UserRole", userRole }
-                    };
-                    await NavigateOnceAsync("MyRosaryGroup", typeof(MyRosaryPage), navigationParameter);
-                }
-                else
+                    { "RosaryId", rosaryInfos[0].Id.ToString() },
+                    { "UserRole", userRole }
+                };
+                await NavigateOnceAsync("MyRosaryGroup", typeof(MyRosaryPage), navigationParameter);
+                return;
+            }
+
+            if (rosaryInfos != null && rosaryInfos.Count > 1)
+            {
+                await NavigateOnceAsync("MyRosariesList", typeof(MyRosariesListPage));
+                return;
+            }
+
+            List<RosaryInfo> pendingRosaries = await _rosaryService.GetPendingUserRosariesAsync(userId);
+            if (pendingRosaries != null && pendingRosaries.Count > 0 && Shell.Current.CurrentPage != null)
+            {
+                string pendingNames = string.Join(", ", pendingRosaries.Select(r => r.Name));
+                bool chooseAnother = await Shell.Current.CurrentPage.DisplayAlertAsync(
+                    "Oczekiwanie na zatwierdzenie",
+                    $"Twoja prośba o dołączenie do róży ({pendingNames}) oczekuje na zatwierdzenie przez Zelatora.",
+                    "Wybierz inną różę",
+                    "OK");
+
+                if (!chooseAnother)
                 {
-                    await NavigateOnceAsync("SelectParish", typeof(SelectParish), new Dictionary<string, object> { { "UserId", Id } });
+                    return;
                 }
             }
+
+            await NavigateOnceAsync("SelectParish", typeof(SelectParish), new Dictionary<string, object> { { "UserId", userId } });
         }
     }
 

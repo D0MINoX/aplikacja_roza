@@ -3,11 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
              x:Class="MauiApp1.Views.MessagesPage"
-             Title="MessagesPage"
+             Title="Wiadomości"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
     <Grid RowDefinitions="auto,*, auto">
-        <Grid ColumnDefinitions="auto,*" Grid.Row="0" Grid.Column="1" Style="{StaticResource Head}">
+        <Grid ColumnDefinitions="auto,*" Grid.Row="0" Style="{StaticResource Head}">
             <Grid Grid.Column="0" Grid.Row="0" WidthRequest="24" HeightRequest="24"
                   Margin="10,0,10,0" VerticalOptions="Center" HorizontalOptions="Center"
                   SemanticProperties.Description="Wstecz">
@@ -72,7 +72,8 @@
 
         <Button x:Name="FabButton"
                 Grid.Row="1"
-        Text="+"
+                IsVisible="False"
+                Text="+"
         FontSize="24"
         FontAttributes="Bold"
         BackgroundColor="{DynamicResource Accent}"

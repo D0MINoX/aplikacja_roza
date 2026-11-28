@@ -2,8 +2,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.AdminRosariesPage"
-             Title="AdminRosariesPage">
-    <VerticalStackLayout x:Name="RosariesContainer">
-        
-    </VerticalStackLayout>
+             Title="Wybierz różę"
+             BackgroundColor="{DynamicResource Primary}">
+    <ScrollView Padding="12">
+        <VerticalStackLayout x:Name="RosariesContainer" Spacing="8"/>
+    </ScrollView>
 </ContentPage>

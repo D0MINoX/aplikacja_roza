@@ -14,6 +14,7 @@ namespace MauiApp1;
 public partial class MyRosaryPage : ContentPage
 {
     public readonly RosaryService _rosaryService;
+    private readonly AuthService _authService;
     private string _rosaryId;
 
     public int UserRole { get; set; }
@@ -29,35 +30,48 @@ public partial class MyRosaryPage : ContentPage
 
     /// <summary>
     /// Inicjalizuje nową instancję strony <see cref="MyRosaryPage"/> oraz ładuje układ kontrolek z pliku XAML.
-    /// Zachowuje referencję do serwisu róż różańcowych wykorzystywanego do pobrania nazwy grupy.
+    /// Zachowuje referencje do serwisów róż różańcowych oraz uwierzytelniania wykorzystywanych do pobrania nazwy grupy i sprawdzenia uprawnień wysyłki wiadomości.
     /// </summary>
     /// <param name="rosaryService">Serwis komunikacji z API udostępniający dane róży różańcowej.</param>
-    public MyRosaryPage(RosaryService rosaryService)
+    /// <param name="authService">Serwis uwierzytelniania sprawdzający uprawnienia użytkownika do publikowania ogłoszeń.</param>
+    public MyRosaryPage(RosaryService rosaryService, AuthService authService)
     {
         InitializeComponent();
         _rosaryService = rosaryService;
+        _authService = authService;
     }
 
     /// <summary>
     /// Metoda cyklu życia wywoływana w momencie wyświetlenia strony róży różańcowej.
-    /// Pobiera z API i parsuje nazwę róży na podstawie <see cref="RosaryId"/>, a także ustawia treść etykiety przycisku wiadomości zależnie od uprawnień roli użytkownika.
+    /// Bezpiecznie pobiera i parsuje nazwę róży na podstawie <see cref="RosaryId"/> oraz ustawia treść etykiety przycisku wiadomości zgodnie z uprawnieniami do wysyłania ogłoszeń.
     /// </summary>
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        var response = await _rosaryService.GetNameAsync(int.Parse(RosaryId));
-        var data = JObject.Parse(response);
-        string name = data["name"].ToString();
-        rosaryName.Text = name;
 
-        if (UserRole < 3)
+        if (int.TryParse(RosaryId, out int parsedRosaryId))
         {
-            MessagesLabel.Text = "Wyślij wiadomość do róży";
+            var response = await _rosaryService.GetNameAsync(parsedRosaryId);
+            try
+            {
+                var data = JObject.Parse(response);
+                rosaryName.Text = data["name"]?.ToString() ?? "Moja róża";
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Błąd odczytu nazwy róży: {ex.Message}");
+                rosaryName.Text = "Moja róża";
+            }
         }
         else
         {
-            MessagesLabel.Text = "Zobacz wiadomości";
+            rosaryName.Text = "Moja róża";
         }
+
+        bool canSendMessages = await _authService.CanUserSendSmsAsync();
+        MessagesLabel.Text = canSendMessages
+            ? "Wyślij wiadomość do róży"
+            : "Zobacz wiadomości";
     }
 
     /// <summary>

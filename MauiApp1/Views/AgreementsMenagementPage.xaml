@@ -2,62 +2,203 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.AgreementsMenagementPage"
-             xmlns:conv="clr-namespace:MauiApp1.Converters"
-             Title="AgreementsMenagementPage">
+             Title="Rejestr zgód"
+             BackgroundColor="{DynamicResource Primary}">
+
     <ContentPage.Resources>
-        <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        <!-- Szablon kartowy dla ekranów mobilnych / wąskich okien -->
+        <DataTemplate x:Key="CompactConsentTemplate">
+            <Border Margin="0,5"
+                    Padding="14,12"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,2" Radius="8" Opacity="0.35"/>
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0"
+                               Text="{Binding ConsentTypeDisplay}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"/>
+                        <Border Grid.Column="1"
+                                BackgroundColor="{DynamicResource Secondary}"
+                                Stroke="{DynamicResource Tertiary}"
+                                StrokeThickness="1"
+                                Padding="10,4"
+                                VerticalOptions="Center">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10"/>
+                            </Border.StrokeShape>
+                            <Label Text="{Binding StatusDisplay}"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource Text}"/>
+                        </Border>
+                    </Grid>
+
+                    <Label Text="{Binding SubjectDisplay}"
+                           FontSize="13"
+                           TextColor="{DynamicResource Text}"/>
+
+                    <BoxView HeightRequest="1" Color="{DynamicResource Accent}" Opacity="0.4"/>
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                        <Label Grid.Row="0" Grid.Column="0"
+                               Text="{Binding DocumentVersion, StringFormat='Wersja: {0}'}"
+                               FontSize="12"
+                               TextColor="{DynamicResource FadedText}"/>
+                        <Label Grid.Row="0" Grid.Column="1"
+                               Text="{Binding CreatedAtDisplay}"
+                               FontSize="12"
+                               HorizontalTextAlignment="End"
+                               TextColor="{DynamicResource FadedText}"/>
+                        <Label Grid.Row="1" Grid.ColumnSpan="2"
+                               Text="{Binding IpAddress, StringFormat='Adres IP: {0}'}"
+                               FontSize="12"
+                               TextColor="{DynamicResource FadedText}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <!-- Szablon tabelaryczny dla ekranów desktopowych -->
+        <DataTemplate x:Key="DesktopConsentTemplate">
+            <Border Margin="0,3"
+                    Padding="14,12"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="0.8">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="1.2*,1.5*,0.9*,1*,1.1*,1.1*" ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           Text="{Binding SubjectDisplay}"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           LineBreakMode="WordWrap"/>
+                    <Label Grid.Column="1"
+                           Text="{Binding ConsentTypeDisplay}"
+                           FontSize="13"
+                           VerticalOptions="Center"
+                           LineBreakMode="WordWrap"/>
+                    <Label Grid.Column="2"
+                           Text="{Binding DocumentVersion}"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"
+                           VerticalOptions="Center"/>
+                    <Border Grid.Column="3"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            Stroke="{DynamicResource Tertiary}"
+                            StrokeThickness="1"
+                            Padding="8,3"
+                            HorizontalOptions="Start"
+                            VerticalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10"/>
+                        </Border.StrokeShape>
+                        <Label Text="{Binding StatusDisplay}"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+                    </Border>
+                    <Label Grid.Column="4"
+                           Text="{Binding CreatedAtDisplay}"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"
+                           VerticalOptions="Center"/>
+                    <Label Grid.Column="5"
+                           Text="{Binding IpAddress}"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"
+                           VerticalOptions="Center"
+                           LineBreakMode="TailTruncation"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
     </ContentPage.Resources>
-    <Grid RowDefinitions="Auto, *" Margin="10">
-        <Grid Grid.Row="0" ColumnDefinitions="*,*, *,*,*,*,*" BackgroundColor="{DynamicResource Secondary}" Padding="10">
-            <Label Text="Użytkownik" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="0"/>
-            <Label Text="Użytkownik zewnętrzny" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="1"/>
-            <Label Text="zgoda" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="2"/>
-            <Label Text="wersja" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="3"/>
-            <Label Text="status" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="4"/>
-            <Label Text="data utworzenia" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="5"/>
-            <Label Text="adres IP" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="6"/>
-           
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="14,12" RowSpacing="10">
+
+        <!-- Pasek wyszukiwania i podsumowania -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Border Grid.Column="0"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="4,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <SearchBar x:Name="ConsentSearchBar"
+                           Placeholder="Szukaj po ID, typie zgody, wersji lub IP..."
+                           TextChanged="OnSearchTextChanged"/>
+            </Border>
+
+            <Border Grid.Column="1"
+                    BackgroundColor="{DynamicResource Secondary}"
+                    StrokeThickness="0"
+                    Padding="14,8"
+                    VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Label x:Name="CountBadgeLabel"
+                       Text="0"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextOnSecondary}"
+                       VerticalOptions="Center"/>
+            </Border>
         </Grid>
 
-        <CollectionView Grid.Row="1" x:Name="UsersList" VerticalScrollBarVisibility="Always">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border StrokeShape="RoundRectangle 0" HeightRequest="55" StrokeThickness="0.5" Stroke="{DynamicResource Accent}">
-                        <Grid ColumnDefinitions="*,*, *,*,*,*,*" Padding="10" BackgroundColor="{DynamicResource Primary}">
-                            <Label Text="{Binding UserId}" 
-                               VerticalOptions="Center" 
-                               Grid.Column="0" 
-                               FontSize="12"/>
-                            <Label Text="{Binding ExternalMemberId}" 
-                               VerticalOptions="Center" 
-                               Grid.Column="1" 
-                               FontSize="12"/>
-                            <Label Text="{Binding ConsentType}" 
-                               VerticalOptions="Center" 
-                               Grid.Column="2" 
-                               FontSize="12"/>
-                            <Label Text="{Binding DocumentVersion}" 
-                                VerticalOptions="Center" 
-                                Grid.Column="3" 
-                                FontSize="12"/>
-                            <Label Text="{Binding Status}" 
-                                VerticalOptions="Center" 
-                                Grid.Column="4" 
-                                FontSize="12"/>
-                            <Label Text="{Binding CreatedAt}" 
-                                VerticalOptions="Center" 
-                                Grid.Column="5" 
-                                FontSize="12"/>
-                            <Label Text="{Binding IpAddress}" 
-                                VerticalOptions="Center" 
-                                Grid.Column="6" 
-                                FontSize="12"/>
+        <!-- Nagłówek kolumn (widoczny tylko w układzie desktopowym) -->
+        <Border x:Name="DesktopHeader"
+                Grid.Row="1"
+                IsVisible="False"
+                BackgroundColor="{DynamicResource Secondary}"
+                StrokeThickness="0"
+                Padding="14,10">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10"/>
+            </Border.StrokeShape>
+            <Grid ColumnDefinitions="1.2*,1.5*,0.9*,1*,1.1*,1.1*" ColumnSpacing="10">
+                <Label Grid.Column="0" Text="Podmiot" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="1" Text="Rodzaj zgody" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="2" Text="Wersja" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="3" Text="Status" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="4" Text="Data utworzenia" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+                <Label Grid.Column="5" Text="Adres IP" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextOnSecondary}"/>
+            </Grid>
+        </Border>
 
-                            
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+        <!-- Lista zgód -->
+        <CollectionView Grid.Row="2"
+                        x:Name="UsersList"
+                        VerticalScrollBarVisibility="Always"
+                        ItemSizingStrategy="MeasureAllItems">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="24" Spacing="6">
+                    <Label Text="Brak zarejestrowanych zgód."
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource Text}"/>
+                    <Label Text="Gdy pojawią się nowe wpisy lub zmienisz filtr wyszukiwania, lista odświeży się automatycznie."
+                           FontSize="12"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource FadedText}"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
         </CollectionView>
     </Grid>
 </ContentPage>
