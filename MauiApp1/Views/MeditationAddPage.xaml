@@ -64,7 +64,7 @@
                                 >
                         </Picker>
 
-                        <Border StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="Gray" HeightRequest="300">
+                        <Border StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}" HeightRequest="300">
                             <WebView 
                                 x:Name="HtmlEditorWebView"
                                 HorizontalOptions="FillAndExpand"

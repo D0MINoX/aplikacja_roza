@@ -107,46 +107,56 @@
                 
                 <!--auto pobvieranie-->
                 <Border Style="{StaticResource MenuOption}">
-                    <HorizontalStackLayout Spacing="20">
-                        <Label Text="Pobieraj rozważania offline" VerticalOptions="Center" />
-                        <Switch x:Name="DownloadSwitch" 
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="10,0" VerticalOptions="Center">
+                        <Label Grid.Column="0" Text="Pobieraj rozważania offline" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                        <Switch Grid.Column="1"
+                                x:Name="DownloadSwitch"
                                 Toggled="OnDownloadToggled"
+                                VerticalOptions="Center"
+                                HorizontalOptions="End"
                                 ThumbColor="{DynamicResource Tertiary}"
                                 OnColor="{DynamicResource TertiaryFaded}"
                                 OffColor="{DynamicResource FadedText}"/>
-                    </HorizontalStackLayout>
+                    </Grid>
                 </Border>
 
                 <!--auto pobieranie audio-->
                 <Border Style="{StaticResource MenuOption}">
-                    <HorizontalStackLayout Spacing="20">
-                        <Label Text="Pobieraj audio offline" VerticalOptions="Center" />
-                        <Switch x:Name="DownloadAudioSwitch"
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Padding="10,0" VerticalOptions="Center">
+                        <Label Grid.Column="0" Text="Pobieraj audio offline" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                        <Switch Grid.Column="1"
+                                x:Name="DownloadAudioSwitch"
                                 Toggled="OnDownloadAudioToggled"
+                                VerticalOptions="Center"
+                                HorizontalOptions="End"
                                 ThumbColor="{DynamicResource Tertiary}"
                                 OnColor="{DynamicResource TertiaryFaded}"
                                 OffColor="{DynamicResource FadedText}"/>
-                    </HorizontalStackLayout>
+                    </Grid>
                 </Border>
 
                 <!-- Przypomnienia -->
                 <Border Style="{StaticResource MenuOption}">
-                    <VerticalStackLayout Spacing="10" Padding="20">
-                        
-                        <HorizontalStackLayout Spacing="20">
-                            <Label Text="Włącz przypomnienia" VerticalOptions="Center" />
-                            <Switch x:Name="ReminderSwitch" 
+                    <VerticalStackLayout Spacing="10" Padding="10,6" VerticalOptions="Center">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <Label Grid.Column="0" Text="Włącz przypomnienia" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                            <Switch Grid.Column="1"
+                                    x:Name="ReminderSwitch"
                                     Toggled="OnRemindersToggled"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="End"
                                     ThumbColor="{DynamicResource Tertiary}"
                                     OnColor="{DynamicResource TertiaryFaded}"
                                     OffColor="{DynamicResource FadedText}"/>
-                        </HorizontalStackLayout>
-                        
+                        </Grid>
+
                         <VerticalStackLayout Spacing="5" x:Name="ReminderTimeLayout" IsVisible="False">
                             <Label Text="Ustaw godzinę przypomnienia:" />
-                            <controls:MyTimePicker x:Name="ReminderTimePicker" TimeSelected="OnTimeChanged"/>
+                            <controls:MyTimePicker x:Name="ReminderTimePicker"
+                                                   Format="HH:mm"
+                                                   HorizontalOptions="Start"
+                                                   TimeSelected="OnTimeChanged"/>
                         </VerticalStackLayout>
-                        
                     </VerticalStackLayout>
                 </Border>
 

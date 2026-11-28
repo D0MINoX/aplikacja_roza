@@ -4,7 +4,7 @@
              x:Class="MauiApp1.Views.ErrorManagementPage"
              xmlns:conv="clr-namespace:MauiApp1.Converters"
              Title="Zarządzanie błędami"
-             BackgroundColor="{DynamicResource Background}">
+             BackgroundColor="{DynamicResource Primary}">
     <ContentPage.Resources>
         <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
     </ContentPage.Resources>

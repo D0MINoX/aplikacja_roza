@@ -5,18 +5,33 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MauiApp1.Components;
 
+/// <summary>
+/// Uniwersalne okno dialogowe wyboru części różańca (Radosne, Światła, Bolesne, Chwalebne) lub konkretnej tajemnicy różańcowej.
+/// Odpowiada za aktualizację preferencji użytkownika (<c>LastGroup</c>, <c>LastMystery</c>, <c>LastDate</c>) oraz dynamiczną zmianę motywu kolorystycznego aplikacji.
+/// </summary>
 public partial class PickerPopup : Popup
 {
     private bool _isInitializing;
     private string name;
 
+    /// <summary>
+    /// Inicjalizuje okno dialogowe wyboru dla wskazanego trybu (<c>Group</c> lub wybór tajemnicy) i generuje listę dostępnych opcji.
+    /// Dopasowuje nagłówek okna oraz podświetlenie aktualnej pozycji do przekazanego trybu działania.
+    /// </summary>
+    /// <param name="val">Lista nazw części różańca lub tytułów tajemnic do wyświetlenia w oknie wyboru.</param>
+    /// <param name="name">Nazwa trybu wyboru (<c>"Group"</c> dla wyboru części różańca lub inna wartość dla wyboru tajemnicy).</param>
     public PickerPopup(List<string> val, string name)
-	{
+    {
         this.name = name;
-		InitializeComponent();
+        InitializeComponent();
         GenerateForMeditions(val);
-	}
+    }
 
+    /// <summary>
+    /// Tworzy na głównym wątku UI kafelki wyboru dla wszystkich elementów przekazanej listy rozważań lub części różańca.
+    /// Odczytuje z <see cref="Preferences"/> ostatnio wybraną część (<c>LastGroup</c>) lub tajemnicę (<c>LastMystery</c>), aby wyróżnić aktywną pozycję.
+    /// </summary>
+    /// <param name="lista">Kolekcja tekstowych nazw części różańca lub tajemnic, które zostaną wyrenderowane w kontenerze okna.</param>
     public void GenerateForMeditions(List<string> lista)
     {
         _isInitializing = true;
@@ -66,6 +81,12 @@ public partial class PickerPopup : Popup
         _isInitializing = false;
     }
 
+    /// <summary>
+    /// Buduje pojedynczy kafelek wizualny <see cref="Border"/> reprezentujący część różańca lub tajemnicę wraz z obsługą dotknięcia.
+    /// Po kliknięciu elementu resetuje tło pozostałych pozycji, podświetla wybrany kafelek i wywołuje zapis wyboru.
+    /// </summary>
+    /// <param name="item">Tekstowa nazwa części różańca lub tajemnicy wyświetlana na kafelku.</param>
+    /// <returns>Gotowa kontrolka <see cref="Border"/> z etykietą i skonfigurowanym gestem wyboru.</returns>
     private Border CreateOption(string item)
     {
         var colorPrimary = (Color)Application.Current.Resources["Primary"];
@@ -82,7 +103,10 @@ public partial class PickerPopup : Popup
         {
             foreach (var child in Picker.Children)
             {
-                if (child is Border b) b.BackgroundColor = colorPrimary;
+                if (child is Border b)
+                {
+                    b.BackgroundColor = colorPrimary;
+                }
             }
 
             border.BackgroundColor = colorSelected;
@@ -99,6 +123,11 @@ public partial class PickerPopup : Popup
         return border;
     }
 
+    /// <summary>
+    /// Zapisuje wybraną część różańca lub tajemnicę w <see cref="Preferences"/> oraz ustawia dzień rozważania z powrotem na pierwszy dzień cyklu.
+    /// W przypadku zmiany części różańca automatycznie przypisuje pierwszą tajemnicę tej części, przełącza motyw kolorystyczny przez <see cref="ThemeManager"/> i zamyka okno.
+    /// </summary>
+    /// <param name="val">Wybrana przez użytkownika nazwa części różańca lub tytuł tajemnicy.</param>
     private void OptionSelected(string val)
     {
         if (name == "Group")
@@ -131,5 +160,4 @@ public partial class PickerPopup : Popup
         Preferences.Default.Set("LastDate", 1);
         CloseAsync(); // Zamyka popup
     }
-
 }

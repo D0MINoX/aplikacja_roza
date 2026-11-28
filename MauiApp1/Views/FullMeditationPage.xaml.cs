@@ -9,6 +9,10 @@ using System.Text.RegularExpressions;
 
 namespace MauiApp1;
 
+/// <summary>
+/// Strona pełnoekranowego widoku pojedynczego rozważania różańcowego renderowanego w kontrolce <see cref="WebView"/>.
+/// Obsługuje przełączanie dni cyklu (0–31), oznaczanie ukończenia modlitwy, pamięć podręczną offline dla tekstów i nagrań oraz odtwarzanie lektora MP3 z automatycznym przełączeniem awaryjnym na systemowy syntezator mowy (TTS).
+/// </summary>
 public partial class FullMeditationPage : ContentPage, IQueryAttributable
 {
     private static readonly Lazy<Task<Dictionary<string, Dictionary<int, string>>>> SectionTitles =
@@ -33,6 +37,15 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
     private IAudioPlayer? _audioPlayer;
     private Stream? _audioStream;
 
+    /// <summary>
+    /// Inicjalizuje nową instancję strony <see cref="FullMeditationPage"/> oraz ładuje definicję kontrolek z pliku XAML.
+    /// Przypisuje wstrzyknięte serwisy powiadomień, rozważań, uwierzytelniania oraz odtwarzania i pobierania nagrań audio.
+    /// </summary>
+    /// <param name="notificationsService">Serwis zarządzający powiadomieniami i przypomnieniami lokalnymi.</param>
+    /// <param name="meditationService">Serwis pobierający treści rozważań różańcowych z serwera API.</param>
+    /// <param name="authService">Serwis uwierzytelniania przechowujący kontekst sesji użytkownika.</param>
+    /// <param name="audioService">Serwis odpowiedzialny za pobieranie i lokalne buforowanie plików audio MP3 rozważań.</param>
+    /// <param name="audioManager">Menedżer biblioteki audio służący do tworzenia natywnego odtwarzacza strumieni MP3.</param>
     public FullMeditationPage(
         NotificationsService notificationsService,
         MeditationsService meditationService,
@@ -48,6 +61,11 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         _audioManager = audioManager;
     }
 
+    /// <summary>
+    /// Odbiera atrybuty zapytania przekazane podczas nawigacji Shell do bieżącej strony.
+    /// Jeżeli przekazano klucz <c>MeditationContent</c>, konwertuje otrzymany HTML na czysty tekst dla lektora TTS i wyświetla treść w kontrolce <c>MeditationWebView</c>.
+    /// </summary>
+    /// <param name="query">Słownik parametrów nawigacyjnych przekazanych do strony przez mechanizm Shell.</param>
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         if (query.ContainsKey("MeditationContent"))
@@ -62,6 +80,10 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         }
     }
 
+    /// <summary>
+    /// Metoda cyklu życia wywoływana przy pojawieniu się strony pełnego rozważania na ekranie.
+    /// Odczytuje z preferencji ostatnio wybrany dzień oraz tajemnicę różańcową i uruchamia załadowanie właściwej treści rozważania.
+    /// </summary>
     protected override void OnAppearing()
     {
         base.OnAppearing();
@@ -75,9 +97,16 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         UpdateDate();
     }
 
+    /// <summary>
+    /// Odświeża widok rozważania dla aktualnie ustawionego dnia (<see cref="date"/>) oraz zapisanej tajemnicy różańcowej.
+    /// Zatrzymuje ewentualne odtwarzanie audio, pobiera nagłówek sekcji tematycznej, wczytuje treść rozważania z pliku offline lub z serwera API oraz opcjonalnie uruchamia w tle pobieranie nagrań MP3.
+    /// </summary>
     private async void UpdateDate()
     {
-        if (_isBusy) return;
+        if (_isBusy)
+        {
+            return;
+        }
 
         StopSpeaking();
         int updateVersion = ++_dateUpdateVersion;
@@ -90,12 +119,18 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             string selectedMystery = Preferences.Default.Get("LastMystery", "Zwiastowanie Najświętszej Maryi Pannie");
             _currentMystery = selectedMystery;
             MysteryLabel.Text = selectedMystery;
-            if (string.IsNullOrEmpty(selectedMystery)) return;
+            if (string.IsNullOrEmpty(selectedMystery))
+            {
+                return;
+            }
 
             LoadHtmlToWebView("<p style='text-align: center; font-style: italic;'>Ładowanie ....</p>");
 
             string? sectionTitle = await GetSectionTitleAsync(selectedMystery, selectedDay);
-            if (updateVersion != _dateUpdateVersion) return;
+            if (updateVersion != _dateUpdateVersion)
+            {
+                return;
+            }
 
             SectionTitleLabel.Text = sectionTitle;
             SectionTitleLabel.IsVisible = !string.IsNullOrWhiteSpace(sectionTitle);
@@ -115,17 +150,28 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
 
             data ??= await _meditationService.GetMeditationData(selectedDay, selectedMystery);
             if (updateVersion == _dateUpdateVersion)
+            {
                 ApplyMeditationData(data);
+            }
         }
         catch (Exception ex)
         {
             if (updateVersion == _dateUpdateVersion)
+            {
                 LoadHtmlToWebView("<p style='text-align: center; color: red;'>Błąd połączenia</p>");
+            }
 
             System.Diagnostics.Debug.WriteLine(ex.Message);
         }
     }
 
+    /// <summary>
+    /// Wyznacza tytuł kilkudniowej sekcji tematycznej przypadającej na wskazany dzień rozważań danej tajemnicy.
+    /// Mapuje numer dnia na początek przedziału tematycznego (1, 5, 12, 19 lub 26) i wyszukuje odpowiadający mu nagłówek w słowniku zasobów.
+    /// </summary>
+    /// <param name="mystery">Pełna nazwa tajemnicy różańcowej, dla której wyszukiwany jest tytuł sekcji.</param>
+    /// <param name="day">Numer dnia w cyklu rozważań (od 0 do 31).</param>
+    /// <returns>Tytuł sekcji tematycznej lub <see langword="null"/>, gdy dzień nie należy do żadnej sekcji (np. wprowadzenie lub dodatek) albo brak wpisu.</returns>
     private static async Task<string?> GetSectionTitleAsync(string mystery, int day)
     {
         int sectionStart = day switch
@@ -137,7 +183,10 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             >= 26 and <= 30 => 26,
             _ => 0
         };
-        if (sectionStart == 0) return null;
+        if (sectionStart == 0)
+        {
+            return null;
+        }
 
         var titles = await SectionTitles.Value;
         return titles.TryGetValue(mystery, out var sections) &&
@@ -146,6 +195,11 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             : null;
     }
 
+    /// <summary>
+    /// Wczytuje i deserializuje plik pakietu aplikacji <c>meditation-section-titles.json</c> zawierający tytuły sekcji tematycznych dla poszczególnych tajemnic.
+    /// W razie braku pliku lub błędu formatu JSON zwraca pusty słownik niewrażliwy na wielkość liter, aby nie przerywać działania widoku.
+    /// </summary>
+    /// <returns>Słownik mapujący nazwę tajemnicy różańcowej na słownik początkowych dni sekcji i ich tytułów.</returns>
     private static async Task<Dictionary<string, Dictionary<int, string>>> LoadSectionTitlesAsync()
     {
         try
@@ -153,7 +207,9 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             using var stream = await FileSystem.OpenAppPackageFileAsync("meditation-section-titles.json");
             var titles = await JsonSerializer.DeserializeAsync<Dictionary<string, Dictionary<int, string>>>(stream);
             if (titles != null)
+            {
                 return new(titles, StringComparer.OrdinalIgnoreCase);
+            }
         }
         catch (Exception ex) when (ex is IOException or JsonException)
         {
@@ -163,6 +219,11 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         return new(StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Przetwarza pobrany model rozważania i przekazuje go do wyświetlenia na ekranie.
+    /// Zapisuje czysty tekst pozbawiony znaczników HTML na potrzeby syntezatora mowy TTS oraz renderuje pełny kod HTML w kontrolce <c>MeditationWebView</c>.
+    /// </summary>
+    /// <param name="data">Obiekt rozważania zawierający sformatowaną treść HTML lub <see langword="null"/> w przypadku braku danych.</param>
     private void ApplyMeditationData(LocalMeditation data)
     {
         string rawContent = data?.Content ?? "Brak rozważania";
@@ -170,9 +231,17 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         LoadHtmlToWebView(rawContent);
     }
 
+    /// <summary>
+    /// Opakowuje przekazaną treść rozważania w kompletny dokument HTML5 z polityką bezpieczeństwa CSP oraz arkuszem stylów CSS.
+    /// Dopasowuje kolory tła i tekstu do aktywnego trybu jasnego lub ciemnego aplikacji, obsługuje klasy edytora Quill i ładuje dokument do <c>MeditationWebView</c>.
+    /// </summary>
+    /// <param name="contentHtml">Fragment kodu HTML stanowiący właściwą treść rozważania lub komunikatu pomocniczego.</param>
     private void LoadHtmlToWebView(string contentHtml)
     {
-        if (MeditationWebView == null) return;
+        if (MeditationWebView == null)
+        {
+            return;
+        }
 
         bool isDark = Preferences.Get("app_main_theme", false);
 
@@ -245,6 +314,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         };
     }
 
+    /// <summary>
+    /// Obsługuje dotknięcie przycisku oznaczającego bieżące rozważanie jako odmówione.
+    /// Zapisuje ukończenie danego dnia i tajemnicy w <see cref="RosaryCycle"/> z dzisiejszą datą oraz zmniejsza krycie przycisku <c>Complete</c> jako potwierdzenie wizualne.
+    /// </summary>
+    /// <param name="sender">Kontrolka przycisku ukończenia rozważania, która wywołała zdarzenie.</param>
+    /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
     private void CompletedTapped(object sender, TappedEventArgs e)
     {
         string mystery = Preferences.Default.Get("LastMystery", string.Empty);
@@ -252,21 +327,40 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         Complete.Opacity = 0.5;
     }
 
+    /// <summary>
+    /// Próbuje odczytać rozważanie dla wskazanego dnia oraz tajemnicy z lokalnego pliku JSON pamięci podręcznej offline.
+    /// W przypadku braku pliku na urządzeniu lub błędu deserializacji bezpiecznie zwraca wartość <see langword="null"/>.
+    /// </summary>
+    /// <param name="day">Numer dnia rozważania poszukiwanego w pliku lokalnym (0–31).</param>
+    /// <param name="mystery">Pełna nazwa tajemnicy różańcowej określająca nazwę pliku pamięci podręcznej.</param>
+    /// <returns>Obiekt <see cref="LocalMeditation"/> dla wybranego dnia lub <see langword="null"/>, jeśli dane nie są zapisane lokalnie.</returns>
     private async Task<LocalMeditation> GetMeditationFromLocalFile(int day, string mystery)
     {
         try
         {
             string path = GetFileName(mystery);
-            if (!File.Exists(path)) return null;
+            if (!File.Exists(path))
+            {
+                return null;
+            }
 
             string json = await File.ReadAllTextAsync(path);
             var allMeditations = JsonSerializer.Deserialize<List<LocalMeditation>>(json);
 
             return allMeditations?.FirstOrDefault(m => m.Date == day);
         }
-        catch { return null; }
+        catch
+        {
+            return null;
+        }
     }
 
+    /// <summary>
+    /// Pobiera z serwera API komplet wszystkich dni rozważań dla podanej tajemnicy różańcowej i zapisuje je w lokalnym pliku JSON.
+    /// Pozwala to na późniejsze korzystanie z tekstów rozważań w trybie offline bez konieczności ponownego łączenia z siecią.
+    /// </summary>
+    /// <param name="mystery">Pełna nazwa tajemnicy różańcowej, dla której mają zostać pobrane wszystkie rozważania.</param>
+    /// <returns>Wartość <see langword="true"/>, gdy lista rozważań została pomyślnie pobrana i zapisana na dysku; w przeciwnym razie <see langword="false"/>.</returns>
     private async Task<bool> DownloadAllMeditationsForMystery(string mystery)
     {
         try
@@ -281,31 +375,70 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
                 return true;
             }
         }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Błąd pobierania całości: {ex.Message}"); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Błąd pobierania całości: {ex.Message}");
+        }
+
         return false;
     }
 
+    /// <summary>
+    /// Wyznacza pełną ścieżkę pliku JSON w katalogu danych aplikacji dla wskazanej tajemnicy różańcowej.
+    /// Normalizuje nazwę tajemnicy poprzez zamianę spacji na podkreślenia i skrócenie jej do maksymalnie 20 znaków.
+    /// </summary>
+    /// <param name="mystery">Pełna nazwa tajemnicy różańcowej służąca do utworzenia bezpiecznej nazwy pliku.</param>
+    /// <returns>Pełna ścieżka systemowa do lokalnego pliku JSON z rozważaniami danej tajemnicy.</returns>
     private string GetFileName(string mystery)
     {
         string safeName = mystery.Replace(" ", "_").Substring(0, Math.Min(mystery.Length, 20));
         return Path.Combine(FileSystem.AppDataDirectory, $"meditations_{safeName}.json");
     }
 
+    /// <summary>
+    /// Obsługuje dotknięcie przycisku przejścia do poprzedniego dnia rozważań.
+    /// Zmniejsza licznik dnia z zawinięciem z 0 do 31 (dodatek) i odświeża wyświetlaną treść rozważania.
+    /// </summary>
+    /// <param name="sender">Przycisk lub element interfejsu wywołujący przejście wstecz.</param>
+    /// <param name="e">Argumenty zdarzenia nawigacji między dniami.</param>
     private async void PreviousTapped(object sender, EventArgs e)
     {
-        if (--date < 0) date = 31;
+        if (--date < 0)
+        {
+            date = 31;
+        }
+
         UpdateDate();
     }
 
+    /// <summary>
+    /// Obsługuje dotknięcie przycisku przejścia do następnego dnia rozważań.
+    /// Zwiększa licznik dnia z zawinięciem z 31 do 0 (wprowadzenie) i wywołuje przeładowanie treści rozważania.
+    /// </summary>
+    /// <param name="sender">Przycisk lub element interfejsu wywołujący przejście dalej.</param>
+    /// <param name="e">Argumenty zdarzenia nawigacji między dniami.</param>
     private async void NextTapped(object sender, EventArgs e)
     {
-        if (++date > 31) date = 0;
+        if (++date > 31)
+        {
+            date = 0;
+        }
+
         UpdateDate();
     }
 
+    /// <summary>
+    /// Przekształca kod HTML rozważania na czysty, sformatowany tekst przeznaczony dla systemowego syntezatora mowy (TTS).
+    /// Dodaje kropki po nagłówkach dla naturalnych pauz lektora, usuwa znaczniki HTML, dekoduje encje znakowe i redukuje nadmiarowe białe znaki.
+    /// </summary>
+    /// <param name="html">Ciąg znaków zawierający źródłowy kod HTML rozważania lub <see langword="null"/>.</param>
+    /// <returns>Oczyszczony tekst jawny gotowy do podzielenia i odczytania na głos.</returns>
     private static string HtmlToPlainText(string? html)
     {
-        if (string.IsNullOrWhiteSpace(html)) return "";
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return "";
+        }
 
         // nagłówki: kropka, żeby lektor zrobił pauzę
         string t = Regex.Replace(html, @"</h[1-6]\s*>", ".\n", RegexOptions.IgnoreCase);
@@ -317,9 +450,16 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         return t.Trim();
     }
 
-    // Android ogranicza długość jednego Speak (~4000 znaków), więc dzielimy po akapitach
+    /// <summary>
+    /// Dzieli długi tekst rozważania na mniejsze fragmenty nieprzekraczające maksymalnego limitu znaków pojedynczego wywołania syntezatora mowy na systemie Android.
+    /// Zachowuje podział na akapity, a w przypadku bardzo długich akapitów dzieli je dodatkowo na granicach zdań.
+    /// </summary>
+    /// <param name="text">Pełny tekst jawny rozważania przeznaczony do podziału na części.</param>
+    /// <param name="maxLen">Maksymalna dopuszczalna długość pojedynczego fragmentu tekstu w znakach (domyślnie 3000).</param>
+    /// <returns>Kolekcja kolejnych fragmentów tekstu gotowych do sekwencyjnego przekazania do <see cref="TextToSpeech"/>.</returns>
     private static IEnumerable<string> SplitForSpeech(string text, int maxLen = 3000)
     {
+        // Android ogranicza długość jednego Speak (~4000 znaków), więc dzielimy po akapitach
         var sb = new System.Text.StringBuilder();
         foreach (var para in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -328,6 +468,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
                 yield return sb.ToString();
                 sb.Clear();
             }
+
             if (para.Length > maxLen)
             {
                 foreach (var s in Regex.Split(para, @"(?<=[\.\!\?])\s+"))
@@ -337,14 +478,28 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
                         yield return sb.ToString();
                         sb.Clear();
                     }
+
                     sb.Append(s).Append(' ');
                 }
             }
-            else sb.Append(para).Append('\n');
+            else
+            {
+                sb.Append(para).Append('\n');
+            }
         }
-        if (sb.Length > 0) yield return sb.ToString();
+
+        if (sb.Length > 0)
+        {
+            yield return sb.ToString();
+        }
     }
 
+    /// <summary>
+    /// Obsługuje dotknięcie przycisku odsłuchiwania rozważania na pasku narzędzi widoku.
+    /// Zarządza pauzowaniem i wznawianiem aktywnego odtwarzacza MP3, w pierwszej kolejności próbuje pobrać lub odczytać z pamięci offline nagranie lektorskie MP3, a w razie jego braku uruchamia czytanie tekstu przez polski głos syntezatora TTS.
+    /// </summary>
+    /// <param name="sender">Kontrolka przycisku audio wywołująca zdarzenie dotknięcia.</param>
+    /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
     private async void ReadTapped(object sender, TappedEventArgs e)
     {
         // Jeśli trwa pobieranie lub lektor TTS właśnie czyta -> zatrzymaj
@@ -364,6 +519,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
                 ReadLabel.Text = "▶";
                 return;
             }
+
             if (_isAudioPaused)
             {
                 _audioPlayer.Play();
@@ -411,7 +567,9 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
                 await TextToSpeech.Default.SpeakAsync(chunk, options, token);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException)
+        {
+        }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Audio/TTS error: {ex.Message}");
@@ -428,6 +586,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         }
     }
 
+    /// <summary>
+    /// Inicjalizuje natywny odtwarzacz audio dla wskazanego pliku MP3 i rozpoczyna jego odtwarzanie.
+    /// Zwalnia ewentualny poprzedni odtwarzacz, otwiera strumień pliku, podpina obsługę zakończenia nagrania oraz aktualizuje ikonę przycisku na symbol pauzy.
+    /// </summary>
+    /// <param name="filePath">Pełna ścieżka lokalna do pliku MP3 z nagraniem rozważania.</param>
+    /// <returns>Wartość <see langword="true"/>, jeśli odtwarzanie pliku MP3 zostało pomyślnie uruchomione; w razie błędu <see langword="false"/>.</returns>
     private bool TryStartAudioPlayer(string filePath)
     {
         try
@@ -449,6 +613,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         }
     }
 
+    /// <summary>
+    /// Obsługuje zdarzenie naturalnego zakończenia odtwarzania strumienia MP3 przez odtwarzacz audio.
+    /// W głównym wątku UI zwalnia zasoby odtwarzacza oraz przywraca domyślną ikonę głośnika na przycisku odsłuchu.
+    /// </summary>
+    /// <param name="sender">Instancja odtwarzacza audio zgłaszająca zakończenie odtwarzania.</param>
+    /// <param name="e">Argumenty zdarzenia zakończenia odtwarzania pliku.</param>
     private void OnAudioPlaybackEnded(object? sender, EventArgs e)
     {
         MainThread.BeginInvokeOnMainThread(() =>
@@ -458,6 +628,10 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         });
     }
 
+    /// <summary>
+    /// Bezpiecznie zatrzymuje odtwarzanie, odpina zdarzenia i zwalnia zasoby niezarządzane odtwarzacza MP3 oraz otwartego strumienia pliku.
+    /// Zeruje również flagę wstrzymania nagrania, przygotowując stronę do kolejnego cyklu odtwarzania.
+    /// </summary>
     private void DisposeAudioPlayer()
     {
         if (_audioPlayer != null)
@@ -466,9 +640,14 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             try
             {
                 if (_audioPlayer.IsPlaying)
+                {
                     _audioPlayer.Stop();
+                }
             }
-            catch { }
+            catch
+            {
+            }
+
             _audioPlayer.Dispose();
             _audioPlayer = null;
         }
@@ -478,10 +657,17 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         _isAudioPaused = false;
     }
 
+    /// <summary>
+    /// Natychmiast przerywa wszelką aktywność dźwiękową na stronie — zarówno pobieranie nagrania, czytanie TTS, jak i odtwarzanie pliku MP3.
+    /// Anuluje i utylizuje token <see cref="CancellationTokenSource"/>, zwalnia odtwarzacz audio i resetuje etykietę przycisku <c>ReadLabel</c>.
+    /// </summary>
     private void StopSpeaking()
     {
         if (_ttsCts is { IsCancellationRequested: false })
+        {
             _ttsCts.Cancel();
+        }
+
         _ttsCts?.Dispose();
         _ttsCts = null;
         _isLoadingAudio = false;
@@ -490,6 +676,10 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         ReadLabel.Text = "🔊";
     }
 
+    /// <summary>
+    /// Metoda cyklu życia wywoływana w momencie opuszczania strony pełnego rozważania.
+    /// Gwarantuje zatrzymanie lektora TTS oraz zwolnienie odtwarzacza MP3, aby dźwięk nie grał w tle po zamknięciu widoku.
+    /// </summary>
     protected override void OnDisappearing()
     {
         base.OnDisappearing();

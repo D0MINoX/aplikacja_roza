@@ -6,12 +6,12 @@ namespace MauiApp1.Models
 {
     public class LocalMeditation
     {
-       
-        
-        public string Content { get; set; } 
+
+
+        public string Content { get; set; }
         public int Date { get; set; }
         public string Link { get; set; }
- 
-        
+
+
     }
 }

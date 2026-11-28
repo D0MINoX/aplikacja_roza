@@ -95,21 +95,25 @@
                                         IsVisible="{Binding IsEditing}"/>
                                 </HorizontalStackLayout>
 
-                            <HorizontalStackLayout Grid.Column="5" HorizontalOptions="CenterAndExpand">
-                                <Button Text="✏️" 
+                            <HorizontalStackLayout Grid.Column="5" Spacing="5" HorizontalOptions="Center">
+                                <Button Text="✏️"
+                                        BackgroundColor="CadetBlue"
+                                        TextColor="White"
                                         IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"
-                                        Clicked="OnEditClicked" 
+                                        Clicked="OnEditClicked"
                                         CommandParameter="{Binding .}" />
 
-                                <Button Text="💾" 
+                                <Button Text="💾"
                                         IsVisible="{Binding IsEditing}"
                                         BackgroundColor="Green"
-                                        Clicked="OnSaveClicked" 
+                                        TextColor="White"
+                                        Clicked="OnSaveClicked"
                                         CommandParameter="{Binding .}" />
                                 <Button Text="🗑️"
-                                             Clicked="OnDeleteClicked" 
-                                             BackgroundColor="Red"
-                                             CommandParameter="{Binding .}" />
+                                        Clicked="OnDeleteClicked"
+                                        BackgroundColor="Red"
+                                        TextColor="White"
+                                        CommandParameter="{Binding .}" />
                             </HorizontalStackLayout>
 
                         </Grid>

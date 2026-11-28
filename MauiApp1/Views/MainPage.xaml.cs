@@ -5,6 +5,10 @@ using System.Security.Claims;
 
 namespace MauiApp1
 {
+    /// <summary>
+    /// Strona główna aplikacji prezentująca interaktywne, animowane menu czterech części różańca oraz pięciu tajemnic każdej części.
+    /// Zarządza cyklem miesięcznym rozważań (<see cref="RosaryCycle"/>), dynamiczną zmianą motywu kolorystycznego (<see cref="ThemeManager"/>) oraz siatką kalendarza dni prowadzącą do pełnego widoku rozważania.
+    /// </summary>
     public partial class MainPage : ContentPage
     {
         public int date;
@@ -65,6 +69,13 @@ namespace MauiApp1
         private string? _calendarPart;
         private Window? _observedWindow;
 
+        /// <summary>
+        /// Inicjalizuje nową instancję strony <see cref="MainPage"/> oraz ładuje definicję wizualną z pliku XAML.
+        /// Przypisuje wstrzyknięte serwisy rozważań, uwierzytelniania i róż różańcowych oraz ustawia flagę pierwszego uruchomienia na potrzeby animacji startowej.
+        /// </summary>
+        /// <param name="meditationService">Serwis odpowiedzialny za pobieranie danych rozważań różańcowych.</param>
+        /// <param name="authService">Serwis uwierzytelniania przechowujący token zalogowanego użytkownika.</param>
+        /// <param name="rosaryService">Serwis obsługujący operacje związane z różami różańcowymi użytkownika.</param>
         public MainPage(MeditationsService meditationService, AuthService authService, RosaryService rosaryService)
         {
             InitializeComponent();
@@ -74,6 +85,10 @@ namespace MauiApp1
             _firstload = true;
         }
 
+        /// <summary>
+        /// Metoda cyklu życia wywoływana przy każdym wyświetleniu strony głównej.
+        /// Podpina obserwację wznowienia okna aplikacji, ustawia grafikę tła odpowiednią dla motywu jasnego lub ciemnego, weryfikuje ważność cyklu kalendarza oraz uruchamia animację początkową przy pierwszym otwarciu.
+        /// </summary>
         protected override async void OnAppearing()
         {
             base.OnAppearing();
@@ -82,6 +97,7 @@ namespace MauiApp1
                 _observedWindow = window;
                 window.Resumed += OnWindowResumed;
             }
+
             if (Preferences.Get("app_main_theme", false))
             {
                 background.Source = "mainpagebackgrounddark.png";
@@ -94,7 +110,9 @@ namespace MauiApp1
             bool firstLoad = _firstload;
             _firstload = false;
             if (ResetExpiredCalendar())
+            {
                 return;
+            }
 
             if (!CalendarContainer.IsVisible && TryRestoreCalendar())
             {
@@ -105,8 +123,14 @@ namespace MauiApp1
             if (firstLoad)
             {
                 _transitionInProgress = true;
-                try { await StarterAnimation(); }
-                finally { _transitionInProgress = false; }
+                try
+                {
+                    await StarterAnimation();
+                }
+                finally
+                {
+                    _transitionInProgress = false;
+                }
             }
 
             if (_resetMenuOnReturn)
@@ -117,9 +141,15 @@ namespace MauiApp1
 
             string? activePart = CalendarContainer.IsVisible ? _calendarPart : _selectedPart;
             if (!string.IsNullOrEmpty(activePart))
+            {
                 ThemeManager.SetTheme(activePart);
+            }
         }
 
+        /// <summary>
+        /// Metoda cyklu życia wywoływana przy opuszczaniu strony głównej.
+        /// Odpina subskrypcję zdarzenia <see cref="Window.Resumed"/>, zapobiegając wyciekom referencji i wywołaniom na nieaktywnym widoku.
+        /// </summary>
         protected override void OnDisappearing()
         {
             if (_observedWindow is { } window)
@@ -127,29 +157,52 @@ namespace MauiApp1
                 window.Resumed -= OnWindowResumed;
                 _observedWindow = null;
             }
+
             base.OnDisappearing();
         }
 
+        /// <summary>
+        /// Obsługuje powrót okna aplikacji z tła na pierwszy plan.
+        /// Jeżeli nie trwa żadna animacja przejścia, sprawdza, czy zapisany cykl rozważań wygasł wraz ze zmianą daty i w razie potrzeby resetuje menu.
+        /// </summary>
+        /// <param name="sender">Obiekt okna aplikacji zgłaszający zdarzenie wznowienia.</param>
+        /// <param name="e">Argumenty zdarzenia wznowienia okna.</param>
         private void OnWindowResumed(object? sender, EventArgs e)
         {
             if (!_transitionInProgress)
+            {
                 ResetExpiredCalendar();
+            }
         }
 
+        /// <summary>
+        /// Sprawdza w <see cref="RosaryCycle"/>, czy bieżący cykl kalendarza rozważań uległ przeterminowaniu względem dzisiejszej daty.
+        /// W przypadku wygaśnięcia czyści stan otwartego kalendarza i przywraca początkowe menu czterech części różańca.
+        /// </summary>
+        /// <returns>Wartość <see langword="true"/>, jeśli cykl wygasł i menu zostało zresetowane; w przeciwnym razie <see langword="false"/>.</returns>
         private bool ResetExpiredCalendar()
         {
             if (!RosaryCycle.ExpireIfDue(DateTime.Today))
+            {
                 return false;
+            }
 
             _resetMenuOnReturn = false;
             ResetRosaryMenu();
             return true;
         }
 
+        /// <summary>
+        /// Próbuje automatycznie przywrócić widok siatki kalendarza dla ostatnio wybranej tajemnicy różańcowej, jeśli cykl jest nadal ważny.
+        /// Odszukuje zapisaną tajemnicę na mapie części różańca, ukrywa przyciski głównego koła i bez animacji otwiera odpowiadający jej kalendarz dni.
+        /// </summary>
+        /// <returns>Wartość <see langword="true"/>, gdy udało się odnaleźć zapisaną tajemnicę i przywrócić kalendarz; w przeciwnym razie <see langword="false"/>.</returns>
         private bool TryRestoreCalendar()
         {
             if (!RosaryCycle.CanRestore(DateTime.Today))
+            {
                 return false;
+            }
 
             string savedMystery = RosaryCycle.SavedMystery;
             foreach (var (part, mysteries) in _itemsMap)
@@ -157,7 +210,9 @@ namespace MauiApp1
                 int index = mysteries.FindIndex(mystery =>
                     string.Equals(mystery.FullDescription, savedMystery, StringComparison.OrdinalIgnoreCase));
                 if (index < 0)
+                {
                     continue;
+                }
 
                 ResetRosaryMenu();
                 foreach (var partGrid in new[] { Radosne, Swiatla, Bolesne, Chwalebne })
@@ -175,6 +230,10 @@ namespace MauiApp1
             return false;
         }
 
+        /// <summary>
+        /// Natychmiastowo przywraca domyślny stan wizualny menu głównego bez uruchamiania animacji pośrednich.
+        /// Ukrywa kontener kalendarza oraz przyciski pięciu tajemnic, ustawia cztery części różańca w narożnikach wokół centralnej grafiki i odblokowuje ich dotyk.
+        /// </summary>
         private void ResetRosaryMenu()
         {
             _selectedPart = null;
@@ -213,6 +272,11 @@ namespace MauiApp1
             CenterImage.IsVisible = true;
         }
 
+        /// <summary>
+        /// Odtwarza płynną animację powitalną przy pierwszym załadowaniu ekranu głównego aplikacji.
+        /// Powiększa centralny obraz różańca i równolegle rozsuwa ze środka na cztery strony przyciski części Radosnych, Światła, Bolesnych oraz Chwalebnych.
+        /// </summary>
+        /// <returns>Zadanie asynchroniczne kończące się wraz z ukończeniem wszystkich animacji startowych.</returns>
         private async Task StarterAnimation()
         {
             foreach (var btn in new[] { Mystery1, Mystery2, Mystery3, Mystery4, Mystery5 })
@@ -221,6 +285,7 @@ namespace MauiApp1
                 btn.Scale = 0.33;
                 btn.Opacity = 0;
             }
+
             foreach (var btn in new[] { Radosne, Swiatla, Bolesne, Chwalebne })
             {
                 btn.TranslationX = btn.TranslationY = 0;
@@ -267,27 +332,55 @@ namespace MauiApp1
             var logo = CenterImage.FadeToAsync(1, 400, Easing.SinInOut);
             CenterImage.IsVisible = true;
 
-            await Task.WhenAll(logo, img, b1, b1Scale, b2, b2Scale, b3, b3Scale, b4, b4Scale,
+            await Task.WhenAll(
+                logo, img, b1, b1Scale, b2, b2Scale, b3, b3Scale, b4, b4Scale,
                 b1Fade, b2Fade, b3Fade, b4Fade, b1LabelScale, b2LabelScale, b3LabelScale, b4LabelScale);
         }
 
+        /// <summary>
+        /// Obsługuje dotknięcie jednego z czterech kafelków części różańca na kole głównym.
+        /// Ignoruje zdarzenie podczas trwającej animacji lub otwartego kalendarza, a w przeciwnym razie rozwija lub zwija tajemnice wybranej części.
+        /// </summary>
+        /// <param name="sender">Kontrolka <see cref="Grid"/> reprezentująca dotkniętą część różańca.</param>
+        /// <param name="e">Argumenty zdarzenia dotknięcia zawierające w <c>Parameter</c> nazwę części różańca.</param>
         private async void RosaryPart_Tapped(object sender, TappedEventArgs e)
         {
             if (sender is not Grid partGrid || e.Parameter is not string partName ||
                 CalendarContainer.IsVisible || _transitionInProgress)
+            {
                 return;
+            }
 
             ResetExpiredCalendar();
             await RunTransitionAsync(() => ToggleRosaryPartAsync(partGrid, partName));
         }
 
+        /// <summary>
+        /// Uruchamia przekazaną asynchroniczną operację przejścia wizualnego pod ochroną flagi blokady <c>_transitionInProgress</c>.
+        /// Zapobiega nakładaniu się na siebie konkurencyjnych animacji wywoływanych szybkimi dotknięciami użytkownika.
+        /// </summary>
+        /// <param name="transition">Delegat zwracający zadanie asynchroniczne animacji przejścia do wykonania.</param>
+        /// <returns>Zadanie asynchroniczne reprezentujące cały czas trwania chronionego przejścia.</returns>
         private async Task RunTransitionAsync(Func<Task> transition)
         {
             _transitionInProgress = true;
-            try { await transition(); }
-            finally { _transitionInProgress = false; }
+            try
+            {
+                await transition();
+            }
+            finally
+            {
+                _transitionInProgress = false;
+            }
         }
 
+        /// <summary>
+        /// Przełącza widok wskazanej części różańca pomiędzy stanem zwiniętym (cztery części w narożnikach) a rozwiniętym (wybrana część w centrum otoczona pięcioma tajemnicami).
+        /// Zarządza przezroczystością pozostałych części, widocznością obrazu centralnego oraz aktywacją palety kolorystycznej wybranej części w <see cref="ThemeManager"/>.
+        /// </summary>
+        /// <param name="s">Kontener <see cref="Grid"/> wybranej części różańca poddawany transformacji.</param>
+        /// <param name="partName">Nazwa wybranej części różańca (<c>Radosne</c>, <c>Światła</c>, <c>Bolesne</c> lub <c>Chwalebne</c>).</param>
+        /// <returns>Zadanie asynchroniczne trwające do zakończenia animacji rozwijania lub zwijania części.</returns>
         private async Task ToggleRosaryPartAsync(Grid s, string partName)
         {
             if (_selectedPart == partName)
@@ -418,6 +511,10 @@ namespace MauiApp1
             }
         }
 
+        /// <summary>
+        /// Aktualizuje źródła grafik oraz skrócone podpisy pięciu kontrolek tajemnic odpowiednio do aktualnie wybranej części różańca (<c>_selectedPart</c>).
+        /// Wywoływana bezpośrednio przed rozpoczęciem animacji rozsuwania kółek tajemnic.
+        /// </summary>
         private void SetImageAndLabel()
         {
             Mystery1Image.Source = _imagesMap[_selectedPart][0];
@@ -433,6 +530,12 @@ namespace MauiApp1
             Mystery5Label.Text = _itemsMap[_selectedPart][4].ShortLabel;
         }
 
+        /// <summary>
+        /// Odszukuje indeks aktualnie zapisanej w <see cref="RosaryCycle"/> tajemnicy na liście tajemnic należących do podanej części różańca.
+        /// Pozwala wizualnie przygasić wcześniejsze tajemnice jako już zrealizowane w ramach danej części.
+        /// </summary>
+        /// <param name="part">Nazwa części różańca, w której wyszukiwana jest zapisana tajemnica.</param>
+        /// <returns>Zero-bazowy indeks znalezionej tajemnicy (0–4) lub <c>-1</c>, jeśli zapisana tajemnica nie należy do tej części.</returns>
         private int GetSavedMysteryIndex(string part)
         {
             var savedMystery = RosaryCycle.SavedMystery;
@@ -440,6 +543,12 @@ namespace MauiApp1
                 string.Equals(item.FullDescription, savedMystery, StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>
+        /// Oblicza pozycje na okręgu i animuje równoczesne rozsunięcie pięciu przycisków tajemnic wokół centralnego kafelka wybranej części różańca.
+        /// Tajemnice poprzedzające aktualnie zapisaną w cyklu otrzymują zmniejszoną przezroczystość (<see cref="CompletedOpacity"/>).
+        /// </summary>
+        /// <param name="s">Kontrolka obramowania aktywnej części różańca używana do wyznaczenia środka i promienia okręgu.</param>
+        /// <returns>Zadanie asynchroniczne kończące się po pełnym rozmieszczeniu wszystkich pięciu tajemnic.</returns>
         private async Task ShowMysteryAnimation(Border s)
         {
             SetImageAndLabel();
@@ -476,9 +585,15 @@ namespace MauiApp1
                 animationTasks.Add(lblTranslate);
                 i++;
             }
+
             await Task.WhenAll(animationTasks);
         }
 
+        /// <summary>
+        /// Animuje równoczesne wsunięcie, pomniejszenie i wygaszenie wszystkich pięciu przycisków tajemnic z powrotem do środka ekranu.
+        /// Wywoływana podczas zamykania wybranej części różańca i powrotu do widoku czterech głównych części.
+        /// </summary>
+        /// <returns>Zadanie asynchroniczne kończące się wraz z ukryciem wszystkich kontrolek tajemnic.</returns>
         private async Task CloseMysteryAnimation()
         {
             var animationTasks = new List<Task>();
@@ -496,20 +611,38 @@ namespace MauiApp1
                 Task lblScale = lbl.ScaleToAsync(1.5, 750, Easing.SinInOut);
                 animationTasks.Add(lblScale);
             }
+
             await Task.WhenAll(animationTasks);
         }
 
+        /// <summary>
+        /// Obsługuje dotknięcie jednej z pięciu tajemnic różańcowych rozmieszczonych na okręgu.
+        /// Odczytuje numer tajemnicy (1–5) z parametru zdarzenia i inicjuje płynne przejście do widoku siatki dni kalendarza.
+        /// </summary>
+        /// <param name="sender">Kontrolka reprezentująca dotkniętą tajemnicę różańcową.</param>
+        /// <param name="e">Argumenty zdarzenia dotknięcia zawierające numer wybranej tajemnicy w <c>Parameter</c>.</param>
         private async void Mystery_Tapped(object sender, TappedEventArgs e)
         {
             if (_selectedPart == null || _transitionInProgress || CalendarContainer.IsVisible)
+            {
                 return;
+            }
+
             if (ResetExpiredCalendar())
+            {
                 return;
+            }
 
             int mysteryNumber = int.Parse(e.Parameter.ToString());
             await RunTransitionAsync(() => OpenCalendarAsync(mysteryNumber - 1));
         }
 
+        /// <summary>
+        /// Wygasza koło tajemnic oraz aktywną część różańca, rejestruje wybór nowej tajemnicy w <see cref="RosaryCycle"/> i animuje pojawienie się kalendarza dni.
+        /// Przygotowuje nagłówek wybranej tajemnicy oraz kafelki dni od wprowadzenia (0) przez dni 1–30 aż do dodatku (31).
+        /// </summary>
+        /// <param name="index">Zero-bazowy indeks wybranej tajemnicy (0–4) w obrębie aktualnej części różańca.</param>
+        /// <returns>Zadanie asynchroniczne reprezentujące pełną animację przejścia do widoku kalendarza.</returns>
         private async Task OpenCalendarAsync(int index)
         {
             string part = _selectedPart;
@@ -550,10 +683,17 @@ namespace MauiApp1
 
             await Task.WhenAll(
                 CalendarContainer.FadeToAsync(1, 450, Easing.SinInOut),
-                CalendarContainer.ScaleToAsync(1, 450, Easing.SinInOut)
-            );
+                CalendarContainer.ScaleToAsync(1, 450, Easing.SinInOut));
         }
 
+        /// <summary>
+        /// Ustawia motyw kolorystyczny, ikonę i etykietę podglądu wybranej tajemnicy, buduje siatkę przycisków dni i uwidacznia kontener kalendarza.
+        /// Przyjmuje początkowe wartości krycia i skali, dzięki czemu może służyć zarówno do płynnej animacji otwarcia, jak i natychmiastowego przywrócenia stanu.
+        /// </summary>
+        /// <param name="part">Nazwa części różańca, do której należy wyświetlana tajemnica.</param>
+        /// <param name="index">Zero-bazowy indeks tajemnicy w obrębie wskazanej części różańca.</param>
+        /// <param name="opacity">Początkowa wartość przezroczystości kontenera <c>CalendarContainer</c>.</param>
+        /// <param name="scale">Początkowy współczynnik skali kontenera <c>CalendarContainer</c>.</param>
         private void ShowCalendar(string part, int index, double opacity, double scale)
         {
             _calendarPart = part;
@@ -572,31 +712,69 @@ namespace MauiApp1
             CalendarContainer.IsVisible = true;
         }
 
+        /// <summary>
+        /// Obsługuje dotknięcie przycisku powrotu z widoku siatki kalendarza do widoku koła pięciu tajemnic.
+        /// Sprawdza brak trwającej animacji oraz ważność cyklu, po czym uruchamia animowane zamknięcie kalendarza.
+        /// </summary>
+        /// <param name="sender">Kontrolka przycisku powrotu nad siatką kalendarza.</param>
+        /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
         private async void OnBackToMysteries_Tapped(object sender, TappedEventArgs e)
         {
             if (!_transitionInProgress && CalendarContainer.IsVisible && !ResetExpiredCalendar())
+            {
                 await RunTransitionAsync(CloseCalendarAsync);
+            }
         }
 
+        /// <summary>
+        /// Przechwytuje naciśnięcie sprzętowego lub systemowego przycisku Wstecz na urządzeniu.
+        /// Jeżeli otwarty jest kalendarz lub rozwinięta jest część różańca, cofa interfejs o jeden poziom zamiast opuszczać stronę główną.
+        /// </summary>
+        /// <returns>Wartość <see langword="true"/>, jeśli cofnięcie zostało obsłużone wewnątrz widoku strony; w przeciwnym razie wynik bazowej obsługi nawigacji.</returns>
         protected override bool OnBackButtonPressed() => TryGoBack() || base.OnBackButtonPressed();
 
+        /// <summary>
+        /// Obsługuje gest przesunięcia palcem wstecz (swipe) na ekranie głównym.
+        /// Wywołuje logikę cofania otwartego widoku kalendarza lub rozwiniętego koła tajemnic.
+        /// </summary>
+        /// <param name="sender">Element interfejsu rejestrujący gest przesunięcia.</param>
+        /// <param name="e">Argumenty zdarzenia przesunięcia określające kierunek gestu.</param>
         private void Back_Swiped(object sender, SwipedEventArgs e) => TryGoBack();
 
+        /// <summary>
+        /// Realizuje wspólną logikę cofania o jeden poziom w hierarchii interaktywnego menu strony głównej.
+        /// Zamyka otwarty kalendarz dni do widoku tajemnic lub zwija wybraną część różańca z powrotem do menu czterech części.
+        /// </summary>
+        /// <returns>Wartość <see langword="true"/>, gdy wykonano lub zablokowano wewnętrzne cofnięcie widoku; <see langword="false"/>, gdy menu znajduje się już na najwyższym poziomie.</returns>
         private bool TryGoBack()
         {
             if (_transitionInProgress || ResetExpiredCalendar())
+            {
                 return true;
+            }
 
             if (CalendarContainer.IsVisible)
+            {
                 _ = RunTransitionAsync(CloseCalendarAsync);
+            }
             else if (_selectedPart is { } part)
+            {
                 _ = RunTransitionAsync(() => ToggleRosaryPartAsync(GetPartGrid(part), part));
+            }
             else
+            {
                 return false;
+            }
 
             return true;
         }
 
+        /// <summary>
+        /// Zwraca referencję do kontrolki <see cref="Grid"/> odpowiadającej podanej nazwie części różańca.
+        /// Służy do programowego odtwarzania animacji wybranej części przy cofaniu z widoku kalendarza.
+        /// </summary>
+        /// <param name="part">Nazwa części różańca (<c>Radosne</c>, <c>Światła</c>, <c>Bolesne</c> lub <c>Chwalebne</c>).</param>
+        /// <returns>Kontrolka <see cref="Grid"/> reprezentująca wskazaną część różańca na ekranie głównym.</returns>
         private Grid GetPartGrid(string part) => part switch
         {
             "Radosne" => Radosne,
@@ -606,12 +784,16 @@ namespace MauiApp1
             _ => throw new ArgumentOutOfRangeException(nameof(part))
         };
 
+        /// <summary>
+        /// Animuje wygaszenie i pomniejszenie siatki kalendarza, a następnie przywraca na ekran widok pięciu tajemnic wybranej części różańca.
+        /// Uwzględnia przypadek, w którym kalendarz został odtworzony bezpośrednio przy starcie strony bez wcześniejszego rozwinięcia części.
+        /// </summary>
+        /// <returns>Zadanie asynchroniczne trwające do pełnego zamknięcia kalendarza i przywrócenia menu tajemnic.</returns>
         private async Task CloseCalendarAsync()
         {
             await Task.WhenAll(
                 CalendarContainer.FadeToAsync(0, 250, Easing.SinInOut),
-                CalendarContainer.ScaleToAsync(0.66, 250, Easing.SinInOut)
-            );
+                CalendarContainer.ScaleToAsync(0.66, 250, Easing.SinInOut));
 
             CalendarContainer.IsVisible = false;
             SelectedMysteryPreview.IsVisible = false;
@@ -621,7 +803,10 @@ namespace MauiApp1
                 string? part = _calendarPart;
                 ResetRosaryMenu();
                 if (part != null)
+                {
                     await ToggleRosaryPartAsync(GetPartGrid(part), part);
+                }
+
                 return;
             }
 
@@ -647,16 +832,25 @@ namespace MauiApp1
             for (int i = 0; i < layouts.Length; i++)
             {
                 var layout = layouts[i];
-                layout.Scale = .66;
+                layout.Scale = 0.66;
                 showMenuTasks.Add(layout.FadeToAsync(i < savedIndex ? CompletedOpacity : 1, 300, Easing.SinInOut));
             }
 
             await Task.WhenAll(showMenuTasks);
         }
 
+        /// <summary>
+        /// Obsługuje dotknięcie przycisku przejścia do sekcji wspólnotowej róży różańcowej użytkownika.
+        /// Na podstawie roli z tokenu JWT kieruje administratorów i zelatorów głównych do listy róż (<c>MyRosariesList</c>), członków przypisanych do róży do jej widoku (<c>MyRosaryGroup</c>), a pozostałych do wyboru parafii (<c>SelectParish</c>).
+        /// </summary>
+        /// <param name="sender">Kontrolka przycisku grupy różańcowej wywołująca zdarzenie.</param>
+        /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
         private async void MyRosaryGroup_Tapped(object sender, TappedEventArgs e)
         {
-            if (string.IsNullOrEmpty(_authService.Token)) return;
+            if (string.IsNullOrEmpty(_authService.Token))
+            {
+                return;
+            }
 
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadJwtToken(_authService.Token);
@@ -677,7 +871,11 @@ namespace MauiApp1
                     if (rosaryInfos != null && rosaryInfos.Count == 1)
                     {
                         rosaryId = rosaryInfos[0].Id;
-                        var navigationParameter = new Dictionary<string, object> { { "RosaryId", rosaryId.ToString() }, { "UserRole", userRole } };
+                        var navigationParameter = new Dictionary<string, object>
+                        {
+                            { "RosaryId", rosaryId.ToString() },
+                            { "UserRole", userRole }
+                        };
                         await Shell.Current.GoToAsync("MyRosaryGroup", navigationParameter);
                     }
                     else
@@ -688,6 +886,10 @@ namespace MauiApp1
             }
         }
 
+        /// <summary>
+        /// Dynamicznie generuje zawartość siatki <c>CalendarGrid</c> dla aktualnie wybranej tajemnicy różańcowej.
+        /// Tworzy pełnowierszowy przycisk <c>Wprowadzenie</c> (dzień 0), sześciokolumnową siatkę dni 1–30 oraz dolny przycisk <c>Dodatek</c> (dzień 31), przygaszając kafelki dni oznaczonych już jako ukończone.
+        /// </summary>
         private void GenerateCalendarGrid()
         {
             CalendarGrid.Children.Clear();
@@ -746,7 +948,6 @@ namespace MauiApp1
             Grid.SetColumnSpan(borderWprowadzenie, 6);
 
             CalendarGrid.Children.Add(borderWprowadzenie);
-
 
             // =========================
             // DNI 1 - 30
@@ -809,7 +1010,6 @@ namespace MauiApp1
                 CalendarGrid.Children.Add(border);
             }
 
-
             // =========================
             // DODATEK - dzień 31
             // cały dolny wiersz
@@ -827,7 +1027,6 @@ namespace MauiApp1
             {
                 HorizontalOptions = LayoutOptions.Fill,
                 VerticalOptions = LayoutOptions.Fill,
-                
             };
 
             if (App.Current.Resources.TryGetValue("AppCalendarDayButton", out var borderStyleDodatek))
@@ -840,7 +1039,6 @@ namespace MauiApp1
                 Text = "Dodatek",
                 HorizontalOptions = LayoutOptions.Center,
                 VerticalOptions = LayoutOptions.Center
-                
             };
 
             if (App.Current.Resources.TryGetValue("AppCalendarDayLabel", out var labelStyleDodatek))
@@ -874,15 +1072,28 @@ namespace MauiApp1
             CalendarGrid.Children.Add(borderDodatek);
         }
 
+        /// <summary>
+        /// Obsługuje wybór konkretnego kafelka dnia z siatki kalendarza rozważań.
+        /// Weryfikuje aktywność kalendarza i brak trwającej animacji, a następnie uruchamia chronione przejście otwierające treść rozważania.
+        /// </summary>
+        /// <param name="wybranyDzien">Numer wybranego dnia cyklu (0 dla wprowadzenia, 1–30 dla dni miesiąca, 31 dla dodatku).</param>
         private async void HandleDaySelection(int wybranyDzien)
         {
             if (!CalendarContainer.IsVisible || CalendarContainer.InputTransparent ||
                 _transitionInProgress || ResetExpiredCalendar())
+            {
                 return;
+            }
 
             await RunTransitionAsync(() => OpenDayAsync(wybranyDzien));
         }
 
+        /// <summary>
+        /// Zapisuje wybrany dzień rozważania w <see cref="RosaryCycle"/>, animuje zamknięcie kontenera kalendarza i nawiguje do strony <c>FullMeditation</c>.
+        /// Ustawia również flagę zresetowania menu na wypadek wygaśnięcia cyklu przed powrotem użytkownika na ekran główny.
+        /// </summary>
+        /// <param name="day">Numer dnia cyklu różańcowego (0–31), który ma zostać otwarty w widoku pełnego rozważania.</param>
+        /// <returns>Zadanie asynchroniczne reprezentujące animację zamknięcia kalendarza i nawigację Shell.</returns>
         private async Task OpenDayAsync(int day)
         {
             CalendarContainer.InputTransparent = true;
@@ -891,8 +1102,7 @@ namespace MauiApp1
 
             await Task.WhenAll(
                 CalendarContainer.FadeToAsync(0, 300, Easing.SinInOut),
-                CalendarContainer.ScaleToAsync(0.8, 300, Easing.SinInOut)
-            );
+                CalendarContainer.ScaleToAsync(0.8, 300, Easing.SinInOut));
 
             CalendarContainer.IsVisible = false;
             SelectedMysteryPreview.IsVisible = false;

@@ -8,15 +8,23 @@ using Microsoft.Maui.Platform;
 using Plugin.LocalNotification;
 using Plugin.Maui.Audio;
 
-
 #if ANDROID
 using Android.Content.Res;
 #endif
 
 namespace MauiApp1
 {
+    /// <summary>
+    /// Statyczna klasa konfiguracyjna stanowiąca punkt wejścia budowania aplikacji wieloplatformowej .NET MAUI.
+    /// Odpowiada za inicjalizację bibliotek zewnętrznych, dostosowanie natywnych handlerów kontrolek na platformie Android oraz rejestrację serwisów i widoków w kontenerze DI.
+    /// </summary>
     public static class MauiProgram
     {
+        /// <summary>
+        /// Tworzy, konfiguruje i buduje główny obiekt <see cref="MauiApp"/> wraz z obsługą CommunityToolkit, powiadomień lokalnych oraz odtwarzacza audio MP3.
+        /// Konfiguruje klienta <see cref="HttpClient"/> wskazującego na serwer API różańca, mapuje niestandardowy kolor podkreślenia kontrolek formularzy na Androidzie oraz rejestruje wszystkie serwisy i strony w kontenerze zależności.
+        /// </summary>
+        /// <returns>W pełni skonfigurowana i gotowa do uruchomienia instancja aplikacji <see cref="MauiApp"/>.</returns>
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
@@ -30,20 +38,20 @@ namespace MauiApp1
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
+
             //string baseAddress = "https://rosary.zse-2.krakow.pl";
             string baseAddress = "https://api.rosaryapi.pl";
             //#if DEBUG
             //            var handler = new HttpClientHandler();
             //            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
-
+            //
             //            // Wybierz odpowiedni adres lokalny
             //            string baseAddress = DeviceInfo.DeviceType == DeviceType.Virtual
             //                                 ? "https://10.0.2.2:7206/"
             //                                 : "https://localhost:7206/";
-
+            //
             //            builder.Services.AddSingleton(new HttpClient(handler) { BaseAddress = new Uri(baseAddress) });
             //#endif
-
 
             // Zmiana underline color dla MyEntry
             EntryHandler.Mapper.AppendToMapping(nameof(MyEntry.UnderlineColor), (handler, view) =>
@@ -85,11 +93,10 @@ namespace MauiApp1
             {
                 BaseAddress = new Uri(baseAddress)
             });
+
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
-
-
 
             builder.Services.AddSingleton<AuthService>();
             builder.Services.AddSingleton<ParishService>();
@@ -97,10 +104,9 @@ namespace MauiApp1
             builder.Services.AddSingleton<MeditationsService>();
             builder.Services.AddSingleton<MeditationAudioService>();
             builder.Services.AddSingleton<RosaryService>();
-            builder.Services.AddSingleton<AdminService>(); 
+            builder.Services.AddSingleton<AdminService>();
             builder.Services.AddSingleton<NotificationsService>();
             builder.Services.AddSingleton<ErrorService>();
-
 
             builder.Services.AddTransient<MainPage>();
             builder.Services.AddTransient<FullMeditationPage>();
@@ -125,8 +131,7 @@ namespace MauiApp1
             builder.Services.AddTransient<AgreementsMenagementPage>();
             builder.Services.AddTransient<ExternalNumbersPage>();
             builder.Services.AddTransient<ErrorManagementPage>();
-         
-          
+
             return builder.Build();
         }
     }
