@@ -25,6 +25,12 @@
                                    Placeholder="Treść wiadomości..."/>
             </Border>
 
+            <Label x:Name="ValidationLabel"
+                   IsVisible="False"
+                   TextColor="{DynamicResource Tertiary}"
+                   FontSize="12"
+                   HorizontalTextAlignment="Center"/>
+
             <Grid ColumnDefinitions="*, *">
                 
                 <Border Grid.Column="0" Style="{StaticResource NavButton}">

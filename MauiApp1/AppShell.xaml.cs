@@ -2,11 +2,20 @@ using MauiApp1.Views;
 
 namespace MauiApp1
 {
+    /// <summary>
+    /// Główna powłoka nawigacyjna aplikacji oparta na mechanizmie .NET MAUI Shell.
+    /// Definiuje hierarchię stron startowych oraz centralny rejestr tras umożliwiających nawigację URI pomiędzy modułami rozważań, róż różańcowych i panelu administratora.
+    /// </summary>
     public partial class AppShell : Shell
     {
+        /// <summary>
+        /// Inicjalizuje powłokę nawigacyjną aplikacji i ładuje jej strukturę wizualną z pliku XAML.
+        /// Rejestruje wszystkie trasy nawigacyjne dla widoków logowania, profilu, rozważań różańcowych, zarządzania różami, parafiami oraz zgłoszeniami błędów.
+        /// </summary>
         public AppShell()
         {
             InitializeComponent();
+
             Routing.RegisterRoute("MyRosaryGroup", typeof(MyRosaryPage));
             Routing.RegisterRoute("RosaryMeditations", typeof(RosaryMeditationsPage));
 
@@ -27,6 +36,7 @@ namespace MauiApp1
             Routing.RegisterRoute("AdminRosaries", typeof(AdminRosariesPage));
             Routing.RegisterRoute("RosaryAdd", typeof(RosaryAddPage));
             Routing.RegisterRoute("MeditationAdd", typeof(MeditationAddPage));
+            Routing.RegisterRoute("MeditationAudioUpload", typeof(MeditationAudioUploadPage));
             Routing.RegisterRoute("ChangeUserPrivilagies", typeof(ChangeUserPrivilagiesPage));
             Routing.RegisterRoute("Messages", typeof(MessagesPage));
             Routing.RegisterRoute("MyRosariesList", typeof(MyRosariesListPage));

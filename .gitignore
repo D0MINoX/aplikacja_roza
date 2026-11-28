@@ -361,3 +361,18 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Signing keys, certificates, secrets, and release packages
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.cer
+*.key
+*.pem
+.env
+appsettings*.local.json
+*.apk
+*.aab
+*.ipa
+*.zip

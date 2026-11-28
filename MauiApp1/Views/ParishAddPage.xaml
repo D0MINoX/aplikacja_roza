@@ -2,57 +2,146 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.ParishAddPage"
-             Title="ParishAddPage">
-    <Grid RowDefinitions="auto,*" Padding="20"  RowSpacing="50">
-        <!-- Header -->
-        <Border Grid.Row="0" Background="{DynamicResource Primary}" Padding="15">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="10"/>
-            </Border.StrokeShape>
-            <Grid ColumnDefinitions="auto,*">
-                <Image Grid.Column="0" Source="book_icon.png" HeightRequest="100" WidthRequest="100" VerticalOptions="Center"/>
-                <Label Grid.Column="1" TextColor="{DynamicResource Text}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontSize="Large">
-                    REJESTRACJA Parafii
-                </Label>
-            </Grid>
-        </Border>
+             Title="Zarządzanie parafiami"
+             BackgroundColor="{DynamicResource Primary}">
 
-        <!-- Panel z rejestracją -->
-        <VerticalStackLayout Padding="20" Spacing="10" Grid.Row="1">
-            <Border Padding="25"
-     StrokeShape="RoundRectangle 20"
-     BackgroundColor="{DynamicResource Primary}"
-     StrokeThickness="0">
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="1100"
+                             HorizontalOptions="Fill"
+                             Padding="24,18,24,32"
+                             Spacing="18">
 
-                <VerticalStackLayout Spacing="15">
-                    <Label Text="Utwórz nową parafię" 
-            FontSize="24" 
-            FontAttributes="Bold" 
-            HorizontalOptions="Center" 
-            TextColor="{DynamicResource Text}" />
+            <!-- Nagłówek -->
+            <Border Background="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                </Border.Shadow>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Image Grid.Column="0" Source="book_icon.png" HeightRequest="60" WidthRequest="60" VerticalOptions="Center"/>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Zarządzanie parafiami"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+                        <Label Text="Dodawaj nowe parafie, edytuj istniejące lub usuwaj puste"
+                               FontSize="12"
+                               TextColor="{DynamicResource FadedText}"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
 
-                    <Entry x:Name="NameEntry" 
-            Placeholder="Nazwa parafii" 
-            HeightRequest="45"
-            PlaceholderColor="{DynamicResource FadedText}"
-            TextColor="{DynamicResource Text}"/>
+            <!-- Formularz dodawania nowej parafii -->
+            <Border Padding="18,16"
+                    StrokeShape="RoundRectangle 16"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1">
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Utwórz nową parafię"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Text}"/>
 
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                        <Entry x:Name="NameEntry"
+                               Placeholder="Nazwa parafii"
+                               HeightRequest="44"/>
+                    </Border>
 
-                    <Picker x:Name="ZelatorPicker" Title="Wybierz zelatora głównego parafii"                  
-                 TitleColor="{DynamicResource Text}"
-                 TextColor="{DynamicResource Text}">
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                        <Picker x:Name="ZelatorPicker"
+                                Title="Wybierz wolnego głównego zelatora parafii"/>
+                    </Border>
 
-                    </Picker>
-
-                    <Button Text="ZAREJESTRUJ PARAFIĘ" 
-          Clicked="Register_Clicked"
-          CornerRadius="10"
-          HeightRequest="50"
-          Margin="0,10,0,0"
-          BackgroundColor="{DynamicResource Secondary}"
-          TextColor="{StaticResource TextOnSecondary}"/>
+                    <Button Text="ZAREJESTRUJ PARAFIĘ"
+                            Clicked="Register_Clicked"
+                            CornerRadius="12"
+                            HeightRequest="46"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            TextColor="{StaticResource TextOnSecondary}"
+                            FontAttributes="Bold"/>
                 </VerticalStackLayout>
             </Border>
+
+            <!-- Panel edycji wybranej parafii (pokazywany po kliknięciu Edytuj) -->
+            <Border x:Name="EditParishCard"
+                    IsVisible="False"
+                    Padding="18,16"
+                    StrokeShape="RoundRectangle 16"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Tertiary}"
+                    StrokeThickness="1.5">
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="12" Opacity="0.55"/>
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="12">
+                    <Label x:Name="EditParishHeaderLabel"
+                           Text="Edycja parafii"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Tertiary}"/>
+
+                    <Label Text="Nazwa parafii" FontSize="12" TextColor="{DynamicResource FadedText}"/>
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                        <Entry x:Name="EditParishNameEntry" Placeholder="Nowa nazwa parafii"/>
+                    </Border>
+
+                    <Label Text="Główny zelator parafii" FontSize="12" TextColor="{DynamicResource FadedText}"/>
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
+                        <Picker x:Name="EditParishZelatorPicker" Title="Wybierz głównego zelatora"/>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="Anuluj"
+                                Clicked="CancelEditParish_Clicked"
+                                CornerRadius="10"
+                                HeightRequest="44"
+                                BackgroundColor="{DynamicResource Primary}"
+                                TextColor="{DynamicResource Text}"
+                                BorderColor="{DynamicResource Accent}"
+                                BorderWidth="1"/>
+                        <Button Grid.Column="1"
+                                Text="Zapisz zmiany"
+                                Clicked="SaveEditParish_Clicked"
+                                CornerRadius="10"
+                                HeightRequest="44"
+                                BackgroundColor="{DynamicResource Tertiary}"
+                                TextColor="White"
+                                FontAttributes="Bold"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Lista istniejących parafii -->
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Istniejące parafie"
+                           FontSize="17"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Text}"
+                           VerticalOptions="Center"/>
+                    <Label x:Name="ParishesCountLabel"
+                           Grid.Column="1"
+                           Text=""
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Tertiary}"
+                           VerticalOptions="Center"/>
+                </Grid>
+
+                <VerticalStackLayout x:Name="ParishesListContainer" Spacing="10"/>
+            </VerticalStackLayout>
+
         </VerticalStackLayout>
-    </Grid>
+    </ScrollView>
 </ContentPage>

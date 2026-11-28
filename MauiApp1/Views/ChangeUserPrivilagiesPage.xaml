@@ -2,8 +2,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Views.ChangeUserPrivilagiesPage"
-              xmlns:conv="clr-namespace:MauiApp1.Converters"
-             Title="ChangeUserPrivilagiesPage">
+             xmlns:conv="clr-namespace:MauiApp1.Converters"
+             Title="Uprawnienia użytkowników"
+             BackgroundColor="{DynamicResource Primary}">
     <ContentPage.Resources>
         <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
         <DataTemplate x:Key="PhoneUserTemplate">
@@ -50,8 +51,21 @@
         </DataTemplate>
     </ContentPage.Resources>
     
-        <Grid RowDefinitions="Auto, *" Margin="10">
-            <Grid Grid.Row="0" ColumnDefinitions="auto,*,*,*,*,*" ColumnSpacing="5" BackgroundColor="{DynamicResource Secondary}" Padding="10"
+        <Grid RowDefinitions="Auto, Auto, *" Margin="10" RowSpacing="8">
+            <Border Grid.Row="0"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Padding="4,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10"/>
+                </Border.StrokeShape>
+                <SearchBar x:Name="UserSearchBar"
+                           Placeholder="Szukaj po imieniu, nazwisku lub e-mailu..."
+                           TextChanged="OnSearchTextChanged"/>
+            </Border>
+
+            <Grid Grid.Row="1" ColumnDefinitions="auto,*,*,*,*,*" ColumnSpacing="5" BackgroundColor="{DynamicResource Secondary}" Padding="10"
                   IsVisible="{OnIdiom Phone=False, Default=True}">
                 <Label Text="Id" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="0"/>
                 <Label Text="Użytkownik" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="1"/>
@@ -61,8 +75,15 @@
                 <Label Text="Akcje" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="5"/>
             </Grid>
 
-            <CollectionView Grid.Row="1" x:Name="UsersList" VerticalScrollBarVisibility="Always"
+            <CollectionView Grid.Row="2" x:Name="UsersList" VerticalScrollBarVisibility="Always"
                             ItemSizingStrategy="MeasureAllItems">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Padding="24">
+                        <Label Text="Nie znaleziono pasujących użytkowników."
+                               HorizontalTextAlignment="Center"
+                               TextColor="{DynamicResource FadedText}"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Border StrokeShape="RoundRectangle 0" StrokeThickness="0.5" Stroke="{DynamicResource Accent}">
@@ -95,21 +116,25 @@
                                         IsVisible="{Binding IsEditing}"/>
                                 </HorizontalStackLayout>
 
-                            <HorizontalStackLayout Grid.Column="5" HorizontalOptions="CenterAndExpand">
-                                <Button Text="✏️" 
+                            <HorizontalStackLayout Grid.Column="5" Spacing="5" HorizontalOptions="Center">
+                                <Button Text="✏️"
+                                        BackgroundColor="CadetBlue"
+                                        TextColor="White"
                                         IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"
-                                        Clicked="OnEditClicked" 
+                                        Clicked="OnEditClicked"
                                         CommandParameter="{Binding .}" />
 
-                                <Button Text="💾" 
+                                <Button Text="💾"
                                         IsVisible="{Binding IsEditing}"
                                         BackgroundColor="Green"
-                                        Clicked="OnSaveClicked" 
+                                        TextColor="White"
+                                        Clicked="OnSaveClicked"
                                         CommandParameter="{Binding .}" />
                                 <Button Text="🗑️"
-                                             Clicked="OnDeleteClicked" 
-                                             BackgroundColor="Red"
-                                             CommandParameter="{Binding .}" />
+                                        Clicked="OnDeleteClicked"
+                                        BackgroundColor="Red"
+                                        TextColor="White"
+                                        CommandParameter="{Binding .}" />
                             </HorizontalStackLayout>
 
                         </Grid>

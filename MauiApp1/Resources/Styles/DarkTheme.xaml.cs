@@ -2,8 +2,8 @@ namespace MauiApp1.Resources.Styles;
 
 public partial class DarkTheme : ResourceDictionary
 {
-	public DarkTheme()
-	{
-		InitializeComponent();
-	}
+    public DarkTheme()
+    {
+        InitializeComponent();
+    }
 }
