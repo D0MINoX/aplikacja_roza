@@ -1,7 +1,8 @@
 ﻿namespace MauiApp1.Models
 {
     /// <summary>
-    /// Model reprezentujący wpis w rejestrze zgód RODO / regulaminowych oraz kontaktowych SMS.
+    /// Model reprezentujący wpis w rejestrze zgód RODO / regulaminowych oraz kontaktowych 
+    /// .
     /// Udostępnia pomocnicze właściwości sformatowane na potrzeby czytelnej prezentacji na listach administracyjnych.
     /// </summary>
     public class UserConsent
