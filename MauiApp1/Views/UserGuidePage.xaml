@@ -1,40 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mauiapp1="clr-namespace:MauiApp1"
              x:Class="MauiApp1.Views.UserGuidePage"
              Title="Jak używać aplikacji"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
-    <ContentPage.Resources>
-        <Style TargetType="Label">
-            <Setter Property="FontSize" Value="18" />
-            <Setter Property="LineHeight" Value="1.2" />
-            <Setter Property="LineBreakMode" Value="WordWrap" />
-            <Setter Property="TextColor" Value="{DynamicResource Text}" />
-        </Style>
-        <Style x:Key="GuideHeading" TargetType="Label">
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="FontAttributes" Value="Bold" />
-            <Setter Property="LineBreakMode" Value="WordWrap" />
-            <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="TextColor" Value="{DynamicResource Text}" />
-            <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
-        </Style>
-        <Style x:Key="GuideChevron" TargetType="Label">
-            <Setter Property="FontSize" Value="22" />
-            <Setter Property="FontAttributes" Value="Bold" />
-            <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="HorizontalOptions" Value="End" />
-            <Setter Property="TextColor" Value="{DynamicResource Tertiary}" />
-        </Style>
-        <Style x:Key="GuideSection" TargetType="Border" BasedOn="{StaticResource MenuOption}">
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="MinimumHeightRequest" Value="0" />
-            <Setter Property="Padding" Value="18,16" />
-        </Style>
-    </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,*">
+
+    <Grid RowDefinitions="Auto,*,auto">
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="16,12">
             <Button Text="Wstecz"
                     Clicked="Back_Clicked"
@@ -228,5 +202,8 @@
 
             </VerticalStackLayout>
         </ScrollView>
+
+        <mauiapp1:BottomMenu Grid.Row="2"></mauiapp1:BottomMenu>
+
     </Grid>
 </ContentPage>
