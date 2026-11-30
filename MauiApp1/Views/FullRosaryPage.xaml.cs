@@ -150,15 +150,26 @@ namespace MauiApp1.Views
         private void AddMystery(int index, string mystery, int day, string part)
         {
             bool completed = _progress.IsComplete(day, index);
+            var layout = new VerticalStackLayout();
             var header = new Label
             {
-                Text = $"{index + 1}. {mystery}" + (completed ? " ✓ Ukończono" : " ▾"),
+                Text = $"{index + 1}. {mystery}" + " ▾",
                 FontSize = 20,
                 FontAttributes = FontAttributes.Bold,
                 Padding = new Thickness(4, 8)
             };
-            header.SetDynamicResource(Label.TextColorProperty, "Tertiary");
-            var webView = new WebView { HeightRequest = 420 };
+            var completeIndicator = new Label
+            {
+                Text = (completed ? " ✓ Ukończono" : ""),
+                FontSize = 18,
+                FontAttributes = FontAttributes.Bold,
+                Padding = new Thickness(4, 8),
+                IsVisible= completed
+            };
+            layout.Add(header);
+            layout.Add(completeIndicator);
+            //header.SetDynamicResource(Label.TextColorProperty, "Tertiary");
+            var webView = new WebView();
             var complete = new Button
             {
                 Text = completed ? "Ukończono ✓" : "Ukończono",
@@ -172,9 +183,10 @@ namespace MauiApp1.Views
             var content = new VerticalStackLayout { Spacing = 4 };
             content.Children.Add(webView);
             content.Children.Add(complete);
-            var expander = new Expander { Header = header, Content = content };
+            var expander = new Expander { Header = layout, Content = content };
             var border = new Border { Content = expander, Margin = 0, Padding = 0 };
             border.SetDynamicResource(StyleProperty, "MenuOption");
+            border.MinimumHeightRequest = 50;
             MysteriesContainer.Children.Add(border);
 
             bool loading = false;
