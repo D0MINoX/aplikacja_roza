@@ -15,6 +15,8 @@ public partial class BottomMenu : ContentView
     private readonly AuthService _authService;
     private readonly RosaryService _rosaryService;
 
+    private static bool _isNavigating;
+
     /// <summary>
     /// Inicjalizuje widok dolnego menu nawigacyjnego oraz pobiera z kontenera zależności usługi uwierzytelniania i obsługi róż różańcowych.
     /// Umożliwia komponentowi weryfikację tokenu JWT użytkownika oraz sprawdzenie przypisanych grup modlitewnych przy nawigacji.
@@ -38,27 +40,22 @@ public partial class BottomMenu : ContentView
     /// <returns>Zadanie asynchroniczne reprezentujące operację przejścia do wybranego widoku.</returns>
     private static async Task NavigateOnceAsync(string route, Type pageType, IDictionary<string, object>? parameters = null, bool animate = true, bool clearStack = false)
     {
-        if (Shell.Current.CurrentPage?.GetType() == pageType)
-        {
-            return;
-        }
+        if (_isNavigating) return;
+        if (Shell.Current.CurrentPage?.GetType() == pageType) return;
 
-        if (clearStack)
+        _isNavigating = true;
+        try
         {
-            var stack = Shell.Current.Navigation.NavigationStack.ToArray();
-            for (int i = stack.Length - 1; i > 0; i--)
-            {
-                Shell.Current.Navigation.RemovePage(stack[i]);
-            }
-        }
+            string target = clearStack ? $"//Home/{route}" : route;
 
-        if (parameters == null)
-        {
-            await Shell.Current.GoToAsync(route, animate);
+            if (parameters == null)
+                await Shell.Current.GoToAsync(target, animate);
+            else
+                await Shell.Current.GoToAsync(target, animate, parameters);
         }
-        else
+        finally
         {
-            await Shell.Current.GoToAsync(route, animate, parameters);
+            _isNavigating = false;
         }
     }
 
@@ -93,12 +90,11 @@ public partial class BottomMenu : ContentView
     /// <param name="e">Argumenty zdarzenia opisujące wykonany gest dotknięcia.</param>
     private async void RosaryButton_Tapped(object sender, TappedEventArgs e)
     {
-        if (string.IsNullOrEmpty(_authService.Token))
+        if (!await _authService.CheckAndSetTokenAsync())
         {
             await NavigateOnceAsync("LoginRequired", typeof(LoginRequiredPage));
             return;
         }
-
         var handler = new JwtSecurityTokenHandler();
         var jsonToken = handler.ReadJwtToken(_authService.Token);
 

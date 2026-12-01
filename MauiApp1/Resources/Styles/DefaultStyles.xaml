@@ -310,23 +310,23 @@
         </Setter>
     </Style>
 
-
-
-
-
-
-    <Style TargetType="Border" x:Key="Header">
-        <Setter Property="Background" Value="{DynamicResource Primary}"/>
-        <Setter Property="Padding" Value="15"/>
-        <Setter Property="StrokeShape">
-            <RoundRectangle CornerRadius="10"/>
-        </Setter>
+    <Style x:Key="GuideHeading" TargetType="Label">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="TextColor" Value="{DynamicResource Text}" />
+    </Style>
+    <Style x:Key="GuideChevron" TargetType="Label">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="TextColor" Value="{DynamicResource Tertiary}" />
+    </Style>
+    <Style x:Key="GuideSection" TargetType="Border" BasedOn="{StaticResource MenuOption}">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="18,16" />
     </Style>
 
-    <Style TargetType="Image" x:Key="HeaderImage">
-        <Setter Property="HeightRequest" Value="100"/>
-        <Setter Property="WidthRequest" Value="100"/>
-        <Setter Property="VerticalOptions" Value="Center"/>
-    </Style>
-   
 </ResourceDictionary>
