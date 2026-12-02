@@ -8,14 +8,14 @@ namespace MauiApp1.Services;
 /// </summary>
 internal sealed class RosaryPartProgress
 {
-    public int Day { get; set; } = 1;
+    public int Day { get; set; } = RosaryProgressStore.MinDay;
     public Dictionary<int, HashSet<int>> Completed { get; set; } = new();
 
     /// <summary>
     /// Sprawdza, czy konkretna tajemnica w obrębie wskazanego dnia cyklu została już oznaczona przez użytkownika jako odmówiona.
     /// Wykorzystywana przez widok pełnego różańca do oznaczania ukończonych dziesiątek na liście tajemnic.
     /// </summary>
-    /// <param name="day">Numer dnia cyklu (od 1 do 31), dla którego sprawdzany jest stan ukończenia.</param>
+    /// <param name="day">Numer dnia cyklu (od 5 do 25), dla którego sprawdzany jest stan ukończenia.</param>
     /// <param name="mystery">Zero-bazowy indeks tajemnicy w danej części różańca (od 0 do 4).</param>
     /// <returns><c>true</c>, jeżeli wskazana tajemnica znajduje się w zbiorze ukończonych dla danego dnia; w przeciwnym razie <c>false</c>.</returns>
     public bool IsComplete(int day, int mystery) =>
@@ -24,11 +24,14 @@ internal sealed class RosaryPartProgress
 
 /// <summary>
 /// Bezpieczny wątkowo magazyn plikowy JSON zarządzający lokalnym zapisem postępu odmawiania pełnych części różańca w trybie offline.
-/// Chroni dostęp do pliku za pomocą semafora <see cref="SemaphoreSlim"/> oraz wykorzystuje zapis atomowy przez plik tymczasowy <c>.tmp</c>.
+/// Obsługuje kolejkę rozważań dla dni od 5 do 25 włącznie, chroni dostęp do pliku za pomocą semafora <see cref="SemaphoreSlim"/> oraz wykorzystuje zapis atomowy przez plik tymczasowy <c>.tmp</c>.
 /// </summary>
 /// <param name="path">Pełna ścieżka docelowego pliku JSON przechowującego postęp wszystkich części różańca na urządzeniu.</param>
 internal sealed class RosaryProgressStore(string path)
 {
+    public const int MinDay = 5;
+    public const int MaxDay = 25;
+
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
     /// <summary>
@@ -67,7 +70,14 @@ internal sealed class RosaryProgressStore(string path)
         try
         {
             var data = await ReadAsync();
-            return data.GetValueOrDefault(part) ?? new RosaryPartProgress();
+            var progress = data.GetValueOrDefault(part) ?? new RosaryPartProgress();
+            progress.Day = Math.Clamp(progress.Day, MinDay, MaxDay);
+            while (progress.Day < MaxDay && progress.Completed.TryGetValue(progress.Day, out var done) && done.Count == 5)
+            {
+                progress.Day++;
+            }
+
+            return progress;
         }
         finally
         {
@@ -76,17 +86,17 @@ internal sealed class RosaryProgressStore(string path)
     }
 
     /// <summary>
-    /// Rejestruje odmówienie wskazanej tajemnicy (0–4) w podanym dniu (1–31) dla wybranej części różańca i automatycznie przesuwa wskaźnik bieżącego dnia po ukończeniu kompletu pięciu tajemnic.
+    /// Rejestruje odmówienie wskazanej tajemnicy (0–4) w podanym dniu (5–25) dla wybranej części różańca i automatycznie przesuwa wskaźnik bieżącego dnia po ukończeniu kompletu pięciu tajemnic.
     /// Utrwala zaktualizowany stan atomowo poprzez zapis do pliku tymczasowego <c>.tmp</c> i podmianę pliku docelowego, zapobiegając utracie danych przy nagłym zamknięciu aplikacji.
     /// </summary>
     /// <param name="part">Niepusta nazwa części różańca, dla której aktualizowany jest postęp.</param>
-    /// <param name="day">Numer dnia cyklu (od 1 do 31), w którym odmówiono tajemnicę.</param>
+    /// <param name="day">Numer dnia cyklu (od 5 do 25), w którym odmówiono tajemnicę.</param>
     /// <param name="mystery">Indeks odmówionej tajemnicy w obrębie części różańca (od 0 do 4).</param>
     /// <returns>Zaktualizowany obiekt <see cref="RosaryPartProgress"/> po zapisaniu zmiany na dysku.</returns>
     internal async Task<RosaryPartProgress> CompleteAsync(string part, int day, int mystery)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(part);
-        if (day < 1 || day > 31 || mystery < 0 || mystery > 4)
+        if (day < MinDay || day > MaxDay || mystery < 0 || mystery > 4)
         {
             throw new ArgumentOutOfRangeException(nameof(day));
         }
@@ -96,13 +106,14 @@ internal sealed class RosaryProgressStore(string path)
         {
             var data = await ReadAsync();
             var progress = data.GetValueOrDefault(part) ?? new RosaryPartProgress();
+            progress.Day = Math.Clamp(progress.Day, MinDay, MaxDay);
             if (!progress.Completed.TryGetValue(day, out var completed))
             {
                 progress.Completed[day] = completed = new();
             }
 
             completed.Add(mystery);
-            while (progress.Day < 31 && progress.Completed.TryGetValue(progress.Day, out var done) && done.Count == 5)
+            while (progress.Day < MaxDay && progress.Completed.TryGetValue(progress.Day, out var done) && done.Count == 5)
             {
                 progress.Day++;
             }

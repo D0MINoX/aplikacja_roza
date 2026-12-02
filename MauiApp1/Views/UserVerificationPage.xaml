@@ -211,7 +211,7 @@
                            FontAttributes="Bold"
                            HorizontalTextAlignment="Center"
                            TextColor="{DynamicResource Text}"/>
-                    <Label Text="Gdy ktoś wyśle prośbę o dołączenie, pojawi się na górze listy."
+                    <Label Text="Gdy ktoś wyśle zgłoszenie do róży, pojawi się na górze listy."
                            FontSize="12"
                            HorizontalTextAlignment="Center"
                            TextColor="{DynamicResource FadedText}"/>

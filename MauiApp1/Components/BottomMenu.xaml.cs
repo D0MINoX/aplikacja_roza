@@ -134,7 +134,7 @@ public partial class BottomMenu : ContentView
                 string pendingNames = string.Join(", ", pendingRosaries.Select(r => r.Name));
                 bool chooseAnother = await Shell.Current.CurrentPage.DisplayAlertAsync(
                     "Oczekiwanie na zatwierdzenie",
-                    $"Twoja prośba o dołączenie do róży ({pendingNames}) oczekuje na zatwierdzenie przez Zelatora.",
+                    $"Twoje zgłoszenie o dostęp do komunikatów z róży ({pendingNames}) oczekuje na zatwierdzenie przez Zelatora.",
                     "Wybierz inną różę",
                     "OK");
 

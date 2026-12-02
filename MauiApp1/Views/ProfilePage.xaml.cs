@@ -105,7 +105,7 @@ public partial class ProfilePage : ContentPage
 
     /// <summary>
     /// Dekoduje przekazany token JWT i wyodrębnia z jego oświadczeń identyfikator, imię, nazwisko, adres e-mail oraz rolę użytkownika.
-    /// Aktualizuje etykiety powitalne w widoku profilu i warunkowo uwidacznia przycisk przejścia do panelu administracyjnego zależnie od roli i platformy docelowej.
+    /// Aktualizuje etykiety powitalne w widoku profilu i uwidacznia przycisk przejścia do panelu administracyjnego dla wszystkich ról uprawnionych (0 – Administrator, 1 – Główny Zelator, 2 – Zelator) na każdej platformie.
     /// </summary>
     /// <param name="token">Ciąg znaków reprezentujący podpisany token JWT sesji użytkownika.</param>
     /// <returns>Zadanie asynchroniczne reprezentujące operację odczytu tokenu i aktualizacji kontrolek profilu.</returns>
@@ -139,13 +139,7 @@ public partial class ProfilePage : ContentPage
         UserSurname = names.ElementAtOrDefault(1) ?? string.Empty;
         UserRole = int.TryParse(roleClaim?.Value, out int role) ? role : 4;
         Role.Text = UserRole >= 0 && UserRole < roles.Count ? roles[UserRole] : "Brak roli";
-#if WINDOWS
         adminBtn.IsVisible = UserRole is 0 or 1 or 2;
-#elif ANDROID || IOS
-        adminBtn.IsVisible = UserId == 1 && (UserRole is 0 or 1 or 2);
-#else
-        adminBtn.IsVisible = false;
-#endif
     }
 
     /// <summary>

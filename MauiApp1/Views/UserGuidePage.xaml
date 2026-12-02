@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
              x:Class="MauiApp1.Views.UserGuidePage"
-             Title="Jak używać aplikacji"
+             Title="Jak działa aplikacja"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
 
@@ -21,7 +21,7 @@
                     TextColor="{DynamicResource Text}"
                     BorderColor="{DynamicResource LinkText}" />
             <Label Grid.Column="1"
-                   Text="Jak używać aplikacji"
+                   Text="Jak działa aplikacja"
                    FontSize="24"
                    FontAttributes="Bold"
                    TextColor="{DynamicResource Text}"
@@ -32,6 +32,15 @@
         <ScrollView Grid.Row="1">
             <VerticalStackLayout Padding="18,10,18,28" Spacing="16" MaximumWidthRequest="760">
 
+                <!-- Wstęp -->
+                <Border Style="{StaticResource GuideSection}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Witaj w aplikacji Różańcowy Szlak" Style="{StaticResource GuideHeading}" />
+                        <Label Text="Aplikacja jest przeznaczona głównie dla członków Żywego Różańca, którzy odmawiają jedną tajemnicę różańca przez cały miesiąc. W sekcji Różaniec możesz jednak również skorzystać z rozważań dla całej części różańca."
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
                 <!-- 1 -->
                 <Border Style="{StaticResource GuideSection}">
                     <Border.GestureRecognizers>
@@ -40,7 +49,18 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Wróć z kalendarza do wyboru" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -59,7 +79,18 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Przeczytaj rozważanie" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -79,7 +110,18 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Wróć do zapisanej tajemnicy" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -98,7 +140,18 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Rozważania i Różaniec na dole ekranu" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -116,7 +169,18 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Czytaj i słuchaj bez internetu" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -134,7 +198,18 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Ustaw przypomnienia i motyw" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -152,14 +227,27 @@
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <Label Grid.Column="0" Text="Załóż konto lub zaloguj się" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Label Grid.Column="0" Text="Otrzymuj komunikaty ze swojej róży" Style="{StaticResource GuideHeading}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
-                            <Label Text="Do czytania rozważań możesz przejść bez konta. Konto przyda się do dołączenia do róży i czytania jej wiadomości." />
-                            <Label Text="Wejdź w Ustawienia i wybierz Zaloguj się. Wpisz e-mail i hasło. Jeśli zakładasz konto, wybierz Zarejestruj się, uzupełnij formularz i zaakceptuj regulamin oraz politykę prywatności. Parafię możesz wskazać później." />
-                            <Label Text="Po zalogowaniu w Ustawieniach pojawią się Profil i Wyloguj się. W Profilu możesz zmienić dane lub hasło." />
+                            <Label Text="Do czytania rozważań nie potrzebujesz konta. Konto przyda się, jeśli chcesz otrzymywać komunikaty ze swojej róży." />
+                            <Label Text="1. Wejdź w Ustawienia i wybierz Zaloguj się. Wpisz e-mail i hasło, a jeśli zakładasz konto, wybierz Zarejestruj się, uzupełnij formularz i zaakceptuj regulamin oraz politykę prywatności. Parafię możesz wskazać później. Po zalogowaniu w Ustawieniach pojawią się Profil i Wyloguj się, a w Profilu możesz zmienić dane lub hasło." />
+                            <Label Text="2. Po zalogowaniu dotknij Róża na dole ekranu. Możesz też przejść przez Profil i wybrać Otrzymuj komunikaty ze swojej róży." />
+                            <Label Text="3. Jeśli pojawi się wybór parafii, wskaż swoją parafię, wybierz swoją różę i dotknij Wyślij zgłoszenie." />
+                            <Label Text="4. Zaczekaj, aż osoba prowadząca różę zatwierdzi zgłoszenie. Potem w zakładce Róża wybierz Zobacz wiadomości." />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -171,14 +259,62 @@
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <Label Grid.Column="0" Text="Dołącz do róży i odczytaj wiadomości" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Label Grid.Column="0" Text="Moderatorzy i zelatorzy" Style="{StaticResource GuideHeading}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
-                            <Label Text="1. Po zalogowaniu dotknij Róża na dole ekranu. Do listy grup możesz też przejść przez Profil i Dołącz do róży." />
-                            <Label Text="2. Jeśli pojawi się wybór parafii, wskaż swoją parafię. Wybierz różę i dotknij Dołącz." />
-                            <Label Text="3. Zaczekaj, aż osoba prowadząca różę zatwierdzi zgłoszenie. Potem w zakładce Róża wybierz Zobacz wiadomości." />
+                            <Label Text="Moderator parafialny, którym jest kapłan, upoważnia zelatorów do sprawowania opieki nad swoją różą." />
+                            <Label Text="Moderator parafialny oraz zelator zakładają zwykłe konto w aplikacji, a następnie otrzymują uprawnienia moderatora parafialnego lub zelatora od administratorów albo od moderatorów parafialnych." />
+
+                            <!-- Informacja o wejściu do panelu (tylko dla ról 0, 1, 2) -->
+                            <VerticalStackLayout x:Name="AdminPanelAccessBlock" Spacing="8" IsVisible="False">
+                                <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" Margin="0,4" />
+                                <Label Text="Jak wejść do panelu administracyjnego" FontAttributes="Bold" />
+                                <Label Text="Wejdź w Ustawienia na dole ekranu, otwórz Profil, a następnie wybierz Panel administracyjny." />
+                            </VerticalStackLayout>
+
+                            <!-- Opis widoków dla Zelatora (rola 2) -->
+                            <VerticalStackLayout x:Name="ZelatorPanelsBlock" Spacing="6" IsVisible="False">
+                                <Label Text="Twoje widoki w panelu (Zelator):" FontAttributes="Bold" Margin="0,4,0,0" />
+                                <Label Text="• Zarządzaj różą – wybór swojej róży oraz weryfikacja członków (zatwierdzanie nowych zgłoszeń i usuwanie członkostwa w róży)." />
+                                <Label Text="• Uprawnienia użytkowników – zarządzanie rolami użytkowników o niższych uprawnieniach oraz nadawanie prawa do wysyłania wiadomości SMS." />
+                                <Label Text="• Zewnętrzne numery – dodawanie, edycja i usuwanie numerów SMS dla osób ze swojej róży nieposiadających konta w aplikacji." />
+                            </VerticalStackLayout>
+
+                            <!-- Opis widoków dla Moderatora parafialnego / Głównego Zelatora (rola 1) -->
+                            <VerticalStackLayout x:Name="ModeratorPanelsBlock" Spacing="6" IsVisible="False">
+                                <Label Text="Twoje widoki w panelu (Moderator parafialny / Główny Zelator):" FontAttributes="Bold" Margin="0,4,0,0" />
+                                <Label Text="• Zarządzaj różą – weryfikacja członków róż, edycja nazwy róży, zmiana przypisanego zelatora oraz usuwanie róży." />
+                                <Label Text="• Dodaj różę – tworzenie nowej róży różańcowej i przypisywanie do niej zelatora." />
+                                <Label Text="• Uprawnienia użytkowników – nadawanie uprawnień zelatora i niższych ról (upoważnianie zelatorów do opieki nad różą) oraz prawa wysyłania wiadomości SMS." />
+                                <Label Text="• Zewnętrzne numery – zarządzanie listą zewnętrznych numerów SMS dla róż w parafii." />
+                            </VerticalStackLayout>
+
+                            <!-- Opis widoków dla Administratora (rola 0) -->
+                            <VerticalStackLayout x:Name="AdminPanelsBlock" Spacing="6" IsVisible="False">
+                                <Label Text="Twoje widoki w panelu (Administrator):" FontAttributes="Bold" Margin="0,4,0,0" />
+                                <Label Text="• Zarządzaj różą – weryfikacja członków wszystkich róż, edycja nazwy, zmiana zelatora oraz usuwanie róż." />
+                                <Label Text="• Dodaj różę – tworzenie nowych róż różańcowych i przypisywanie zelatorów." />
+                                <Label Text="• Parafie – dodawanie, edycja i usuwanie parafii w systemie oraz przypisywanie moderatora parafialnego." />
+                                <Label Text="• Uprawnienia użytkowników – pełne zarządzanie rolami wszystkich kont (w tym moderatorów parafialnych i zelatorów), prawem wysyłania SMS oraz usuwanie kont." />
+                                <Label Text="• Zewnętrzne numery – zarządzanie zewnętrznymi numerami SMS dla wszystkich róż." />
+                                <Label Text="• Rejestr zgód – przeglądanie zaakceptowanych przez użytkowników regulaminów i polityki prywatności." />
+                                <Label Text="• Dodawanie rozważań – publikowanie i edycja rozważań różańcowych." />
+                                <Label Text="• Nagrania audio tajemnic – wgrywanie i podmienianie plików MP3 z nagraniami lektora." />
+                                <Label Text="• Zgłoszone błędy – przeglądanie raportów błędów od użytkowników i zmiana ich statusów." />
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -191,7 +327,18 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Zgłoś problem" Style="{StaticResource GuideHeading}" />
-                            <Label Grid.Column="1" Text="▾" Style="{StaticResource GuideChevron}" />
+                            <Path Grid.Column="1"
+                                  Data="M 6,9 L 12,15 L 18,9"
+                                  Stroke="{DynamicResource FadedText}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="18"
+                                  HeightRequest="18"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />

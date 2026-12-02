@@ -51,15 +51,31 @@
                     </Border>
 
                     <!-- przyciski -->
-                    <Grid ColumnDefinitions="*,2*,*" Grid.Row="1" Margin="0,0,0,16">
-                        <Border Grid.Column="0" Style="{StaticResource NavButton}" Margin="2">
+                    <Grid ColumnDefinitions="*,2*,*" Grid.Row="1" Margin="6,0,6,16" ColumnSpacing="6">
+                        <Border Grid.Column="0"
+                                Style="{StaticResource NavButton}"
+                                Margin="2"
+                                SemanticProperties.Description="Poprzedni dzień">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="PreviousTapped" />
                             </Border.GestureRecognizers>
-                            <Label InputTransparent="True" Text="&lt;" Style="{StaticResource OptionLabel}" FontAttributes="Bold" FontSize="20" />
+                            <Path Data="M 15,4 L 7,12 L 15,20"
+                                  Stroke="{DynamicResource Text}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="20"
+                                  HeightRequest="20"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Border>
 
-                        <Border Grid.Column="1" x:Name="Complete" Style="{StaticResource NavButton}" Margin="2">
+                        <Border Grid.Column="1"
+                                x:Name="Complete"
+                                Style="{StaticResource NavButton}"
+                                Margin="2">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="CompletedTapped" />
                             </Border.GestureRecognizers>
@@ -68,13 +84,24 @@
                             </Label>
                         </Border>
 
-                        <Border Grid.Column="2" Style="{StaticResource NavButton}" Margin="2">
+                        <Border Grid.Column="2"
+                                Style="{StaticResource NavButton}"
+                                Margin="2"
+                                SemanticProperties.Description="Następny dzień">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="NextTapped" />
                             </Border.GestureRecognizers>
-                            <Label InputTransparent="True" Style="{StaticResource OptionLabel}" Margin="0,0,0,0" FontAttributes="Bold" FontSize="20">
-                                &gt;
-                            </Label>
+                            <Path Data="M 9,4 L 17,12 L 9,20"
+                                  Stroke="{DynamicResource Text}"
+                                  StrokeThickness="2.2"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="20"
+                                  HeightRequest="20"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True" />
                         </Border>
                     </Grid>
                 </Grid>
