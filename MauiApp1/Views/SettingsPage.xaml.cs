@@ -295,4 +295,26 @@ public partial class SettingsPage : ContentPage
     {
         await Shell.Current.GoToAsync(nameof(Views.UserGuidePage));
     }
+
+    /// <summary>
+    /// Otwiera w zewnętrznej przeglądarce systemowej aktualną Politykę Prywatności aplikacji.
+    /// Dostępna dla wszystkich użytkowników (zalogowanych oraz niezalogowanych).
+    /// </summary>
+    /// <param name="sender">Kontrolka kafelka polityki prywatności wywołująca zdarzenie.</param>
+    /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
+    private async void PrivacyPolicy_Tapped(object sender, TappedEventArgs e)
+    {
+        await Launcher.Default.OpenAsync("https://info.rosaryapi.pl/#prywatnosc");
+    }
+
+    /// <summary>
+    /// Otwiera w zewnętrznej przeglądarce systemowej aktualny Regulamin korzystania z aplikacji.
+    /// Dostępny dla wszystkich użytkowników (zalogowanych oraz niezalogowanych).
+    /// </summary>
+    /// <param name="sender">Kontrolka kafelka regulaminu wywołująca zdarzenie.</param>
+    /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
+    private async void Terms_Tapped(object sender, TappedEventArgs e)
+    {
+        await Launcher.Default.OpenAsync("https://info.rosaryapi.pl/#regulamin");
+    }
 }

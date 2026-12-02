@@ -35,20 +35,37 @@ public partial class EditPasswordPopup : Popup<EditPasswordResult>
     /// <param name="e">Argumenty zdarzenia kliknięcia lub dotknięcia przycisku zapisu.</param>
     private async void SaveTapped(object sender, EventArgs e)
     {
-        if (NewPasswordEntry.Text == NewPasswordRetypeEntry.Text)
-        {
-            EditPasswordResult result = new EditPasswordResult
-            {
-                OldPassword = OldPasswordEntry.Text,
-                NewPassword = NewPasswordEntry.Text
-            };
+        string oldPassword = OldPasswordEntry.Text ?? string.Empty;
+        string newPassword = NewPasswordEntry.Text ?? string.Empty;
+        string confirmPassword = NewPasswordRetypeEntry.Text ?? string.Empty;
 
-            await CloseAsync(result);
+        if (string.IsNullOrEmpty(oldPassword))
+        {
+            ErrorLabel.Text = "Podaj dotychczasowe hasło.";
+            ErrorLabel.IsVisible = true;
+            return;
         }
-        else
+
+        if (newPassword.Length < 8 || newPassword.Length > 72)
+        {
+            ErrorLabel.Text = "Nowe hasło musi mieć od 8 do 72 znaków.";
+            ErrorLabel.IsVisible = true;
+            return;
+        }
+
+        if (newPassword != confirmPassword)
         {
             ErrorLabel.Text = "Hasła nie są takie same. Proszę spróbować ponownie.";
             ErrorLabel.IsVisible = true;
+            return;
         }
+
+        EditPasswordResult result = new EditPasswordResult
+        {
+            OldPassword = oldPassword,
+            NewPassword = newPassword
+        };
+
+        await CloseAsync(result);
     }
 }

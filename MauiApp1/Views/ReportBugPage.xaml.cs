@@ -71,4 +71,14 @@ public partial class ReportBugPage : ContentPage
     {
         await Shell.Current.GoToAsync("..", false);
     }
+
+    /// <summary>
+    /// Otwiera w domyślnej przeglądarce systemowej Politykę Prywatności aplikacji.
+    /// </summary>
+    /// <param name="sender">Element odnośnika wywołujący otwarcie dokumentu.</param>
+    /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
+    private async void OpenPrivacyPolicy_Tapped(object sender, TappedEventArgs e)
+    {
+        await Launcher.Default.OpenAsync("https://info.rosaryapi.pl/#prywatnosc");
+    }
 }

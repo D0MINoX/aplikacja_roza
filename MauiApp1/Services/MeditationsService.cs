@@ -101,10 +101,9 @@ namespace MauiApp1
                     Date = date.ToString("yyyy-MM-ddTHH:mm:ss")
                 };
 
-                var token = _authService.Token;
-                if (!string.IsNullOrEmpty(token))
+                if (string.IsNullOrEmpty(_authService.Token))
                 {
-                    _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    return false;
                 }
 
                 var response = await _httpClient.PostAsJsonAsync("api/meditations/RecordPrayer", requestPayload);

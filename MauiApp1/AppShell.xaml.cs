@@ -17,7 +17,6 @@ namespace MauiApp1
             InitializeComponent();
 
             Routing.RegisterRoute("MyRosaryGroup", typeof(MyRosaryPage));
-            Routing.RegisterRoute("RosaryMeditations", typeof(RosaryMeditationsPage));
 
             Routing.RegisterRoute("Login", typeof(LoginPage));
             Routing.RegisterRoute("LoginRequired", typeof(LoginRequiredPage));

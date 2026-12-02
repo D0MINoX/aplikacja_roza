@@ -52,6 +52,11 @@ public partial class ChangeUserPrivilagiesPage : ContentPage
 
         if (result.isSuccess && result.Data != null)
         {
+            bool canDelete = UserRole == 0;
+            foreach (var item in result.Data)
+            {
+                item.CanDeleteUser = canDelete;
+            }
             _allUsers = result.Data;
             ApplyUserFilter(UserSearchBar?.Text);
         }
@@ -109,12 +114,12 @@ public partial class ChangeUserPrivilagiesPage : ContentPage
             new RoleOption { Id = 0, Name = "Admin" },
             new RoleOption { Id = 1, Name = "Zelator główny" },
             new RoleOption { Id = 2, Name = "Zelator" },
-            new RoleOption { Id = 3, Name = "Członek róży" },
-            new RoleOption { Id = 4, Name = "Brak" }
+            new RoleOption { Id = 3, Name = "Członek róży" }
         };
-        user.AvailableRoles = allRoles
-            .Where(r => r.Id >= this.UserRole)
-            .ToList();
+        user.AvailableRoles = this.UserRole == 0
+            ? allRoles
+            : allRoles.Where(r => r.Id > this.UserRole).ToList();
+        user.SelectedRoleObject = user.AvailableRoles.FirstOrDefault(r => r.Id == user.UserRole);
         user.IsEditing = true;
     }
 

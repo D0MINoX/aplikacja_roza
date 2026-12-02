@@ -59,6 +59,29 @@
                                            TextColor="{DynamicResource FadedText}" 
                                            VerticalOptions="Center"/>
                                 </Grid>
+
+                                <HorizontalStackLayout HorizontalOptions="End" Spacing="12" Margin="0,4,0,0">
+                                    <Button Text="Zgłoś"
+                                            Clicked="OnReportMessageClicked"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{DynamicResource FadedText}"
+                                            FontSize="12"
+                                            Padding="6,2"
+                                            MinimumHeightRequest="28"
+                                            HeightRequest="28" />
+                                    <Button Text="Usuń"
+                                            IsVisible="{Binding CanDelete}"
+                                            Clicked="OnDeleteMessageClicked"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="#B02A2A"
+                                            FontSize="12"
+                                            FontAttributes="Bold"
+                                            Padding="6,2"
+                                            MinimumHeightRequest="28"
+                                            HeightRequest="28" />
+                                </HorizontalStackLayout>
                                 
 
                             </VerticalStackLayout>

@@ -44,6 +44,7 @@
                                 BackgroundColor="#116438" TextColor="White"
                                 IsVisible="{Binding IsEditing}" />
                         <Button Grid.Column="1" Text="Usuń" Clicked="OnDeleteClicked" CommandParameter="{Binding .}"
+                                IsVisible="{Binding CanDeleteUser}"
                                 BackgroundColor="#9C2020" TextColor="White" />
                     </Grid>
                 </VerticalStackLayout>
@@ -131,6 +132,7 @@
                                         Clicked="OnSaveClicked"
                                         CommandParameter="{Binding .}" />
                                 <Button Text="🗑️"
+                                        IsVisible="{Binding CanDeleteUser}"
                                         Clicked="OnDeleteClicked"
                                         BackgroundColor="Red"
                                         TextColor="White"

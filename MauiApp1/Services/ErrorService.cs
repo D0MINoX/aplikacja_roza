@@ -67,7 +67,6 @@ namespace MauiApp1.Services
                     return (false, null, "Brak dostępu.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
 
                 var response = await _httpClient.GetAsync("api/error/all");
 
@@ -102,7 +101,6 @@ namespace MauiApp1.Services
                     return (false, null, "Brak dostępu.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
 
                 var response = await _httpClient.GetAsync($"api/error/details/{id}");
 
@@ -138,7 +136,6 @@ namespace MauiApp1.Services
                     return (false, "Brak dostępu.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
 
                 var query = $"api/error/update-status/{id}?status={status}";
 

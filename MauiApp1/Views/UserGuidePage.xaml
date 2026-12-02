@@ -289,7 +289,6 @@
                             <VerticalStackLayout x:Name="ZelatorPanelsBlock" Spacing="6" IsVisible="False">
                                 <Label Text="Twoje widoki w panelu (Zelator):" FontAttributes="Bold" Margin="0,4,0,0" />
                                 <Label Text="• Zarządzaj różą – wybór swojej róży oraz weryfikacja członków (zatwierdzanie nowych zgłoszeń i usuwanie członkostwa w róży)." />
-                                <Label Text="• Uprawnienia użytkowników – zarządzanie rolami użytkowników o niższych uprawnieniach oraz nadawanie prawa do wysyłania wiadomości SMS." />
                                 <Label Text="• Zewnętrzne numery – dodawanie, edycja i usuwanie numerów SMS dla osób ze swojej róży nieposiadających konta w aplikacji." />
                             </VerticalStackLayout>
 

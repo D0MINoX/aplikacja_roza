@@ -276,24 +276,11 @@ public partial class ExternalNumbersMenagementPage : ContentPage
             return;
         }
 
-        string publicIp;
-        try
-        {
-            using var client = new HttpClient();
-            publicIp = (await client.GetStringAsync("https://api.ipify.org")).Trim();
-        }
-        catch
-        {
-            await DisplayAlertAsync("Błąd", "Nie udało się pobrać adresu IP potrzebnego do rejestru zgód.", "OK");
-            return;
-        }
-
         bool isSuccess = await _adminService.RegisterExternalMemberAsync(
             name,
             surname,
             phone,
-            RosaryId,
-            publicIp);
+            RosaryId);
 
         if (isSuccess)
         {

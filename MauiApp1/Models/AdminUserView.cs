@@ -18,6 +18,11 @@ namespace MauiApp1.Models
         public bool IsAuthorized { get; set; }
         public int UserRole { get; set; }
 
+        /// <summary>
+        /// Określa, czy bieżący zalogowany operator (wyłącznie Administrator – rola 0) może trwale usunąć to konto z poziomu panelu.
+        /// </summary>
+        public bool CanDeleteUser { get; set; }
+
         private bool _userCanSendSMS;
         public bool UserCanSendSMS
         {
