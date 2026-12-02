@@ -6,13 +6,19 @@
              BackgroundColor="{DynamicResource Primary}">
     <ScrollView>
         <Grid RowDefinitions="auto,*" Padding="20" RowSpacing="30">
+            <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+            <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
             <!-- Header -->
             <Border Grid.Row="0" Background="{DynamicResource Primary}" Padding="15">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10"/>
                 </Border.StrokeShape>
                 <Grid ColumnDefinitions="auto,*">
-                    <Image Grid.Column="0" Source="book_icon.png" HeightRequest="100" WidthRequest="100" VerticalOptions="Center"/>
+                    <Image Grid.Column="0" Source="book.png" HeightRequest="100" WidthRequest="100" VerticalOptions="Center">
+                        <Image.Behaviors>
+                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                        </Image.Behaviors>
+                    </Image>
                     <Label Grid.Column="1" TextColor="{DynamicResource Text}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontSize="Large">
                         REJESTRACJA RÓŻY
                     </Label>

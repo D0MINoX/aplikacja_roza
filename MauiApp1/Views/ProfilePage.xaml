@@ -12,6 +12,8 @@
     <Grid RowDefinitions="*,auto">
         <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Tertiary}" IsEnabled="False" IsVisible="False" />
+        <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+        <Label x:Name="Ref2" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="20">
@@ -24,9 +26,13 @@
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="BackButton_Tapped" />
                         </Grid.GestureRecognizers>
-                        <Path Data="M 15,3 L 6,12 L 15,21" Stroke="{DynamicResource Text}"
-                              StrokeThickness="1.75" StrokeLineCap="Round" StrokeLineJoin="Round"
-                              HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+                        <Image Source="left_arrow.png"
+                               Style="{StaticResource OptionImage}"
+                               InputTransparent="True">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref2}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
                     </Grid>
                     <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">
                         Profil
