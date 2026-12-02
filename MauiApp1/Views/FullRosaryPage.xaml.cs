@@ -1,75 +1,127 @@
 using CommunityToolkit.Maui.Views;
 using MauiApp1.Models;
 using MauiApp1.Services;
+using Plugin.Maui.Audio;
 using System.Text.Json;
+using MauiGeometry = Microsoft.Maui.Controls.Shapes.Geometry;
+using MauiPath = Microsoft.Maui.Controls.Shapes.Path;
+using MauiPathGeometryConverter = Microsoft.Maui.Controls.Shapes.PathGeometryConverter;
 
 namespace MauiApp1.Views
 {
     /// <summary>
-    /// Strona umożliwiająca indywidualne odmawianie pełnej części różańca przypadającej na bieżący dzień tygodnia.
-    /// Wyświetla pięć rozwijanych kart tajemnic z rozważaniami HTML oraz trwale zapisuje postęp ukończonych tajemnic i dni w lokalnym magazynie JSON.
+    /// Strona umożliwiająca indywidualne odmawianie pełnej części różańca przypadającej na bieżący dzień tygodnia (z możliwością przełączania części).
+    /// Wyświetla pięć rozwijanych kart tajemnic z rozważaniami HTML (dni 5–25), odtwarzaniem audio lektora oraz trwałym zapisem postępu w lokalnym magazynie JSON.
     /// </summary>
     public partial class FullRosaryPage : ContentPage
     {
-        public int date = 1;
+        private const double CompletedOpacity = 0.5;
+        private static readonly MauiPathGeometryConverter GeometryConverter = new();
+
+        public int date = RosaryProgressStore.MinDay;
         private bool _isBusy;
         private string _part = string.Empty;
         private RosaryPartProgress _progress = new();
         private readonly RosaryProgressStore _progressStore = new(
             Path.Combine(FileSystem.AppDataDirectory, "rosary-progress.json"));
         private readonly NotificationsService _notificationService;
+        private readonly MeditationAudioService _audioService;
+        private readonly IAudioManager _audioManager;
         public MeditationsService _meditationService;
         public AuthService _authService;
 
-        private static readonly Dictionary<string, List<string>> _mysteriesMap = new()
+        private CancellationTokenSource? _audioCts;
+        private IAudioPlayer? _audioPlayer;
+        private Stream? _audioStream;
+        private bool _isLoadingAudio;
+        private bool _isAudioPaused;
+        private string? _activeAudioKey;
+        private Label? _activeAudioLabel;
+
+        private static readonly Dictionary<string, List<MysteryItem>> _mysteriesMap = new()
         {
             ["Radosne"] = new()
             {
-                "Zwiastowanie Najświętszej Maryi Pannie",
-                "Nawiedzenie św. Elżbiety",
-                "Narodzenie Pana Jezusa",
-                "Ofiarowanie Pana Jezusa w świątyni",
-                "Odnalezienie Pana Jezusa w świątyni"
+                new MysteryItem("Zwiastowanie", "Zwiastowanie Najświętszej Maryi Pannie"),
+                new MysteryItem("Nawiedzenie", "Nawiedzenie św. Elżbiety"),
+                new MysteryItem("Narodzenie", "Narodzenie Pana Jezusa"),
+                new MysteryItem("Ofiarowanie", "Ofiarowanie Pana Jezusa w świątyni"),
+                new MysteryItem("Odnalezienie", "Odnalezienie Pana Jezusa w świątyni")
             },
             ["Światła"] = new()
             {
-                "Chrzest Pana Jezusa w Jordanie",
-                "Objawienie się Pana Jezusa w Kanie Galilejskiej",
-                "Głoszenie Królestwa Bożego i wzywanie do nawrócenia",
-                "Przemienienie na górze Tabor",
-                "Ustanowienie Eucharystii"
+                new MysteryItem("Chrzest", "Chrzest Pana Jezusa w Jordanie"),
+                new MysteryItem("Kana", "Objawienie się Pana Jezusa w Kanie Galilejskiej"),
+                new MysteryItem("Królestwo", "Głoszenie Królestwa Bożego i wzywanie do nawrócenia"),
+                new MysteryItem("Przemienienie", "Przemienienie na górze Tabor"),
+                new MysteryItem("Eucharystia", "Ustanowienie Eucharystii")
             },
             ["Bolesne"] = new()
             {
-                "Modlitwa Pana Jezusa w Ogrójcu",
-                "Biczowanie Pana Jezusa",
-                "Cierniem ukoronowanie Pana Jezusa",
-                "Dźwiganie krzyża na Kalwarię",
-                "Ukrzyżowanie i śmierć Pana Jezusa"
+                new MysteryItem("Modlitwa", "Modlitwa Pana Jezusa w Ogrójcu"),
+                new MysteryItem("Biczowanie", "Biczowanie Pana Jezusa"),
+                new MysteryItem("Ukoronowanie", "Cierniem ukoronowanie Pana Jezusa"),
+                new MysteryItem("Dźwiganie krzyża", "Dźwiganie krzyża na Kalwarię"),
+                new MysteryItem("Ukrzyżowanie", "Ukrzyżowanie i śmierć Pana Jezusa")
             },
             ["Chwalebne"] = new()
             {
-                "Zmartwychwstanie Pana Jezusa",
-                "Wniebowstąpienie Pana Jezusa",
-                "Zesłanie Ducha Świętego",
-                "Wniebowzięcie Najświętszej Maryi Panny",
-                "Ukoronowanie Najświętszej Maryi Panny na Królową Nieba i Ziemi"
+                new MysteryItem("Zmartwychwstanie", "Zmartwychwstanie Pana Jezusa"),
+                new MysteryItem("Wniebowstąpienie", "Wniebowstąpienie Pana Jezusa"),
+                new MysteryItem("Zesłanie", "Zesłanie Ducha Świętego"),
+                new MysteryItem("Wniebowzięcie", "Wniebowzięcie Najświętszej Maryi Panny"),
+                new MysteryItem("Ukoronowanie", "Ukoronowanie Najświętszej Maryi Panny na Królową Nieba i Ziemi")
             }
+        };
+
+        private static readonly string[] _partsOrder = ["Radosne", "Światła", "Bolesne", "Chwalebne"];
+
+        private static readonly Dictionary<string, string> _partIconsMap = new()
+        {
+            ["Radosne"] = "radosne.png",
+            ["Światła"] = "swiatla.png",
+            ["Bolesne"] = "bolesne.png",
+            ["Chwalebne"] = "chwalebne.png"
+        };
+
+        private static readonly Dictionary<string, string> _partDisplayNamesMap = new()
+        {
+            ["Radosne"] = "Część Radosna",
+            ["Światła"] = "Część Światła",
+            ["Bolesne"] = "Część Bolesna",
+            ["Chwalebne"] = "Część Chwalebna"
+        };
+
+        private static readonly Dictionary<string, List<string>> _imagesMap = new()
+        {
+            ["Radosne"] = new() { "r1.png", "r2.png", "r3.png", "r4.png", "r5.png" },
+            ["Światła"] = new() { "s1.png", "s2.png", "s3.png", "s4.png", "s5.png" },
+            ["Bolesne"] = new() { "b1.png", "b2.png", "b3.png", "b4.png", "b5.png" },
+            ["Chwalebne"] = new() { "c1.png", "c2.png", "c3.png", "c4.png", "c5.png" }
         };
 
         /// <summary>
         /// Inicjalizuje nową instancję strony <see cref="FullRosaryPage"/> oraz tworzy kontrolki zdefiniowane w pliku XAML.
-        /// Zapisuje referencje do serwisów powiadomień, rozważań oraz uwierzytelniania wykorzystywanych podczas pracy widoku.
+        /// Zapisuje referencje do serwisów powiadomień, rozważań, uwierzytelniania oraz odtwarzania nagrań audio lektora.
         /// </summary>
         /// <param name="notificationsService">Serwis odpowiedzialny za obsługę powiadomień lokalnych aplikacji.</param>
         /// <param name="meditationService">Serwis pobierający treści rozważań różańcowych z API.</param>
         /// <param name="authService">Serwis uwierzytelniania przechowujący informacje o sesji użytkownika.</param>
-        public FullRosaryPage(NotificationsService notificationsService, MeditationsService meditationService, AuthService authService)
+        /// <param name="audioService">Serwis pamięci podręcznej i pobierania plików MP3 lektora dla tajemnic.</param>
+        /// <param name="audioManager">Menedżer audio biblioteki <c>Plugin.Maui.Audio</c> odtwarzający nagrania MP3.</param>
+        public FullRosaryPage(
+            NotificationsService notificationsService,
+            MeditationsService meditationService,
+            AuthService authService,
+            MeditationAudioService audioService,
+            IAudioManager audioManager)
         {
             InitializeComponent();
             _notificationService = notificationsService;
             _meditationService = meditationService;
             _authService = authService;
+            _audioService = audioService;
+            _audioManager = audioManager;
         }
 
         /// <summary>
@@ -87,9 +139,12 @@ namespace MauiApp1.Views
             _isBusy = true;
             try
             {
-                _part = GetDefaultRosaryPartForToday();
-                _progress = await _progressStore.LoadAsync(_part);
+                string todayPart = GetDefaultRosaryPartForToday();
+                var loadedProgress = await _progressStore.LoadAsync(todayPart);
+                _part = todayPart;
+                _progress = loadedProgress;
                 date = _progress.Day;
+                ThemeManager.ApplyTheme(_part);
                 RenderMysteries();
             }
             catch (Exception ex)
@@ -103,6 +158,17 @@ namespace MauiApp1.Views
             {
                 _isBusy = false;
             }
+        }
+
+        /// <summary>
+        /// Metoda cyklu życia wywoływana przy opuszczaniu zakładki pełnego różańca.
+        /// Zatrzymuje ewentualne odtwarzanie lektora i przywraca motyw kolorystyczny zapisany wcześniej przez użytkownika w preferencjach aplikacji.
+        /// </summary>
+        protected override void OnDisappearing()
+        {
+            base.OnDisappearing();
+            StopAudio();
+            ThemeManager.ApplySavedTheme();
         }
 
         /// <summary>
@@ -126,76 +192,237 @@ namespace MauiApp1.Views
         }
 
         /// <summary>
-        /// Aktualizuje etykietę nagłówka z nazwą części różańca i numerem dnia oraz przebudowuje listę tajemnic.
-        /// Czyści kontener <c>MysteriesContainer</c> i tworzy w nim po kolei pięć rozwijanych kart dla aktualnej części różańca.
+        /// Aktualizuje ikonę oraz nazwę części różańca w nagłówku (np. „Część Bolesna”) oraz przebudowuje listę pięciu tajemnic.
         /// </summary>
         private void RenderMysteries()
         {
-            DateLabel.Text = $"Różaniec ({_part}) — dzień {date}";
-            MysteriesContainer.Children.Clear();
-            for (int i = 0; i < _mysteriesMap[_part].Count; i++)
+            PartIconImage.Source = _partIconsMap.TryGetValue(_part, out string? icon) ? icon : "radosne.png";
+            DateLabel.Text = _partDisplayNamesMap.TryGetValue(_part, out string? partTitle) ? partTitle : $"Część {_part}";
+
+            MysteriesContainer.BatchBegin();
+            try
             {
-                AddMystery(i, _mysteriesMap[_part][i], date, _part);
+                MysteriesContainer.Children.Clear();
+                var mysteries = _mysteriesMap[_part];
+                var images = _imagesMap[_part];
+                for (int i = 0; i < mysteries.Count; i++)
+                {
+                    AddMystery(i, mysteries[i], images[i], date, _part);
+                }
+            }
+            finally
+            {
+                MysteriesContainer.BatchCommit();
             }
         }
 
         /// <summary>
-        /// Buduje rozwijaną kartę (<see cref="Expander"/>) pojedynczej tajemnicy zawierającą widok <see cref="WebView"/> oraz przycisk oznaczenia ukończenia.
-        /// Leniwie wczytuje treść rozważania z pamięci offline lub z serwera dopiero przy rozwinięciu karty i zapisuje postęp w <see cref="RosaryProgressStore"/> po kliknięciu przycisku ukończenia.
+        /// Przełącza aktualnie wyświetlaną część różańca o zadany krok (<c>-1</c> dla poprzedniej lub <c>+1</c> dla następnej),
+        /// wczytuje zapisany postęp wybranej części, a następnie w jednej klatce UI aplikuje motyw kolorystyczny i odświeża listę tajemnic.
+        /// </summary>
+        /// <param name="offset">Kierunek zmiany części (<c>-1</c> wstecz lub <c>1</c> dalej w cyklicznej kolejności części).</param>
+        /// <returns>Zadanie asynchroniczne reprezentujące zmianę części różańca.</returns>
+        private async Task SwitchPartAsync(int offset)
+        {
+            if (_isBusy)
+            {
+                return;
+            }
+
+            _isBusy = true;
+            try
+            {
+                int currentIndex = Array.IndexOf(_partsOrder, _part);
+                if (currentIndex < 0)
+                {
+                    currentIndex = 0;
+                }
+
+                int nextIndex = (currentIndex + offset + _partsOrder.Length) % _partsOrder.Length;
+                string nextPart = _partsOrder[nextIndex];
+                var nextProgress = await _progressStore.LoadAsync(nextPart);
+
+                StopAudio();
+                _part = nextPart;
+                _progress = nextProgress;
+                date = _progress.Day;
+                ThemeManager.ApplyTheme(_part);
+                RenderMysteries();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                await DisplayAlertAsync("Różaniec", "Nie udało się przełączyć części różańca. Spróbuj ponownie.", "OK");
+            }
+            finally
+            {
+                _isBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// Obsługuje dotknięcie lewej strzałki w nagłówku i przełącza widok na poprzednią część różańca.
+        /// </summary>
+        /// <param name="sender">Kontrolka przycisku poprzedniej części.</param>
+        /// <param name="e">Argumenty zdarzenia dotknięcia.</param>
+        private async void PreviousPartTapped(object sender, TappedEventArgs e)
+        {
+            await SwitchPartAsync(-1);
+        }
+
+        /// <summary>
+        /// Obsługuje dotknięcie prawej strzałki w nagłówku i przełącza widok na kolejną część różańca.
+        /// </summary>
+        /// <param name="sender">Kontrolka przycisku następnej części.</param>
+        /// <param name="e">Argumenty zdarzenia dotknięcia.</param>
+        private async void NextPartTapped(object sender, TappedEventArgs e)
+        {
+            await SwitchPartAsync(1);
+        }
+
+        /// <summary>
+        /// Buduje rozwijaną kartę (<see cref="Expander"/>) pojedynczej tajemnicy zawierającą ikonę tajemnicy, jej skrócony tytuł, widok <see cref="WebView"/> oraz przycisk oznaczenia ukończenia.
+        /// Leniwie wczytuje treść rozważania z pamięci offline lub z serwera na podstawie pełnej nazwy tajemnicy dopiero przy rozwinięciu karty i zapisuje postęp w <see cref="RosaryProgressStore"/>.
         /// </summary>
         /// <param name="index">Zero-bazowy indeks tajemnicy w obrębie danej części różańca (od 0 do 4).</param>
-        /// <param name="mystery">Pełna nazwa tajemnicy różańcowej wyświetlana w nagłówku i używana do pobrania rozważania.</param>
+        /// <param name="mysteryItem">Model tajemnicy łączący skróconą etykietę wyświetlaną na nagłówku z pełną nazwą do pobrania rozważania.</param>
+        /// <param name="iconSource">Nazwa zasobu graficznego ikony przypisanej do tajemnicy (np. <c>r1.png</c>).</param>
         /// <param name="day">Numer dnia rozważań (1–31), dla którego prezentowana jest karta tajemnicy.</param>
         /// <param name="part">Nazwa aktualnej części różańca wykorzystywana przy zapisie postępu.</param>
-        private void AddMystery(int index, string mystery, int day, string part)
+        private void AddMystery(int index, MysteryItem mysteryItem, string iconSource, int day, string part)
         {
+            string mystery = mysteryItem.FullDescription;
             bool completed = _progress.IsComplete(day, index);
-            var layout = new VerticalStackLayout();
+
+            var iconImage = new Image
+            {
+                Source = iconSource,
+                WidthRequest = 58,
+                HeightRequest = 58,
+                Aspect = Aspect.AspectFit,
+                VerticalOptions = LayoutOptions.Center,
+                HorizontalOptions = LayoutOptions.Center,
+                InputTransparent = true
+            };
+
             var header = new Label
             {
-                Text = $"{index + 1}. {mystery}" + " ▾",
-                FontSize = 20,
+                Text = $"{index + 1}. {mysteryItem.ShortLabel}",
+                FontSize = 19,
                 FontAttributes = FontAttributes.Bold,
-                Padding = new Thickness(4, 8)
+                VerticalOptions = LayoutOptions.Center,
+                LineBreakMode = LineBreakMode.WordWrap
             };
-            var completeIndicator = new Label
+            header.SetDynamicResource(Label.TextColorProperty, "Text");
+
+            var chevronPath = new MauiPath
             {
-                Text = (completed ? " ✓ Ukończono" : ""),
-                FontSize = 18,
-                FontAttributes = FontAttributes.Bold,
-                Padding = new Thickness(4, 8),
-                IsVisible= completed
+                Data = GeometryConverter.ConvertFromInvariantString("M 6,9 L 12,15 L 18,9") as MauiGeometry,
+                StrokeThickness = 2.2,
+                StrokeLineCap = Microsoft.Maui.Controls.Shapes.PenLineCap.Round,
+                StrokeLineJoin = Microsoft.Maui.Controls.Shapes.PenLineJoin.Round,
+                WidthRequest = 18,
+                HeightRequest = 18,
+                Aspect = Stretch.Uniform,
+                VerticalOptions = LayoutOptions.Center,
+                HorizontalOptions = LayoutOptions.End,
+                InputTransparent = true
             };
-            layout.Add(header);
-            layout.Add(completeIndicator);
-            //header.SetDynamicResource(Label.TextColorProperty, "Tertiary");
-            var webView = new WebView();
-            var complete = new Button
+            chevronPath.SetDynamicResource(MauiPath.StrokeProperty, "FadedText");
+
+            var headerGrid = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitionCollection
+                {
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                },
+                ColumnSpacing = 14,
+                Padding = new Thickness(10, 8),
+                Opacity = completed ? CompletedOpacity : 1.0
+            };
+            headerGrid.Add(iconImage, 0, 0);
+            headerGrid.Add(header, 1, 0);
+            headerGrid.Add(chevronPath, 2, 0);
+
+            var audioLabel = new Label
+            {
+                Text = "🔊",
+                FontSize = 20,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                InputTransparent = true
+            };
+
+            var audioButton = new Border
+            {
+                WidthRequest = 44,
+                HeightRequest = 44,
+                Padding = 0,
+                Margin = new Thickness(0, 6, 8, 0),
+                HorizontalOptions = LayoutOptions.End,
+                VerticalOptions = LayoutOptions.Start,
+                ZIndex = 10,
+                Content = audioLabel
+            };
+            audioButton.SetDynamicResource(StyleProperty, "NavButton");
+            var audioTap = new TapGestureRecognizer();
+            audioTap.Tapped += async (_, _) => await ToggleMysteryAudioAsync(mystery, day, audioLabel);
+            audioButton.GestureRecognizers.Add(audioTap);
+
+            WebView? webView = null;
+            var webViewContainer = new Grid();
+            webViewContainer.Children.Add(audioButton);
+
+            var completeLabel = new Label
             {
                 Text = completed ? "Ukończono ✓" : "Ukończono",
-                IsEnabled = false,
-                FontSize = 18,
-                MinimumHeightRequest = 48,
-                CornerRadius = 20
+                InputTransparent = true
             };
-            complete.SetDynamicResource(Button.BackgroundColorProperty, "Primary");
-            complete.SetDynamicResource(Button.TextColorProperty, "Tertiary");
+            completeLabel.SetDynamicResource(StyleProperty, "OptionLabel");
+
+            var complete = new Border
+            {
+                IsEnabled = false,
+                MinimumHeightRequest = 48,
+                Margin = new Thickness(12, 8, 12, 12),
+                Opacity = 0.5,
+                Content = completeLabel
+            };
+            complete.SetDynamicResource(StyleProperty, "NavButton");
+
+            var completeTap = new TapGestureRecognizer();
+            complete.GestureRecognizers.Add(completeTap);
+
             var content = new VerticalStackLayout { Spacing = 4 };
-            content.Children.Add(webView);
+            content.Children.Add(webViewContainer);
             content.Children.Add(complete);
-            var expander = new Expander { Header = layout, Content = content };
-            var border = new Border { Content = expander, Margin = 0, Padding = 0 };
+            var expander = new Expander { Header = headerGrid, Content = content };
+            var border = new Border
+            {
+                Content = expander,
+                Margin = 0,
+                Padding = 0
+            };
             border.SetDynamicResource(StyleProperty, "MenuOption");
-            border.MinimumHeightRequest = 50;
+            border.MinimumHeightRequest = 68;
             MysteriesContainer.Children.Add(border);
 
             bool loading = false;
             bool loaded = false;
             expander.ExpandedChanged += async (_, _) =>
             {
+                _ = chevronPath.RotateToAsync(expander.IsExpanded ? 180 : 0, 160, Easing.CubicInOut);
                 if (!expander.IsExpanded || loading || loaded)
                 {
                     return;
+                }
+
+                if (webView == null)
+                {
+                    webView = new WebView();
+                    webViewContainer.Children.Insert(0, webView);
                 }
 
                 loading = true;
@@ -217,6 +444,7 @@ namespace MauiApp1.Views
                             ? meditation!.Content
                             : "<p>Brak rozważania. Sprawdź połączenie, zwiń i ponownie rozwiń tajemnicę, aby spróbować jeszcze raz.</p>");
                     complete.IsEnabled = loaded && !completed;
+                    complete.Opacity = complete.IsEnabled ? 1.0 : 0.5;
                 }
                 catch (Exception ex)
                 {
@@ -229,31 +457,29 @@ namespace MauiApp1.Views
                 }
             };
 
-            complete.Clicked += async (_, _) =>
+            completeTap.Tapped += async (_, _) =>
             {
-                if (_isBusy || completed)
+                if (_isBusy || completed || !complete.IsEnabled)
                 {
                     return;
                 }
 
                 _isBusy = true;
                 complete.IsEnabled = false;
+                complete.Opacity = 0.5;
                 try
                 {
                     _progress = await _progressStore.CompleteAsync(part, day, index);
                     completed = true;
-                    complete.Text = "Ukończono ✓";
-                    header.Text = $"{index + 1}. {mystery} ✓ Ukończono";
+                    completeLabel.Text = "Ukończono ✓";
+                    headerGrid.Opacity = CompletedOpacity;
                     expander.IsExpanded = false;
-                    if (_progress.Completed.TryGetValue(day, out var done) && done.Count == 5)
-                    {
-                        DateLabel.Text = $"Różaniec ({part}) — dzień {day} ukończony";
-                    }
                 }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
                     complete.IsEnabled = true;
+                    complete.Opacity = 1.0;
                     await DisplayAlertAsync("Zapis postępu", "Nie udało się zapisać ukończenia. Spróbuj ponownie.", "OK");
                 }
                 finally
@@ -349,7 +575,7 @@ namespace MauiApp1.Views
 
         /// <summary>
         /// Obsługuje dotknięcie przycisku przejścia do poprzedniego dnia rozważań pełnego różańca.
-        /// Zmniejsza numer dnia w zakresie 1–31 (z zawinięciem do 31) i ponownie generuje karty pięciu tajemnic dla wybranego dnia.
+        /// Zatrzymuje aktywne audio, zmniejsza numer dnia w zakresie 5–25 (z zawinięciem do 25) i ponownie generuje karty pięciu tajemnic.
         /// </summary>
         /// <param name="sender">Kontrolka przycisku nawigacji wstecz wywołująca zdarzenie.</param>
         /// <param name="e">Argumenty zdarzenia kliknięcia lub dotknięcia.</param>
@@ -360,9 +586,10 @@ namespace MauiApp1.Views
                 return;
             }
 
-            if (--date < 1)
+            StopAudio();
+            if (--date < RosaryProgressStore.MinDay)
             {
-                date = 31;
+                date = RosaryProgressStore.MaxDay;
             }
 
             RenderMysteries();
@@ -370,7 +597,7 @@ namespace MauiApp1.Views
 
         /// <summary>
         /// Obsługuje dotknięcie przycisku przejścia do następnego dnia rozważań pełnego różańca.
-        /// Zwiększa numer dnia w zakresie 1–31 (z zawinięciem do 1) i odświeża listę rozwijanych kart tajemnic.
+        /// Zatrzymuje aktywne audio, zwiększa numer dnia w zakresie 5–25 (z zawinięciem do 5) i odświeża listę rozwijanych kart tajemnic.
         /// </summary>
         /// <param name="sender">Kontrolka przycisku nawigacji w przód wywołująca zdarzenie.</param>
         /// <param name="e">Argumenty zdarzenia kliknięcia lub dotknięcia.</param>
@@ -381,12 +608,151 @@ namespace MauiApp1.Views
                 return;
             }
 
-            if (++date > 31)
+            StopAudio();
+            if (++date > RosaryProgressStore.MaxDay)
             {
-                date = 1;
+                date = RosaryProgressStore.MinDay;
             }
 
             RenderMysteries();
+        }
+
+        /// <summary>
+        /// Uruchamia, pauzuje, wznawia lub przełącza odtwarzanie nagrania lektorskiego MP3 dla wybranej tajemnicy oraz dnia cyklu (5–25).
+        /// W przypadku wyboru innej tajemnicy automatycznie zatrzymuje poprzednie nagranie i przywraca jego ikonę.
+        /// </summary>
+        /// <param name="mystery">Pełna nazwa tajemnicy różańcowej używana do pobrania lub odczytu pliku MP3 z cache.</param>
+        /// <param name="day">Numer dnia cyklu (5–25), dla którego odtwarzane jest rozważanie.</param>
+        /// <param name="buttonLabel">Etykieta przycisku audio danej karty aktualizowana symbolami stanu (<c>🔊</c>, <c>⏳</c>, <c>⏸</c>, <c>▶</c>).</param>
+        /// <returns>Zadanie asynchroniczne reprezentujące operację obsługi odtwarzania.</returns>
+        private async Task ToggleMysteryAudioAsync(string mystery, int day, Label buttonLabel)
+        {
+            string key = $"{mystery}|{day}";
+
+            if (_activeAudioKey == key)
+            {
+                if (_isLoadingAudio)
+                {
+                    StopAudio();
+                    return;
+                }
+
+                if (_audioPlayer != null)
+                {
+                    if (_audioPlayer.IsPlaying)
+                    {
+                        _audioPlayer.Pause();
+                        _isAudioPaused = true;
+                        buttonLabel.Text = "▶";
+                        return;
+                    }
+
+                    if (_isAudioPaused)
+                    {
+                        _audioPlayer.Play();
+                        _isAudioPaused = false;
+                        buttonLabel.Text = "⏸";
+                        return;
+                    }
+                }
+            }
+
+            StopAudio();
+
+            _activeAudioKey = key;
+            _activeAudioLabel = buttonLabel;
+            _audioCts = new CancellationTokenSource();
+            var token = _audioCts.Token;
+            _isLoadingAudio = true;
+            buttonLabel.Text = "⏳";
+
+            try
+            {
+                string? audioPath = await _audioService.GetOrDownloadAudioPathAsync(mystery, day, token);
+                token.ThrowIfCancellationRequested();
+
+                if (string.IsNullOrEmpty(audioPath))
+                {
+                    StopAudio();
+                    await DisplayAlertAsync("Brak nagrania", "Nie udało się pobrać nagrania lektora dla tej tajemnicy. Sprawdź połączenie z internetem.", "OK");
+                    return;
+                }
+
+                _audioStream = File.OpenRead(audioPath);
+                _audioPlayer = _audioManager.CreatePlayer(_audioStream);
+                _audioPlayer.PlaybackEnded += OnAudioPlaybackEnded;
+                _audioPlayer.Play();
+                _isAudioPaused = false;
+                buttonLabel.Text = "⏸";
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"FullRosary audio error: {ex.Message}");
+                StopAudio();
+                await DisplayAlertAsync("Błąd audio", "Nie udało się odtworzyć nagrania lektora.", "OK");
+            }
+            finally
+            {
+                _isLoadingAudio = false;
+            }
+        }
+
+        /// <summary>
+        /// Obsługuje naturalne zakończenie odtwarzania nagrania MP3, zwalniając zasoby odtwarzacza i przywracając ikonę głośnika na aktywnej karcie.
+        /// </summary>
+        /// <param name="sender">Instancja odtwarzacza audio zgłaszająca zakończenie odtwarzania.</param>
+        /// <param name="e">Argumenty zdarzenia zakończenia odtwarzania.</param>
+        private void OnAudioPlaybackEnded(object? sender, EventArgs e)
+        {
+            MainThread.BeginInvokeOnMainThread(StopAudio);
+        }
+
+        /// <summary>
+        /// Zatrzymuje pobieranie i odtwarzanie audio lektora, zwalnia zasoby odtwarzacza oraz przywraca domyślną ikonę <c>🔊</c> na aktywnym przycisku.
+        /// </summary>
+        private void StopAudio()
+        {
+            if (_audioCts is { IsCancellationRequested: false })
+            {
+                _audioCts.Cancel();
+            }
+
+            _audioCts?.Dispose();
+            _audioCts = null;
+            _isLoadingAudio = false;
+
+            if (_audioPlayer != null)
+            {
+                _audioPlayer.PlaybackEnded -= OnAudioPlaybackEnded;
+                try
+                {
+                    if (_audioPlayer.IsPlaying)
+                    {
+                        _audioPlayer.Stop();
+                    }
+                }
+                catch
+                {
+                }
+
+                _audioPlayer.Dispose();
+                _audioPlayer = null;
+            }
+
+            _audioStream?.Dispose();
+            _audioStream = null;
+            _isAudioPaused = false;
+
+            if (_activeAudioLabel != null)
+            {
+                _activeAudioLabel.Text = "🔊";
+                _activeAudioLabel = null;
+            }
+
+            _activeAudioKey = null;
         }
 
         /// <summary>

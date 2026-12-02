@@ -1,17 +1,65 @@
+using MauiApp1.Services;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+
 namespace MauiApp1.Views
 {
     /// <summary>
-    /// Strona instrukcji obsługi aplikacji („Jak używać aplikacji”) dostępna z poziomu ustawień.
-    /// Prezentuje zagadnienia pomocy w formie zwijanych i rozwijanych kafelków akordeonowych.
+    /// Strona instrukcji obsługi aplikacji („Jak działa aplikacja”) dostępna z poziomu ustawień.
+    /// Prezentuje zagadnienia pomocy w formie zwijanych i rozwijanych kafelków akordeonowych oraz dopasowuje opis panelu administracyjnego do roli zalogowanego użytkownika.
     /// </summary>
     public partial class UserGuidePage : ContentPage
     {
+        private readonly AuthService _authService;
+
         /// <summary>
-        /// Inicjalizuje nową instancję strony <see cref="UserGuidePage"/> i ładuje układ kafelków z pliku XAML.
+        /// Inicjalizuje nową instancję strony <see cref="UserGuidePage"/>, zapisuje referencję do serwisu uwierzytelniania i ładuje układ kafelków z pliku XAML.
         /// </summary>
-        public UserGuidePage()
+        /// <param name="authService">Serwis uwierzytelniania przechowujący aktualny token JWT zalogowanego użytkownika.</param>
+        public UserGuidePage(AuthService authService)
         {
+            _authService = authService;
             InitializeComponent();
+        }
+
+        /// <summary>
+        /// Metoda cyklu życia wywoływana przy każdym wyświetleniu strony instrukcji.
+        /// Odczytuje rolę zalogowanego użytkownika z tokenu JWT i uwidacznia wyłącznie opis panelu administracyjnego odpowiadający jego poziomowi uprawnień.
+        /// </summary>
+        protected override void OnAppearing()
+        {
+            base.OnAppearing();
+
+            int userRole = DecodeUserRole();
+            AdminPanelAccessBlock.IsVisible = userRole is 0 or 1 or 2;
+            ZelatorPanelsBlock.IsVisible = userRole == 2;
+            ModeratorPanelsBlock.IsVisible = userRole == 1;
+            AdminPanelsBlock.IsVisible = userRole == 0;
+        }
+
+        /// <summary>
+        /// Odczytuje numer roli bieżącego użytkownika z aktywnego tokenu JWT w <see cref="AuthService"/>.
+        /// W przypadku braku tokenu lub błędu parsowania zwraca wartość <c>4</c> (brak roli administracyjnej).
+        /// </summary>
+        /// <returns>Numer roli systemowej (0 = Administrator, 1 = Moderator parafialny / Główny Zelator, 2 = Zelator, 3 = Członek róży, 4 = Brak roli).</returns>
+        private int DecodeUserRole()
+        {
+            if (string.IsNullOrEmpty(_authService.Token))
+            {
+                return 4;
+            }
+
+            try
+            {
+                var handler = new JwtSecurityTokenHandler();
+                var jsonToken = handler.ReadJwtToken(_authService.Token);
+                var roleClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "role" || c.Type == ClaimTypes.Role);
+                return int.TryParse(roleClaim?.Value, out int parsedRole) ? parsedRole : 4;
+            }
+            catch
+            {
+                return 4;
+            }
         }
 
         /// <summary>

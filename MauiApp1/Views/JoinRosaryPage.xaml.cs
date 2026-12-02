@@ -119,7 +119,7 @@ public partial class JoinRosaryPage : ContentPage
 
             if (rosary.IsPending)
             {
-                await DisplayAlertAsync("Oczekiwanie", $"Twoja prośba o dołączenie do róży \"{rosary.Name}\" już oczekuje na zatwierdzenie przez Zelatora.", "OK");
+                await DisplayAlertAsync("Oczekiwanie", $"Twoje zgłoszenie o dostęp do komunikatów z róży \"{rosary.Name}\" już oczekuje na zatwierdzenie przez Zelatora.", "OK");
                 return;
             }
 
@@ -215,14 +215,14 @@ public partial class JoinRosaryPage : ContentPage
 
                 await DisplayAlertAsync(
                     "Zgłoszenie wysłane",
-                    $"Wysłano prośbę o dołączenie do róży {displayName}. Poczekaj na zatwierdzenie przez Zelatora.",
+                    $"Wysłano zgłoszenie o dostęp do komunikatów z róży {displayName}. Poczekaj na zatwierdzenie przez Zelatora.",
                     "OK");
 
                 await Shell.Current.GoToAsync("//Home");
             }
             else
             {
-                await DisplayAlertAsync("Nie udało się dołączyć", result.ErrorMessage, "OK");
+                await DisplayAlertAsync("Nie udało się wysłać zgłoszenia", result.ErrorMessage, "OK");
             }
         }
         finally

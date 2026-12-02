@@ -32,7 +32,7 @@
                                 <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
                             </Image.Behaviors>
                         </Image>
-                        <Label Grid.Column="1" Text="Jak używać aplikacji" FontSize="18"
+                        <Label Grid.Column="1" Text="Jak działa aplikacja" FontSize="18"
                                VerticalOptions="Center" LineBreakMode="WordWrap" />
                     </Grid>
                 </Border>
