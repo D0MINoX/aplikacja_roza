@@ -7,32 +7,36 @@
                x:Class="MauiApp1.Components.NewMessagePopup"
                x:TypeArguments="models:RosaryMessage"
                BackgroundColor="{DynamicResource Primary}"
-               Padding="0">
+               Margin="30,100,30,100"
+               Padding="0"
+               HorizontalOptions="FillAndExpand"
+               VerticalOptions="FillAndExpand">
 
-    <Border BackgroundColor="{DynamicResource Primary}" Padding="15">
-        <VerticalStackLayout Spacing="10">
-            
-            <Label Text="Nowe ogłoszenie" Style="{StaticResource HeaderLabel}"/>
+    <Border BackgroundColor="{DynamicResource Primary}"
+            Padding="15"
+            HorizontalOptions="Fill"
+            VerticalOptions="Fill">
 
-            <Border StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
-                <controls:MyEntry x:Name="TitleEntry"
-                                  Placeholder="Tytuł wiadomości..."
-                                  UnderlineColor="Transparent"/>
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="10">
+
+            <Label Grid.Row="0" Text="Nowe ogłoszenie" Style="{StaticResource HeaderLabel}"/>
+
+            <Border Grid.Row="1" StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
+                <controls:MyEntry x:Name="TitleEntry" Placeholder="Tytuł wiadomości..." UnderlineColor="Transparent"/>
             </Border>
 
-            <Border StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
-                <controls:MyEditor x:Name="BodyEditor"
-                                   Placeholder="Treść wiadomości..."/>
+            <Border Grid.Row="2" StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
+                <controls:MyEditor x:Name="BodyEditor" Placeholder="Treść wiadomości..." VerticalOptions="Fill"/>
             </Border>
 
-            <Label x:Name="ValidationLabel"
+            <Label Grid.Row="3" x:Name="ValidationLabel"
                    IsVisible="False"
                    TextColor="{DynamicResource Tertiary}"
                    FontSize="12"
                    HorizontalTextAlignment="Center"/>
 
-            <Grid ColumnDefinitions="*, *">
-                
+            <Grid Grid.Row="4" ColumnDefinitions="*,*">
+
                 <Border Grid.Column="0" Style="{StaticResource NavButton}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Cancel_Tapped"/>
@@ -53,7 +57,7 @@
                 
             </Grid>
             
-        </VerticalStackLayout>
+        </Grid>
     </Border>
     
 </toolkit:Popup>
