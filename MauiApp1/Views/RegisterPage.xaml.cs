@@ -39,10 +39,10 @@ public partial class RegisterPage : ContentPage
         base.OnAppearing();
         LoadParish();
         _isBusy = false;
-        string selectedParish = Preferences.Get("ParishName", "Nie wybieraj żadnej parafi");
-        if (selectedParish == "Nie wybieraj żadnej parafi")
+        string selectedParish = Preferences.Get("ParishName", "Nie wybieraj żadnej parafii");
+        if (selectedParish == "Nie wybieraj żadnej parafii" || selectedParish == "Nie wybieraj żadnej parafi")
         {
-            ParishLabel.Text = "Wybierz Swoją parafie";
+            ParishLabel.Text = "Wybierz swoją parafię";
             if (Application.Current.Resources.TryGetValue("FadedText", out var value))
             {
                 var color = (Color)value;
@@ -95,19 +95,24 @@ public partial class RegisterPage : ContentPage
         Preferences.Remove("ParishId");
         Preferences.Remove("ParishName");
 
-        if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(surname) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(passwordRetype))
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(surname) || string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(passwordRetype))
         {
-            await DisplayAlertAsync("Błąd", "Każede pole musi zostać wypełnione", "OK");
+            await DisplayAlertAsync("Błąd", "Każde pole musi zostać wypełnione", "OK");
             return;
         }
         else if (!AcceptTermsCheckBox.IsChecked)
         {
-            await DisplayAlertAsync("Błąd", "Tworzenie konta wymaga akceptacji regulaminu", "OK");
+            await DisplayAlertAsync("Błąd", "Tworzenie konta wymaga akceptacji regulaminu oraz polityki prywatności", "OK");
             return;
         }
         else if (!ValidateEmail(email.Trim()))
         {
             await DisplayAlertAsync("Błąd", "Podaj poprawny adres e-mail", "OK");
+            return;
+        }
+        else if (password.Length < 8 || password.Length > 72)
+        {
+            await DisplayAlertAsync("Błąd", "Hasło musi mieć od 8 do 72 znaków", "OK");
             return;
         }
         else if (password != passwordRetype)
@@ -117,28 +122,9 @@ public partial class RegisterPage : ContentPage
         }
         else
         {
-            string publicIp;
-            try
-            {
-                using var client = new HttpClient();
-                publicIp = await client.GetStringAsync("https://api.ipify.org");
-                publicIp = publicIp.Trim();
-            }
-            catch
-            {
-                await DisplayAlertAsync("Błąd", "Błąd podczas pobierania IP", "OK");
-                return;
-            }
-
-            bool isSuccess;
-            if (selectedParish == 0)
-            {
-                isSuccess = await _authService.RegisterAsync(name, surname, email, password, null, publicIp);
-            }
-            else
-            {
-                isSuccess = await _authService.RegisterAsync(name, surname, email, password, selectedParish, publicIp);
-            }
+            bool isSuccess = selectedParish == 0
+                ? await _authService.RegisterAsync(name.Trim(), surname.Trim(), email.Trim(), password, null)
+                : await _authService.RegisterAsync(name.Trim(), surname.Trim(), email.Trim(), password, selectedParish);
 
             if (isSuccess)
             {

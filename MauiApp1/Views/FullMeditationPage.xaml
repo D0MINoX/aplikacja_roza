@@ -25,6 +25,7 @@
                     <!-- tekst rozważania -->
                     <WebView Grid.Row="0"
                              x:Name="MeditationWebView"
+                             Navigating="OnMeditationWebViewNavigating"
                              HorizontalOptions="FillAndExpand"
                              VerticalOptions="FillAndExpand" />
 

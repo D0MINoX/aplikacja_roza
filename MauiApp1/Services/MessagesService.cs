@@ -44,7 +44,6 @@ namespace MauiApp1.Services
                     return (false, null, "Błąd dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
@@ -82,7 +81,6 @@ namespace MauiApp1.Services
                     return (false, "Brak aktywnej sesji użytkownika. Zaloguj się ponownie.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PostAsJsonAsync(url, message);
                 if (response.IsSuccessStatusCode)
                 {
@@ -120,6 +118,42 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
+        /// Usuwa wskazane ogłoszenie róży różańcowej poprzez endpoint <c>api/Messages/deleteMessage/{messageId}</c>.
+        /// Operacja jest dostępna dla uprawnionych liderów (administrator, główny zelator, zelator róży z prawem wysyłki).
+        /// </summary>
+        /// <param name="messageId">Identyfikator usuwanego ogłoszenia.</param>
+        /// <returns>Krotka z flagą powodzenia oraz ewentualnym komunikatem błędu.</returns>
+        public async Task<(bool IsSuccess, string? ErrorMessage)> DeleteMessageAsync(int messageId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_authService.Token))
+                {
+                    return (false, "Brak aktywnej sesji użytkownika.");
+                }
+
+                var response = await _httpClient.DeleteAsync($"api/Messages/deleteMessage/{messageId}");
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                if (response.StatusCode == HttpStatusCode.Forbidden)
+                {
+                    return (false, "Brak uprawnień do usunięcia tego ogłoszenia.");
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera ({(int)response.StatusCode})." : errorContent.Trim().Trim('"'));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Błąd usuwania wiadomości: {ex.Message}");
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// Pobiera z API uproszczoną listę samych numerów telefonów członków zewnętrznych należących do wskazanej róży różańcowej.
         /// Wykorzystywana podczas masowego rozsyłania komunikatów SMS z urządzenia zelatora; w razie błędu lub braku sesji zwraca pustą kolekcję.
         /// </summary>
@@ -134,7 +168,6 @@ namespace MauiApp1.Services
                     return new List<string>();
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var phones = await _httpClient.GetFromJsonAsync<List<string>>($"api/Messages/GetExternalNumbers/{rosaryId}");
 
                 return phones ?? new List<string>();
@@ -167,7 +200,6 @@ namespace MauiApp1.Services
                     return new List<ExternalNumber>();
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var phones = await _httpClient.GetFromJsonAsync<List<ExternalNumber>>($"api/Messages/GetAdminExternalNumbers/{rosaryId}");
 
                 return phones ?? new List<ExternalNumber>();

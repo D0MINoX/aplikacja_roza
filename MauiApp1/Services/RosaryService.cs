@@ -44,7 +44,6 @@ namespace MauiApp1
                     return new List<RosaryInfo>();
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.StatusCode == HttpStatusCode.NotFound || !response.IsSuccessStatusCode)
                 {
@@ -77,7 +76,6 @@ namespace MauiApp1
                     return new List<RosaryInfo>();
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -110,7 +108,6 @@ namespace MauiApp1
                     return new List<RosaryInfo>();
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetFromJsonAsync<List<RosaryInfo>>(url);
 
                 return response ?? new List<RosaryInfo>();
@@ -139,7 +136,6 @@ namespace MauiApp1
                     return new List<RosaryInfo>();
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetFromJsonAsync<List<RosaryInfo>>(url);
 
                 return response ?? new List<RosaryInfo>();
@@ -168,7 +164,6 @@ namespace MauiApp1
                     return (false, "Błąd dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PostAsJsonAsync(url, requestData);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -203,7 +198,6 @@ namespace MauiApp1
                     return "Błąd dostępu";
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetStringAsync(url);
 
                 return response;

@@ -89,7 +89,15 @@ namespace MauiApp1
 #endif
             });
 
-            builder.Services.AddSingleton(new HttpClient
+            var tokenStore = new AuthTokenStore();
+            builder.Services.AddSingleton(tokenStore);
+
+            var authHandler = new AuthHeaderHandler(tokenStore)
+            {
+                InnerHandler = new HttpClientHandler()
+            };
+
+            builder.Services.AddSingleton(new HttpClient(authHandler)
             {
                 BaseAddress = new Uri(baseAddress)
             });
@@ -114,7 +122,6 @@ namespace MauiApp1
             builder.Services.AddTransient<SettingsPage>();
             builder.Services.AddTransient<UserGuidePage>();
             builder.Services.AddTransient<MyRosaryPage>();
-            builder.Services.AddTransient<RosaryMeditationsPage>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<LoginRequiredPage>();
             builder.Services.AddTransient<ProfilePage>();

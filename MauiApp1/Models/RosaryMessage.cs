@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Text.Json.Serialization;
 
 namespace MauiApp1.Models
 {
@@ -12,5 +10,11 @@ namespace MauiApp1.Models
         public string MessageTitle { get; set; }
         public string MessageBody { get; set; }
         public DateTime CreatedAt { get; set; }
+
+        /// <summary>
+        /// Określa po stronie widoku, czy bieżący użytkownik może usunąć to ogłoszenie.
+        /// </summary>
+        [JsonIgnore]
+        public bool CanDelete { get; set; }
     }
 }

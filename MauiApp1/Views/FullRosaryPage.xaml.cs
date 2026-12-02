@@ -422,6 +422,7 @@ namespace MauiApp1.Views
                 if (webView == null)
                 {
                     webView = new WebView();
+                    webView.Navigating += OnMeditationWebViewNavigating;
                     webViewContainer.Children.Insert(0, webView);
                 }
 
@@ -490,6 +491,21 @@ namespace MauiApp1.Views
         }
 
         /// <summary>
+        /// Blokuje nawigację na zewnętrzne adresy HTTP/HTTPS wewnątrz kontrolki <see cref="WebView"/> z treścią rozważania.
+        /// </summary>
+        /// <param name="sender">Kontrolka <see cref="WebView"/> inicjująca nawigację.</param>
+        /// <param name="e">Argumenty zdarzenia z docelowym adresem URL oraz flagą anulowania.</param>
+        private static void OnMeditationWebViewNavigating(object? sender, WebNavigatingEventArgs e)
+        {
+            if (!string.IsNullOrWhiteSpace(e.Url)
+                && (e.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                    || e.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            {
+                e.Cancel = true;
+            }
+        }
+
+        /// <summary>
         /// Opakowuje treść rozważania w pełny szablon HTML5 z regułami bezpieczeństwa CSP oraz stylami dostosowanymi do jasnego lub ciemnego motywu.
         /// Przypisuje wygenerowany dokument jako źródło wskazanej kontrolki <see cref="WebView"/> wewnątrz rozwijanej karty tajemnicy.
         /// </summary>
@@ -513,7 +529,7 @@ namespace MauiApp1.Views
 <html lang='pl'>  
 <head>      
     <meta charset='utf-8'>      
-    <meta http-equiv='Content-Security-Policy' content=""script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"">
+    <meta http-equiv='Content-Security-Policy' content=""default-src 'none'; script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:;"">
     <meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>      
     <style>          
         body {{              

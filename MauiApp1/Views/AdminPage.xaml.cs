@@ -220,7 +220,7 @@ public partial class AdminPage : ContentPage
                 Subtitle: "Nadawaj role oraz prawo wysyłki wiadomości",
                 Section: "Użytkownicy i Komunikacja",
                 IconPathData: "M12,3 L5,6 L5,12 C5,16.5 8,19.8 12,21 C16,19.8 19,16.5 19,12 L19,6 Z M9,12 L11,14 L15,10",
-                MaxAllowedRole: 2,
+                MaxAllowedRole: 1,
                 OnTap: OpenChangePrivilegesAsync),
             new(
                 Title: "Zewnętrzne numery",

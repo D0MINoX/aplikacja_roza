@@ -31,6 +31,7 @@
         /// </summary>
         public string ConsentTypeDisplay => ConsentType?.ToLowerInvariant() switch
         {
+            "terms_and_privacy" => "Regulamin i polityka prywatności",
             "sms_contact_consent" => "Zgoda na kontakt SMS",
             "privacy_policy" => "Polityka prywatności",
             "terms" or "terms_of_service" or "regulamin" => "Regulamin",

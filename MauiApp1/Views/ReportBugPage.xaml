@@ -29,17 +29,34 @@
                 </Grid>
 
                 <Border Style="{StaticResource MenuOption}">
-                    <Grid RowDefinitions="auto,auto,auto,auto,auto,auto,auto" ColumnSpacing="20">
-                        <Label  Grid.Row="0" Text="Prosimy o numer telefonu w razie problemów z znalezieniem błędu" Style="{StaticResource OptionLabel}" HorizontalOptions="Start"/>
-                        <controls:MyEntry Placeholder="wpisz swój numer telefonu" Grid.Row="1" x:Name="Phone"/>
-                        <Label  Grid.Row="2" Text="Strona na której wystąpił błąd (Napis u góry zakładki):" Style="{StaticResource OptionLabel}" HorizontalOptions="Start"/>
-                        <controls:MyEntry Placeholder="wpisz stronę na któej wystąpił błąd" Grid.Row="3" x:Name="PageName"/>
+                    <Grid RowDefinitions="auto,auto,auto,auto,auto,auto,auto,auto" ColumnSpacing="20" RowSpacing="6">
+                        <Label Grid.Row="0" Text="Opcjonalny numer telefonu (do kontaktu w sprawie zgłoszenia):" Style="{StaticResource OptionLabel}" HorizontalOptions="Start" LineBreakMode="WordWrap"/>
+                        <controls:MyEntry Placeholder="Wpisz swój numer telefonu" Keyboard="Telephone" Grid.Row="1" x:Name="Phone"/>
+                        <Label Grid.Row="2" Text="Strona, na której wystąpił błąd (napis u góry zakładki):" Style="{StaticResource OptionLabel}" HorizontalOptions="Start" LineBreakMode="WordWrap"/>
+                        <controls:MyEntry Placeholder="Wpisz stronę, na której wystąpił błąd" Grid.Row="3" x:Name="PageName"/>
                         <Label Grid.Row="4" Text="Opis błędu:" Style="{StaticResource OptionLabel}" HorizontalOptions="Start"/>
 
                         <Border Grid.Row="5" StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
                             <controls:MyEditor Placeholder="Wpisz tutaj opis błędu..." AutoSize="TextChanges" x:Name="Description"/>
                         </Border>
-                        <Border  Grid.Row="6" Style="{StaticResource NavButton}">
+
+                        <Label Grid.Row="6" FontSize="12" TextColor="{DynamicResource FadedText}" LineBreakMode="WordWrap">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Podanie numeru telefonu jest dobrowolne i służy wyłącznie do wyjaśnienia zgłoszenia. Szczegóły przetwarzania danych znajdziesz w " />
+                                    <Span Text="Polityce Prywatności"
+                                          TextColor="{DynamicResource LinkText}"
+                                          TextDecorations="Underline">
+                                        <Span.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OpenPrivacyPolicy_Tapped" />
+                                        </Span.GestureRecognizers>
+                                    </Span>
+                                    <Span Text="." />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+
+                        <Border Grid.Row="7" Style="{StaticResource NavButton}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="SendReport_Tapped"/>
                             </Border.GestureRecognizers>

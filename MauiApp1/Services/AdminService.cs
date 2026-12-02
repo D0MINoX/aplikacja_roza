@@ -44,7 +44,6 @@ namespace MauiApp1.Services
                     return (false, null, "Błąd dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
@@ -80,7 +79,6 @@ namespace MauiApp1.Services
                     return (false, "Błąd dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PutAsync(url, null);
 
                 if (response.IsSuccessStatusCode)
@@ -117,7 +115,6 @@ namespace MauiApp1.Services
                     return (false, "Błąd dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.DeleteAsync(url);
 
                 if (response.IsSuccessStatusCode)
@@ -152,7 +149,6 @@ namespace MauiApp1.Services
                     return (false, null, "Błąd dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
@@ -189,7 +185,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PostAsJsonAsync("api/Admin/AddRosary", registerData);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -226,7 +221,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PutAsJsonAsync("api/Admin/ModifyMeditation", ModifyData);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -259,7 +253,6 @@ namespace MauiApp1.Services
                     return (false, null, $"Błąd serwera: odmowa dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
@@ -293,7 +286,6 @@ namespace MauiApp1.Services
                     return (false, null, $"Błąd serwera: odmowa dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
@@ -329,7 +321,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PostAsJsonAsync("api/Admin/AddParish", registerData);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -365,7 +356,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PutAsJsonAsync("api/Admin/UpdatePermissions", ModifyData);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -397,7 +387,6 @@ namespace MauiApp1.Services
                     return (false, null, "Błąd dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
@@ -433,7 +422,6 @@ namespace MauiApp1.Services
                     return (false, $"Błąd serwera: odmowa dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.DeleteAsync(url);
 
                 if (response.IsSuccessStatusCode)
@@ -461,17 +449,15 @@ namespace MauiApp1.Services
         /// <param name="surname">Opcjonalne nazwisko członka zewnętrznego ułatwiające identyfikację na liście.</param>
         /// <param name="phone">Numer telefonu komórkowego przeznaczony do odbierania wiadomości SMS z róży.</param>
         /// <param name="rosaryId">Identyfikator róży różańcowej, do której przypisywany jest zewnętrzny członek.</param>
-        /// <param name="publicIp">Publiczny adres IP urządzenia rejestrującego, zapisywany w rejestrze zgód.</param>
         /// <returns><c>true</c>, gdy serwer API potwierdził dodanie numeru zewnętrznego kodem sukcesu HTTP; w przeciwnym razie <c>false</c>.</returns>
-        public async Task<bool> RegisterExternalMemberAsync(string? name, string? surname, string phone, int rosaryId, string publicIp)
+        public async Task<bool> RegisterExternalMemberAsync(string? name, string? surname, string phone, int rosaryId)
         {
             var request = new
             {
                 FirstName = name,
                 LastName = surname,
                 PhoneNumber = phone,
-                RosaryId = rosaryId,
-                UserIp = publicIp
+                RosaryId = rosaryId
             };
 
             if (string.IsNullOrEmpty(_authService.Token))
@@ -479,7 +465,6 @@ namespace MauiApp1.Services
                 return false;
             }
 
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
             var response = await _httpClient.PostAsJsonAsync($"api/Admin/AddExternalMember", request);
             return response.IsSuccessStatusCode;
         }
@@ -503,7 +488,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.PutAsJsonAsync("api/Admin/UpdateExternalMember", ModifyData);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -536,7 +520,6 @@ namespace MauiApp1.Services
                     return (false, "Brak dostępu");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var request = new HttpRequestMessage(HttpMethod.Delete, "api/Admin/deleteUser")
                 {
                     Content = JsonContent.Create(Data)
@@ -574,7 +557,6 @@ namespace MauiApp1.Services
                 }
 
                 string url = $"api/Meditations/audio/status?title={Uri.EscapeDataString(mysteryTitle.Trim())}";
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync(url);
 
                 if (response.IsSuccessStatusCode)
@@ -669,7 +651,6 @@ namespace MauiApp1.Services
                     return (false, null, "Brak aktywnej sesji.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync($"api/Admin/rosary/{rosaryId}/details");
                 if (response.IsSuccessStatusCode)
                 {
@@ -702,7 +683,6 @@ namespace MauiApp1.Services
                     return (false, "Brak aktywnej sesji.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var payload = new { Name = name, ZelatorId = zelatorId };
                 var response = await _httpClient.PutAsJsonAsync($"api/Admin/UpdateRosary/{rosaryId}", payload);
                 if (response.IsSuccessStatusCode)
@@ -733,7 +713,6 @@ namespace MauiApp1.Services
                     return (false, "Brak aktywnej sesji.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.DeleteAsync($"api/Admin/DeleteRosary/{rosaryId}");
                 if (response.IsSuccessStatusCode)
                 {
@@ -762,7 +741,6 @@ namespace MauiApp1.Services
                     return (false, null, "Brak aktywnej sesji.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.GetAsync("api/Admin/ParishesDetails");
                 if (response.IsSuccessStatusCode)
                 {
@@ -795,7 +773,6 @@ namespace MauiApp1.Services
                     return (false, "Brak aktywnej sesji.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var payload = new { Name = name, ZelatorId = zelatorId };
                 var response = await _httpClient.PutAsJsonAsync($"api/Admin/UpdateParish/{parishId}", payload);
                 if (response.IsSuccessStatusCode)
@@ -826,7 +803,6 @@ namespace MauiApp1.Services
                     return (false, "Brak aktywnej sesji.");
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _authService.Token);
                 var response = await _httpClient.DeleteAsync($"api/Admin/DeleteParish/{parishId}");
                 if (response.IsSuccessStatusCode)
                 {

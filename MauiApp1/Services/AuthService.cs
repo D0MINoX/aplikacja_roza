@@ -14,18 +14,25 @@ namespace MauiApp1.Services
     public class AuthService
     {
         private readonly HttpClient _httpClient;
+        private readonly AuthTokenStore _tokenStore;
         private const string TokenKey = "jwt_token";
 
-        public string Token { get; private set; }
+        public string Token
+        {
+            get => _tokenStore.Token;
+            private set => _tokenStore.Token = value;
+        }
 
         /// <summary>
-        /// Inicjalizuje serwis uwierzytelniania z przekazaną instancją klienta HTTP skonfigurowaną do komunikacji z API.
+        /// Inicjalizuje serwis uwierzytelniania z przekazaną instancją klienta HTTP oraz współdzielonym magazynem tokenów JWT.
         /// Umożliwia wykonywanie zapytań do endpointów kontrolera <c>api/Auth</c>.
         /// </summary>
         /// <param name="httpClient">Klient HTTP używany do przesyłania żądań logowania, rejestracji i edycji konta.</param>
-        public AuthService(HttpClient httpClient)
+        /// <param name="tokenStore">Współdzielony magazyn tokenów JWT odczytywany per żądanie przez <see cref="AuthHeaderHandler"/>.</param>
+        public AuthService(HttpClient httpClient, AuthTokenStore tokenStore)
         {
             _httpClient = httpClient;
+            _tokenStore = tokenStore;
         }
 
         /// <summary>
@@ -50,42 +57,57 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
-        /// Sprawdza podczas uruchamiania aplikacji, czy w bezpiecznym magazynie urządzenia <see cref="SecureStorage"/> znajduje się zapisany wcześniej token JWT.
-        /// Jeżeli token istnieje, przypisuje go do właściwości <see cref="Token"/>, automatycznie wznawiając sesję zalogowanego użytkownika bez ponownego podawania hasła.
+        /// Sprawdza podczas uruchamiania aplikacji, czy w bezpiecznym magazynie urządzenia <see cref="SecureStorage"/> znajduje się zapisany i nadal ważny token JWT.
+        /// Jeśli token wygasł lub jest uszkodzony, automatycznie czyści sesję lokalną.
         /// </summary>
-        /// <returns><c>true</c>, gdy znaleziono niepusty token i przywrócono sesję; <c>false</c>, gdy użytkownik nie jest zalogowany.</returns>
+        /// <returns><c>true</c>, gdy znaleziono niepusty, niewygasły token i przywrócono sesję; <c>false</c>, gdy użytkownik nie jest zalogowany.</returns>
         public async Task<bool> CheckAndSetTokenAsync()
         {
             var token = await SecureStorage.Default.GetAsync(TokenKey);
-            if (!string.IsNullOrEmpty(token))
+            if (string.IsNullOrEmpty(token))
             {
-                Token = token;
-                return true;
+                return false;
             }
-            return false;
+
+            try
+            {
+                var handler = new JwtSecurityTokenHandler();
+                var jwt = handler.ReadJwtToken(token);
+                if (jwt.ValidTo <= DateTime.UtcNow)
+                {
+                    await Logout();
+                    return false;
+                }
+            }
+            catch
+            {
+                await Logout();
+                return false;
+            }
+
+            Token = token;
+            return true;
         }
 
         /// <summary>
-        /// Rejestruje nowe konto użytkownika w systemie róż różańcowych poprzez wysłanie danych osobowych, wybranej parafii oraz adresu IP do endpointu <c>api/Auth/register</c>.
-        /// Adres IP jest rejestrowany po stronie serwera na potrzeby potwierdzenia akceptacji regulaminu i zgody na przetwarzanie danych osobowych.
+        /// Rejestruje nowe konto użytkownika w systemie róż różańcowych poprzez wysłanie danych osobowych i opcjonalnej parafii do endpointu <c>api/Auth/register</c>.
+        /// Adres IP do rejestru zgód jest rejestrowany wyłącznie po stronie serwera z połączenia HTTP.
         /// </summary>
         /// <param name="name">Imię nowo rejestrowanego użytkownika.</param>
         /// <param name="surname">Nazwisko nowo rejestrowanego użytkownika.</param>
-        /// <param name="username">Nazwa użytkownika (numer telefonu lub e-mail) pełniąca rolę unikalnego identyfikatora logowania.</param>
+        /// <param name="username">Adres e-mail pełniący rolę unikalnego identyfikatora logowania.</param>
         /// <param name="password">Hasło wybrane przez użytkownika dla tworzonego konta.</param>
         /// <param name="parish">Opcjonalny identyfikator wybranej parafii lub <c>null</c>, gdy użytkownik nie wybrał żadnej parafii.</param>
-        /// <param name="publicIp">Publiczny adres IP urządzenia w momencie rejestracji, zapisywany w ewidencji zgód.</param>
         /// <returns><c>true</c>, gdy konto zostało utworzone pomyślnie przez serwer API; w przeciwnym razie <c>false</c>.</returns>
-        public async Task<bool> RegisterAsync(string name, string surname, string username, string password, int? parish, string publicIp)
+        public async Task<bool> RegisterAsync(string name, string surname, string username, string password, int? parish)
         {
             var registerData = new
             {
-                username = username,
+                username = username.Trim(),
                 password = password,
-                name = name,
-                surname = surname,
-                parish = parish,
-                userIp = publicIp
+                name = name.Trim(),
+                surname = surname.Trim(),
+                parish = parish
             };
 
             try
@@ -107,8 +129,7 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
-        /// Kończy aktywną sesję zalogowanego użytkownika, czyszcząc token JWT w pamięci aplikacji oraz nagłówek autoryzacji klienta HTTP.
-        /// Usuwa również zapisany klucz <c>jwt_token</c> z magazynu <see cref="SecureStorage"/>, zapobiegając automatycznemu logowaniu przy kolejnym starcie.
+        /// Kończy aktywną sesję zalogowanego użytkownika, czyszcząc token JWT w pamięci aplikacji oraz w <see cref="SecureStorage"/>.
         /// </summary>
         /// <returns><c>true</c>, jeśli wyczyszczenie danych sesji powiodło się; <c>false</c> w przypadku wystąpienia wyjątku dostępu do magazynu.</returns>
         public async Task<bool> Logout()
@@ -116,7 +137,6 @@ namespace MauiApp1.Services
             try
             {
                 Token = null;
-                _httpClient.DefaultRequestHeaders.Authorization = null;
                 SecureStorage.Default.Remove(TokenKey);
                 return true;
             }
@@ -149,7 +169,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token);
                 var response = await _httpClient.GetAsync("api/Auth/CheckSmsPermission");
 
                 if (response.IsSuccessStatusCode)
@@ -185,7 +204,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token);
                 var response = await _httpClient.PutAsJsonAsync("api/Auth/Edit", ModifyData);
                 if (response.IsSuccessStatusCode)
                 {
@@ -221,7 +239,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token);
                 var response = await _httpClient.PutAsJsonAsync("api/Auth/changePassword", ModifyData);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -229,6 +246,15 @@ namespace MauiApp1.Services
                     Debug.WriteLine($"API ERROR: {response.StatusCode} - {errorContent}");
                     return false;
                 }
+
+                // Zapisz odświeżony token JWT (z nową wartością TokenVersion) zwrócony przez serwer
+                var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                if (!string.IsNullOrEmpty(result?.Token))
+                {
+                    Token = result.Token;
+                    await SecureStorage.Default.SetAsync(TokenKey, Token);
+                }
+
                 return true;
             }
             catch (Exception ex)
@@ -255,7 +281,6 @@ namespace MauiApp1.Services
                     return false;
                 }
 
-                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token);
                 var request = new HttpRequestMessage(HttpMethod.Delete, "api/Auth/delete")
                 {
                     Content = JsonContent.Create(Data)

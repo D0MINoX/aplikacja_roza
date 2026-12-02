@@ -254,7 +254,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
 <html lang='pl'>
 <head>
     <meta charset='utf-8'>
-    <meta http-equiv='Content-Security-Policy' content=""script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"">
+    <meta http-equiv='Content-Security-Policy' content=""default-src 'none'; script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:;"">
     <meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>
     <style>
         body {{
@@ -312,6 +312,22 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         {
             Html = fullHtmlPage
         };
+    }
+
+    /// <summary>
+    /// Blokuje otwieranie zewnętrznych adresów HTTP/HTTPS wewnątrz kontrolki <see cref="WebView"/> wyświetlającej rozważanie,
+    /// ograniczając nawigację wyłącznie do lokalnie wygenerowanej treści HTML.
+    /// </summary>
+    /// <param name="sender">Kontrolka <see cref="WebView"/> inicjująca nawigację.</param>
+    /// <param name="e">Argumenty zdarzenia zawierające docelowy adres URL i flagę anulowania.</param>
+    private void OnMeditationWebViewNavigating(object? sender, WebNavigatingEventArgs e)
+    {
+        if (!string.IsNullOrWhiteSpace(e.Url)
+            && (e.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || e.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+        {
+            e.Cancel = true;
+        }
     }
 
     /// <summary>

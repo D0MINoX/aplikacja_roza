@@ -59,7 +59,7 @@
                                 <TapGestureRecognizer Tapped="ParishTapped"/>
                             </Border.GestureRecognizers>
                             <VerticalStackLayout>
-                                <Label x:Name="ParishLabel" Text="Wybierz Swoją parafie" Margin="0,7"/>
+                                <Label x:Name="ParishLabel" Text="Wybierz swoją parafię" Margin="0,7"/>
                                 <BoxView BackgroundColor="{DynamicResource FadedText}" />
                             </VerticalStackLayout>
                         </Border>

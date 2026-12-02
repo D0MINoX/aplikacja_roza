@@ -100,7 +100,7 @@ namespace MauiApp1
 
             if (Preferences.Get("app_main_theme", false))
             {
-                background.Source = "mainpagebackgrounddark.png";
+                background.Source = "mainpagebackgrounddark.jpg";
             }
             else
             {

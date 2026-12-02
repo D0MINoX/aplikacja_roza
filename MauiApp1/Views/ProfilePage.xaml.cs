@@ -288,20 +288,31 @@ public partial class ProfilePage : ContentPage
         string password = PasswordEntry.Text;
         if (string.IsNullOrEmpty(password))
         {
-            await DisplayAlertAsync("BŁĄD", "Hasło nie zostało wpisane", "OK");
+            await DisplayAlertAsync("Błąd", "Wpisz aktualne hasło, aby usunąć konto.", "OK");
+            return;
+        }
+
+        bool confirmed = await DisplayAlertAsync(
+            "Potwierdzenie usunięcia konta",
+            "Czy na pewno chcesz trwale usunąć swoje konto oraz powiązane dane? Tej operacji nie można cofnąć.",
+            "Usuń konto",
+            "Anuluj");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        var result = await _authService.deleteUser(UserId, password);
+        if (result)
+        {
+            PasswordEntry.Text = string.Empty;
+            await DisplayAlertAsync("Sukces", "Twoje konto oraz powiązane dane zostały usunięte.", "OK");
+            await Shell.Current.GoToAsync("//Home");
         }
         else
         {
-            var result = await _authService.deleteUser(UserId, password);
-            if (result)
-            {
-                await DisplayAlertAsync("Sukces", "Dane użytkownika zostały usunięte.", "OK");
-                await Shell.Current.GoToAsync("//Home");
-            }
-            else
-            {
-                await DisplayAlertAsync("Błąd", "Wystąpił błąd podczas usuwania danych spróbuj ponownie", "OK");
-            }
+            await DisplayAlertAsync("Błąd", "Nie udało się usunąć konta. Sprawdź poprawność hasła i spróbuj ponownie.", "OK");
         }
     }
 

@@ -177,6 +177,38 @@
                     </Grid>
                 </Border>
 
+                <!-- Polityka Prywatności -->
+                <Border Style="{StaticResource MenuOption}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="PrivacyPolicy_Tapped"/>
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="auto,*" ColumnSpacing="20">
+                        <Image Grid.Column="0" Source="book.png" Style="{StaticResource OptionImage}">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
+                        <Label Grid.Column="1" Text="Polityka prywatności" FontSize="18"
+                               VerticalOptions="Center" LineBreakMode="WordWrap" />
+                    </Grid>
+                </Border>
+
+                <!-- Regulamin -->
+                <Border Style="{StaticResource MenuOption}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Terms_Tapped"/>
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="auto,*" ColumnSpacing="20">
+                        <Image Grid.Column="0" Source="book.png" Style="{StaticResource OptionImage}">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
+                        <Label Grid.Column="1" Text="Regulamin" FontSize="18"
+                               VerticalOptions="Center" LineBreakMode="WordWrap" />
+                    </Grid>
+                </Border>
+
             </VerticalStackLayout>
         </ScrollView>
         
