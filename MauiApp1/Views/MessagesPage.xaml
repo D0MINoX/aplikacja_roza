@@ -2,11 +2,14 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MauiApp1.Views.MessagesPage"
              Title="Wiadomości"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
     <Grid RowDefinitions="auto,*, auto">
+        <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         <Grid ColumnDefinitions="auto,*" Grid.Row="0" Style="{StaticResource Head}">
             <Grid Grid.Column="0" Grid.Row="0" WidthRequest="24" HeightRequest="24"
                   Margin="10,0,10,0" VerticalOptions="Center" HorizontalOptions="Center"
@@ -14,9 +17,13 @@
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Tapped="BackButton_Tapped" />
                 </Grid.GestureRecognizers>
-                <Path Data="M 15,3 L 6,12 L 15,21" Stroke="{DynamicResource Text}"
-                      StrokeThickness="1.75" StrokeLineCap="Round" StrokeLineJoin="Round"
-                      HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+                <Image Source="left_arrow.png"
+                       Style="{StaticResource OptionImage}"
+                       InputTransparent="True">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                    </Image.Behaviors>
+                </Image>
             </Grid>
             <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">
                 Wiadomości

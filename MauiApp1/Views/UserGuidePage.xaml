@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MauiApp1.Views.UserGuidePage"
              Title="Jak działa aplikacja"
              Shell.NavBarIsVisible="False"
@@ -9,6 +10,9 @@
 
 
     <Grid RowDefinitions="Auto,*,auto">
+        <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
+
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="16,12">
             <Button Text="Wstecz"
                     Clicked="Back_Clicked"
@@ -48,25 +52,30 @@
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <Label Grid.Column="0" Text="Wróć z kalendarza do wyboru" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Label Grid.Column="0" Style="{StaticResource GuideHeading}">
+                                Przechodzenie między częściami i tajemnicami różańca
+                            </Label>
+                            <Image Grid.Column="1" 
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
+                        
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
-                            <Label Text="1. Dotknij obrazka tajemnicy nad kalendarzem. Zobaczysz tajemnice z tej samej części różańca." />
-                            <Label Text="2. Dotknij dużego obrazka na środku, aby wrócić do wyboru części różańca." />
-                            <Label Text="Na ekranie Start możesz też przesunąć palcem w prawo. Na Androidzie możesz użyć przycisku lub gestu Wstecz. Każde cofnięcie wraca o jeden krok." />
+                            <Label>
+                                1. Dotknij obrazka tajemnicy nad kalendarzem. Zobaczysz tajemnice z tej samej części różańca.
+                            </Label>
+                            <Label>
+                                2. Dotknij dużego obrazka na środku, aby wrócić do wyboru części różańca.
+                            </Label>
+                            <Label>
+                                Na ekranie Start możesz też przesunąć palcem w prawo. Na Androidzie możesz użyć przycisku lub gestu Wstecz.Każde cofnięcie wraca do poprzedniego widoku.
+                            </Label>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -79,18 +88,14 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Przeczytaj rozważanie" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -109,25 +114,29 @@
                     </Border.GestureRecognizers>
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <Label Grid.Column="0" Text="Wróć do zapisanej tajemnicy" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Label Grid.Column="0" Style="{StaticResource GuideHeading}">
+                                Wróć do zapisanej tajemnicy
+                            </Label>
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
-                            <Label Text="Aplikacja zapamiętuje wybór na tym urządzeniu. Start otworzy kalendarz tej tajemnicy także po ponownym uruchomieniu aplikacji." />
-                            <Label Text="Wcześniejsze tajemnice z tej samej części są przygaszone. Nadal możesz je otworzyć." />
-                            <Label Text="Gdy otworzysz dzień 28, 29, 30 lub Dodatek, pełny wybór wróci w najbliższą niedzielę. Jeśli już jest niedziela, zobaczysz pełny wybór po powrocie do Startu." />
+                            <Label>
+                                Aplikacja zapamiętuje stan poprzedniego uruchomienia. Start otworzy widok kalendarza aktualnie przeżywanej tajemnicy wraz z zaznaczeniem które dni zostały ukończone.
+                            </Label>
+                            <Label>
+                                Wcześniejsze tajemnice z tej samej części są przygaszone. Nadal możesz je otworzyć.
+                            </Label>
+                            <Label>
+                                Aplikacja przewiduje zmianę przeżywanej tajemnicy różańca. Po otworzeniu aplikacji w pierwszą niedzielę miesiąca, następuję przejście do kolejnej tajemnicy różańca.
+                            </Label>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -140,23 +149,23 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Rozważania i Różaniec na dole ekranu" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
-                            <Label Text="Rozważania otwierają czytnik wybranej tajemnicy. Jeśli chcesz wskazać inną tajemnicę lub konkretny dzień, użyj Startu." />
-                            <Label Text="Różaniec pokazuje rozważania wszystkich pięciu tajemnic danej części na jeden dzień. Użyj przycisków Wstecz i Dalej, aby zmienić dzień." />
+                            <Label>
+                                Rozważania otwierają czytnik wybranej tajemnicy. Jeśli chcesz wskazać inną tajemnicę lub konkretny dzień, użyj Startu.
+                            </Label>
+                            <Label>
+                                Różaniec pokazuje rozważania wszystkich pięciu tajemnic danej części na jeden dzień. Użyj przycisków Wstecz i Dalej, aby zmienić część różańca.
+                            </Label>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -169,23 +178,19 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Czytaj i słuchaj bez internetu" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
                             <Label Text="1. Gdy masz internet, wejdź w Ustawienia i włącz Pobieraj rozważania offline lub Pobieraj audio offline." />
-                            <Label Text="2. Otwórz rozważanie z wybranej tajemnicy, aby aplikacja mogła pobrać jej teksty oraz nagrania. Pobrane materiały możesz odtwarzać bez połączenia." />
+                            <Label Text="2. Otwórz rozważanie z wybranej tajemnicy, aby aplikacja mogła pobrać jej teksty oraz nagrania. Pobrane materiały możesz odtwarzać bez dostępu do sieci." />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -198,24 +203,20 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Ustaw przypomnienia i motyw" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
                             <Label Text="W Ustawieniach wybierz Włącz przypomnienia. Jeśli telefon zapyta o zgodę na powiadomienia, wybierz Zezwól. Następnie dotknij godziny i ustaw dogodną porę." />
                             <Label Text="Jeśli odmówisz zgody, możesz ją później włączyć w ustawieniach telefonu. Wróć wtedy do aplikacji i włącz przypomnienia." />
-                            <Label Text="Zmień motyw przełącza jasne i ciemne tło." />
+                            <Label Text="Aplikacja umożliwia przełączanie między jasnym i ciemnym motywem. Wybierz ten, który najlepiej Ci odpowiada." />
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -228,18 +229,14 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Otrzymuj komunikaty ze swojej róży" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -260,18 +257,14 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Moderatorzy i zelatorzy" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
@@ -326,18 +319,14 @@
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                             <Label Grid.Column="0" Text="Zgłoś problem" Style="{StaticResource GuideHeading}" />
-                            <Path Grid.Column="1"
-                                  Data="M 6,9 L 12,15 L 18,9"
-                                  Stroke="{DynamicResource FadedText}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="18"
-                                  HeightRequest="18"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Grid.Column="1" 
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Grid>
                         <VerticalStackLayout Spacing="8" IsVisible="False">
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />

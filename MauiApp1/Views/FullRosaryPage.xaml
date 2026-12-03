@@ -10,7 +10,8 @@
              Shell.NavBarIsVisible="False">
 
     <Grid RowDefinitions="auto,*,auto">
-
+        <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         <!-- Nagłówek: ikona głównej części różańca, nazwa części oraz strzałki przełączania części -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="14,12,14,6" ColumnSpacing="10">
             <Border Grid.Column="0"
@@ -24,17 +25,13 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="PreviousPartTapped" />
                 </Border.GestureRecognizers>
-                <Path Data="M 15,4 L 7,12 L 15,20"
-                      Stroke="{DynamicResource Text}"
-                      StrokeThickness="2.2"
-                      StrokeLineCap="Round"
-                      StrokeLineJoin="Round"
-                      WidthRequest="20"
-                      HeightRequest="20"
-                      Aspect="Uniform"
-                      HorizontalOptions="Center"
-                      VerticalOptions="Center"
-                      InputTransparent="True" />
+                <Image Source="left_arrow.png"
+                       Style="{StaticResource OptionImage}"
+                       InputTransparent="True">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                    </Image.Behaviors>
+                </Image>
             </Border>
 
             <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" Spacing="6">
@@ -62,17 +59,13 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="NextPartTapped" />
                 </Border.GestureRecognizers>
-                <Path Data="M 9,4 L 17,12 L 9,20"
-                      Stroke="{DynamicResource Text}"
-                      StrokeThickness="2.2"
-                      StrokeLineCap="Round"
-                      StrokeLineJoin="Round"
-                      WidthRequest="20"
-                      HeightRequest="20"
-                      Aspect="Uniform"
-                      HorizontalOptions="Center"
-                      VerticalOptions="Center"
-                      InputTransparent="True" />
+                <Image Source="right_arrow.png"
+                       Style="{StaticResource OptionImage}"
+                       InputTransparent="True">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                    </Image.Behaviors>
+                </Image>
             </Border>
         </Grid>
 
@@ -91,16 +84,13 @@
                         <TapGestureRecognizer Tapped="PreviousTapped"/>
                     </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="6" VerticalOptions="Center" InputTransparent="True">
-                        <Path Data="M 15,4 L 7,12 L 15,20"
-                              Stroke="{DynamicResource Text}"
-                              StrokeThickness="2"
-                              StrokeLineCap="Round"
-                              StrokeLineJoin="Round"
-                              WidthRequest="16"
-                              HeightRequest="16"
-                              Aspect="Uniform"
-                              VerticalOptions="Center"
-                              InputTransparent="True" />
+                        <Image Source="left_arrow.png"
+                               Style="{StaticResource OptionImage}"
+                               InputTransparent="True">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
                         <Label InputTransparent="True" Style="{StaticResource OptionLabel}" Text="Wstecz" />
                     </HorizontalStackLayout>
                 </Border>
@@ -111,16 +101,13 @@
                     </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="6" VerticalOptions="Center" InputTransparent="True">
                         <Label InputTransparent="True" Style="{StaticResource OptionLabel}" Text="Dalej" />
-                        <Path Data="M 9,4 L 17,12 L 9,20"
-                              Stroke="{DynamicResource Text}"
-                              StrokeThickness="2"
-                              StrokeLineCap="Round"
-                              StrokeLineJoin="Round"
-                              WidthRequest="16"
-                              HeightRequest="16"
-                              Aspect="Uniform"
-                              VerticalOptions="Center"
-                              InputTransparent="True" />
+                        <Image Source="right_arrow.png"
+                               Style="{StaticResource OptionImage}"
+                               InputTransparent="True">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
                     </HorizontalStackLayout>
                 </Border>
 

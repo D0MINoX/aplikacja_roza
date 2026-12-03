@@ -68,8 +68,8 @@
     </Style>
 
     <Style TargetType="Image" x:Key="OptionImage">
-        <Setter Property="HeightRequest" Value="50"/>
-        <Setter Property="WidthRequest" Value="50"/>
+        <Setter Property="HeightRequest" Value="30"/>
+        <Setter Property="WidthRequest" Value="30"/>
         <Setter Property="VerticalOptions" Value="Center"/>
         <Setter Property="HorizontalOptions" Value="Center"/>
     </Style>
@@ -163,19 +163,16 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource Accent}"/>
     </Style>
 
-    <Style TargetType="Entry" ApplyToDerivedTypes="True">
-        <Setter Property="PlaceholderColor" Value="{DynamicResource FadedText}"/>
-        <Setter Property="TextColor" Value="{DynamicResource Text}"/>
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
-        <Setter Property="MinimumHeightRequest" Value="45"/>
-    </Style>
-
     <Style TargetType="controls:MyEntry">
         <Setter Property="PlaceholderColor" Value="{DynamicResource FadedText}"/>
         <Setter Property="TextColor" Value="{DynamicResource Text}"/>
         <Setter Property="UnderlineColor" Value="{DynamicResource FadedText}"/>
         <Setter Property="MinimumHeightRequest" Value="45"/>
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
+        <Setter Property="BackgroundColor">
+            <OnPlatform x:TypeArguments="Color">
+                <On Platform="iOS" Value="{DynamicResource Primary}" />
+            </OnPlatform>
+        </Setter>
     </Style>
 
     <Style TargetType="Border" x:Key="ListElement">
@@ -196,19 +193,17 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Editor" ApplyToDerivedTypes="True">
-        <Setter Property="PlaceholderColor" Value="{DynamicResource FadedText}"/>
-        <Setter Property="TextColor" Value="{DynamicResource Text}"/>
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
-    </Style>
-
     <Style TargetType="controls:MyEditor">
         <Setter Property="PlaceholderColor" Value="{DynamicResource FadedText}"/>
         <Setter Property="TextColor" Value="{DynamicResource Text}"/>
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
         <Setter Property="MinimumHeightRequest" Value="150"/>
         <Setter Property="AutoSize" Value="Disabled"/>
         <Setter Property="UnderlineColor" Value="Transparent"/>
+        <Setter Property="BackgroundColor">
+            <OnPlatform x:TypeArguments="Color">
+                <On Platform="iOS" Value="{DynamicResource Primary}" />
+            </OnPlatform>
+        </Setter>
     </Style>
 
     <Style TargetType="Picker" ApplyToDerivedTypes="True">
@@ -222,15 +217,14 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
     </Style>
 
-    <Style TargetType="TimePicker" ApplyToDerivedTypes="True">
-        <Setter Property="TextColor" Value="{DynamicResource Text}"/>
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
-    </Style>
-
     <Style TargetType="controls:MyTimePicker">
         <Setter Property="TextColor" Value="{DynamicResource Text}"/>
         <Setter Property="UnderlineColor" Value="{DynamicResource FadedText}"/>
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
+        <Setter Property="BackgroundColor">
+            <OnPlatform x:TypeArguments="Color">
+                <On Platform="iOS" Value="{DynamicResource Primary}" />
+            </OnPlatform>
+        </Setter>
     </Style>
 
     <Style TargetType="SearchBar" ApplyToDerivedTypes="True">
