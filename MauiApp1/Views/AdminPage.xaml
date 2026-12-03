@@ -2,12 +2,15 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MauiApp1.Views.AdminPage"
              Title="Panel administracyjny"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
 
     <Grid RowDefinitions="Auto,*,Auto">
+        <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
         <!-- Nagłówek panelu administracyjnego -->
         <Border Grid.Row="0"
@@ -34,17 +37,13 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="BackButton_Tapped"/>
                     </Border.GestureRecognizers>
-                    <Path Data="M 15,4 L 7,12 L 15,20"
-                          Stroke="{StaticResource TextOnSecondary}"
-                          StrokeThickness="2"
-                          StrokeLineCap="Round"
-                          StrokeLineJoin="Round"
-                          WidthRequest="20"
-                          HeightRequest="20"
-                          Aspect="Uniform"
-                          HorizontalOptions="Center"
-                          VerticalOptions="Center"
-                          InputTransparent="True"/>
+                    <Image Source="left_arrow.png"
+                           Style="{StaticResource OptionImage}"
+                           InputTransparent="True">
+                        <Image.Behaviors>
+                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                        </Image.Behaviors>
+                    </Image>
                 </Border>
 
                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
@@ -167,15 +166,13 @@
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="24"/>
                                     </Border.StrokeShape>
-                                    <Path Data="M12,4 C9.5,4 7.5,6 7.5,8.5 C7.5,11 9.5,13 12,13 C14.5,13 16.5,11 16.5,8.5 C16.5,6 14.5,4 12,4 Z M4,20 C4,16.5 7.5,14.5 12,14.5 C16.5,14.5 20,16.5 20,20"
-                                          Stroke="{StaticResource TextOnSecondary}"
-                                          StrokeThickness="1.8"
-                                          WidthRequest="22"
-                                          HeightRequest="22"
-                                          Aspect="Uniform"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          InputTransparent="True"/>
+                                    <Image Source="profile.png"
+                                           Style="{StaticResource OptionImage}"
+                                           InputTransparent="True">
+                                        <Image.Behaviors>
+                                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                        </Image.Behaviors>
+                                    </Image>
                                 </Border>
                             </Grid>
                         </Border>
@@ -218,15 +215,13 @@
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="24"/>
                                     </Border.StrokeShape>
-                                    <Path Data="M12,3 L12,7 M10,5 L14,5 M5,21 L5,11 L12,7 L19,11 L19,21 Z M10,21 L10,15 L14,15 L14,21"
-                                          Stroke="{StaticResource TextOnSecondary}"
-                                          StrokeThickness="1.8"
-                                          WidthRequest="22"
-                                          HeightRequest="22"
-                                          Aspect="Uniform"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          InputTransparent="True"/>
+                                    <Image Source="church.png"
+                                           Style="{StaticResource OptionImage}"
+                                           InputTransparent="True">
+                                        <Image.Behaviors>
+                                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                        </Image.Behaviors>
+                                    </Image>
                                 </Border>
                             </Grid>
                         </Border>
@@ -268,15 +263,13 @@
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="24"/>
                                     </Border.StrokeShape>
-                                    <Path Data="M12,3 L21,19 L3,19 Z M12,9 L12,13.5 M12,16.5 L12,17"
-                                          Stroke="{StaticResource TextOnSecondary}"
-                                          StrokeThickness="1.8"
-                                          WidthRequest="22"
-                                          HeightRequest="22"
-                                          Aspect="Uniform"
-                                          HorizontalOptions="Center"
-                                          VerticalOptions="Center"
-                                          InputTransparent="True"/>
+                                    <Image Source="warning.png"
+                                           Style="{StaticResource OptionImage}"
+                                           InputTransparent="True">
+                                        <Image.Behaviors>
+                                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                        </Image.Behaviors>
+                                    </Image>
                                 </Border>
                             </Grid>
                         </Border>

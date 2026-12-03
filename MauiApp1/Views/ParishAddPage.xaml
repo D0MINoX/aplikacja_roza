@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MauiApp1.Views.ParishAddPage"
              Title="Zarządzanie parafiami"
              BackgroundColor="{DynamicResource Primary}">
@@ -10,6 +11,8 @@
                              HorizontalOptions="Fill"
                              Padding="24,18,24,32"
                              Spacing="18">
+            <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+            <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
             <!-- Nagłówek -->
             <Border Background="{DynamicResource Primary}"
@@ -23,7 +26,11 @@
                     <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
                 </Border.Shadow>
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                    <Image Grid.Column="0" Source="book_icon.png" HeightRequest="60" WidthRequest="60" VerticalOptions="Center"/>
+                    <Image Grid.Column="0" Source="book.png" HeightRequest="60" WidthRequest="60" VerticalOptions="Center">
+                        <Image.Behaviors>
+                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                        </Image.Behaviors>
+                    </Image>
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                         <Label Text="Zarządzanie parafiami"
                                FontSize="20"

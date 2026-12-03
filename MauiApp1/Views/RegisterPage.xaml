@@ -2,12 +2,16 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.RegisterPage"
-             xmlns:mauiapp1="clr-namespace:MauiApp1" xmlns:controls="clr-namespace:MauiApp1.Controls"
+             xmlns:mauiapp1="clr-namespace:MauiApp1"
+             xmlns:controls="clr-namespace:MauiApp1.Controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              Title="RegisterPage"
              Background="{DynamicResource Primary}"
              Shell.NavBarIsVisible="False">
 
     <Grid RowDefinitions="*,auto">
+        <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="20">
@@ -20,9 +24,13 @@
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="BackButton_Tapped" />
                         </Grid.GestureRecognizers>
-                        <Path Data="M 15,3 L 6,12 L 15,21" Stroke="{DynamicResource Text}"
-                              StrokeThickness="1.75" StrokeLineCap="Round" StrokeLineJoin="Round"
-                              HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True" />
+                        <Image Source="left_arrow.png"
+                               Style="{StaticResource OptionImage}"
+                               InputTransparent="True">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
                     </Grid>
                     <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">
                         Panel Rejestracji

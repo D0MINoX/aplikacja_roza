@@ -186,17 +186,18 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
-        /// Aktualizuje podstawowe dane osobowe użytkownika (imię, nazwisko, e-mail/telefon) na serwerze za pomocą endpointu <c>api/Auth/Edit</c>.
+        /// Aktualizuje podstawowe dane osobowe użytkownika (imię, nazwisko, e-mail/telefon) oraz opcjonalnie przypisaną parafię na serwerze za pomocą endpointu <c>api/Auth/Edit</c>.
         /// Po pomyślnej zmianie odbiera nowo wygenerowany token JWT zawierający zaktualizowane oświadczenia i nadpisuje go w <see cref="SecureStorage"/>.
         /// </summary>
         /// <param name="userId">Identyfikator edytowanego konta użytkownika.</param>
         /// <param name="name">Nowe imię użytkownika do zapisania w profilu.</param>
         /// <param name="surname">Nowe nazwisko użytkownika do zapisania w profilu.</param>
         /// <param name="email">Nowy adres e-mail lub numer kontaktowy użytkownika.</param>
+        /// <param name="parish">Opcjonalny identyfikator wybranej parafii lub <c>null</c> w przypadku braku przypisanej parafii.</param>
         /// <returns><c>true</c>, gdy dane zostały zaktualizowane i odświeżono token JWT; w przeciwnym razie <c>false</c>.</returns>
-        public async Task<bool> UpdateUserAsync(int userId, string name, string surname, string email)
+        public async Task<bool> UpdateUserAsync(int userId, string name, string surname, string email, int? parish = null)
         {
-            var ModifyData = new { id = userId, Name = name, Surname = surname, Email = email };
+            var ModifyData = new { id = userId, Name = name, Surname = surname, Email = email, parish = parish };
             try
             {
                 if (string.IsNullOrEmpty(Token))
@@ -205,14 +206,21 @@ namespace MauiApp1.Services
                 }
 
                 var response = await _httpClient.PutAsJsonAsync("api/Auth/Edit", ModifyData);
-                if (response.IsSuccessStatusCode)
+                if (!response.IsSuccessStatusCode)
                 {
-                    var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    Debug.WriteLine($"API ERROR: {response.StatusCode} - {errorContent}");
+                    return false;
+                }
+
+                var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                if (!string.IsNullOrEmpty(result?.Token))
+                {
                     Token = result.Token;
                     await SecureStorage.Default.SetAsync(TokenKey, Token);
-                    return true;
                 }
-                return false;
+
+                return true;
             }
             catch (Exception ex)
             {

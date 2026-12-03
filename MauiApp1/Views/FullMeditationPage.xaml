@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:mauiapp1="clr-namespace:MauiApp1"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mauiapp1="clr-namespace:MauiApp1" xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MauiApp1.FullMeditationPage"
              Title="FullMeditationPage"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
     <Grid RowDefinitions="*,auto">
+        <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         <Grid RowDefinitions="auto,*" Grid.Row="0" RowSpacing="4">
             <VerticalStackLayout Grid.Row="0" Spacing="2" Margin="0,6,0,0">
                 <Label x:Name="MysteryLabel" Style="{StaticResource HeaderLabel}" Margin="10,0">
@@ -60,17 +63,13 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="PreviousTapped" />
                             </Border.GestureRecognizers>
-                            <Path Data="M 15,4 L 7,12 L 15,20"
-                                  Stroke="{DynamicResource Text}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="20"
-                                  HeightRequest="20"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Source="left_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Border>
 
                         <Border Grid.Column="1"
@@ -92,17 +91,13 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="NextTapped" />
                             </Border.GestureRecognizers>
-                            <Path Data="M 9,4 L 17,12 L 9,20"
-                                  Stroke="{DynamicResource Text}"
-                                  StrokeThickness="2.2"
-                                  StrokeLineCap="Round"
-                                  StrokeLineJoin="Round"
-                                  WidthRequest="20"
-                                  HeightRequest="20"
-                                  Aspect="Uniform"
-                                  HorizontalOptions="Center"
-                                  VerticalOptions="Center"
-                                  InputTransparent="True" />
+                            <Image Source="right_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
                         </Border>
                     </Grid>
                 </Grid>
