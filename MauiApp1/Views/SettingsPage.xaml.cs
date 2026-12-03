@@ -317,4 +317,15 @@ public partial class SettingsPage : ContentPage
     {
         await Launcher.Default.OpenAsync("https://info.rosaryapi.pl/#regulamin");
     }
+
+    /// <summary>
+    /// Obsługuje dotknięcie kafelka „O aplikacji” na ekranie ustawień.
+    /// Nawiguje użytkownika do strony <see cref="Views.AboutPage"/> z informacjami o twórcach, źródłach treści i licencjach.
+    /// </summary>
+    /// <param name="sender">Kontrolka kafelka „O aplikacji” wywołująca zdarzenie.</param>
+    /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
+    private async void About_Tapped(object sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(Views.AboutPage));
+    }
 }
