@@ -20,6 +20,7 @@ public partial class ProfilePage : ContentPage
     private readonly RosaryService _rosaryService;
     private readonly ParishService _parishService;
     private bool isParish = false;
+    private bool _isEditingUser = false;
     private int UserId { get; set; }
     private string UserName { get; set; }
     private string UserSurname { get; set; }
@@ -59,26 +60,32 @@ public partial class ProfilePage : ContentPage
 
         if (UserId > 0)
         {
-            var response = await _parishService.GetUserParish(UserId);
-            if (response.isSuccess)
-            {
-                ParishLabel.Text = response.Data.Name;
-                Parish = response.Data.Id;
-                if (Parish == -1)
-                {
-                    isParish = false;
-                }
-                else
-                {
-                    isParish = true;
-                }
-            }
-            else
-            {
-                ParishLabel.Text = response.ErrorMessage;
-            }
-
+            await RefreshUserParishAsync();
             RosariesShow();
+        }
+    }
+
+    /// <summary>
+    /// Pobiera z serwera informację o aktualnie przypisanej parafii zalogowanego użytkownika i aktualizuje stan oraz etykietę <c>ParishLabel</c>.
+    /// </summary>
+    /// <returns>Zadanie asynchroniczne reprezentujące odświeżenie danych parafii użytkownika.</returns>
+    private async Task RefreshUserParishAsync()
+    {
+        if (UserId <= 0)
+        {
+            return;
+        }
+
+        var response = await _parishService.GetUserParish(UserId);
+        if (response.isSuccess && response.Data is not null)
+        {
+            ParishLabel.Text = response.Data.Name;
+            Parish = response.Data.Id;
+            isParish = Parish > 0;
+        }
+        else
+        {
+            ParishLabel.Text = response.ErrorMessage ?? "Nie udało się pobrać parafii";
         }
     }
 
@@ -212,36 +219,60 @@ public partial class ProfilePage : ContentPage
 
     /// <summary>
     /// Obsługuje dotknięcie opcji edycji podstawowych danych konta użytkownika.
-    /// Wyświetla okno modalne <see cref="EditUserPopup"/> z aktualnym imieniem, nazwiskiem i adresem e-mail, a po zapisie aktualizuje profil w API i odświeża dane z nowego tokenu.
+    /// Pobiera listę parafii, wyświetla okno modalne <see cref="EditUserPopup"/> z aktualnym imieniem, nazwiskiem, adresem e-mail oraz przypisaną parafią,
+    /// a po zapisie aktualizuje profil w API i odświeża dane z nowego tokenu oraz widok parafii.
     /// </summary>
     /// <param name="sender">Kontrolka wywołująca otwarcie okna edycji danych osobowych.</param>
     /// <param name="e">Argumenty zdarzenia dotknięcia lub kliknięcia.</param>
     private async void UserEditTapped(object sender, EventArgs e)
     {
-        var popup = new EditUserPopup(UserName, UserSurname, UserEmail);
-        var result = await this.ShowPopupAsync<EditUserResult>(popup, new PopupOptions
+        if (_isEditingUser)
         {
-            Shape = new RoundRectangle
-            {
-                CornerRadius = new CornerRadius(10),
-                StrokeThickness = 0
-            },
-            Shadow = null
-        });
+            return;
+        }
 
-        if (result?.Result is EditUserResult data && !result.WasDismissedByTappingOutsideOfPopup)
+        _isEditingUser = true;
+        try
         {
-            var updateResult = await _authService.UpdateUserAsync(UserId, data.Name, data.Surname, data.Email);
+            var parishesResult = await _parishService.AllParish();
+            if (!parishesResult.isSuccess || parishesResult.Data is null)
+            {
+                await DisplayAlertAsync("Błąd", $"Nie udało się pobrać listy parafii: {parishesResult.ErrorMessage}", "OK");
+                return;
+            }
 
-            if (updateResult)
+            int? currentParishId = isParish && Parish > 0 ? Parish : null;
+            var popup = new EditUserPopup(UserName, UserSurname, UserEmail, parishesResult.Data, currentParishId);
+            var result = await this.ShowPopupAsync<EditUserResult>(popup, new PopupOptions
             {
-                await DisplayAlertAsync("Sukces", "Dane użytkownika zostały zapisane.", "OK");
-                DecodeToken(_authService.Token);
-            }
-            else
+                Shape = new RoundRectangle
+                {
+                    CornerRadius = new CornerRadius(10),
+                    StrokeThickness = 0
+                },
+                Shadow = null
+            });
+
+            if (result?.Result is EditUserResult data && !result.WasDismissedByTappingOutsideOfPopup)
             {
-                await DisplayAlertAsync("Błąd", "Wystąpił błąd podczas zmiany danych spróbuj ponownie", "OK");
+                var updateResult = await _authService.UpdateUserAsync(UserId, data.Name, data.Surname, data.Email, data.ParishId);
+
+                if (updateResult)
+                {
+                    await DecodeToken(_authService.Token);
+                    await RefreshUserParishAsync();
+                    RosariesShow();
+                    await DisplayAlertAsync("Sukces", "Dane użytkownika zostały zapisane.", "OK");
+                }
+                else
+                {
+                    await DisplayAlertAsync("Błąd", "Wystąpił błąd podczas zmiany danych spróbuj ponownie", "OK");
+                }
             }
+        }
+        finally
+        {
+            _isEditingUser = false;
         }
     }
 
