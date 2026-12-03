@@ -34,7 +34,7 @@
                                 <TapGestureRecognizer Tapped="Mystery_Tapped" CommandParameter="1"/>
                             </Grid.GestureRecognizers>
                             <Border Grid.Row="0" Style="{StaticResource MeditationButton}">
-                                <Image x:Name="Mystery1Image" Source="test.png" Aspect="AspectFill"/>
+                                <Image x:Name="Mystery1Image" Aspect="AspectFill"/>
                             </Border>
                             <Label Grid.Row="1" x:Name="Mystery1Label" Text="Tajemnica 1" HorizontalOptions="Center"/>
                         </Grid>
@@ -43,7 +43,7 @@
                                 <TapGestureRecognizer Tapped="Mystery_Tapped" CommandParameter="2"/>
                             </Grid.GestureRecognizers>
                             <Border Grid.Row="0" Style="{StaticResource MeditationButton}">
-                                <Image x:Name="Mystery2Image" Source="test.png" Aspect="AspectFill"/>
+                                <Image x:Name="Mystery2Image" Aspect="AspectFill"/>
                             </Border>
                             <Label Grid.Row="1" x:Name="Mystery2Label" Text="Tajemnica 2" HorizontalOptions="Center"/>
                         </Grid>
@@ -52,7 +52,7 @@
                                 <TapGestureRecognizer Tapped="Mystery_Tapped" CommandParameter="3"/>
                             </Grid.GestureRecognizers>
                             <Border Grid.Row="0" Style="{StaticResource MeditationButton}">
-                                <Image x:Name="Mystery3Image" Source="test.png" Aspect="AspectFill"/>
+                                <Image x:Name="Mystery3Image" Aspect="AspectFill"/>
                             </Border>
                             <Label Grid.Row="1" x:Name="Mystery3Label" Text="Tajemnica 3" HorizontalOptions="Center"/>
                         </Grid>
@@ -61,7 +61,7 @@
                                 <TapGestureRecognizer Tapped="Mystery_Tapped" CommandParameter="4"/>
                             </Grid.GestureRecognizers>
                             <Border Grid.Row="0" Style="{StaticResource MeditationButton}">
-                                <Image x:Name="Mystery4Image" Source="test.png" Aspect="AspectFill"/>
+                                <Image x:Name="Mystery4Image" Aspect="AspectFill"/>
                             </Border>
                             <Label Grid.Row="1" x:Name="Mystery4Label" Text="Tajemnica 4" HorizontalOptions="Center"/>
                         </Grid>
@@ -70,7 +70,7 @@
                                 <TapGestureRecognizer Tapped="Mystery_Tapped" CommandParameter="5"/>
                             </Grid.GestureRecognizers>
                             <Border Grid.Row="0" Style="{StaticResource MeditationButton}">
-                                <Image x:Name="Mystery5Image" Source="test.png" Aspect="AspectFill"/>
+                                <Image x:Name="Mystery5Image" Aspect="AspectFill"/>
                             </Border>
                             <Label Grid.Row="1" x:Name="Mystery5Label" Text="Tajemnica 5" HorizontalOptions="Center"/>
                         </Grid>

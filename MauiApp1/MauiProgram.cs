@@ -121,6 +121,7 @@ namespace MauiApp1
             builder.Services.AddTransient<FullRosaryPage>();
             builder.Services.AddTransient<SettingsPage>();
             builder.Services.AddTransient<UserGuidePage>();
+            builder.Services.AddTransient<AboutPage>();
             builder.Services.AddTransient<MyRosaryPage>();
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<LoginRequiredPage>();

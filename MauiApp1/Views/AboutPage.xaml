@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mauiapp1="clr-namespace:MauiApp1"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="MauiApp1.Views.AboutPage"
+             Title="O aplikacji"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{DynamicResource Primary}">
+
+    <Grid RowDefinitions="Auto,*,auto">
+        <!-- Ukryta etykieta pomocnicza do dynamicznego barwienia ikon SVG zgodnie z motywem -->
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
+
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="16,12">
+            <Button Text="Wstecz"
+                    Clicked="Back_Clicked"
+                    FontSize="18"
+                    MinimumHeightRequest="48"
+                    Padding="12,8"
+                    CornerRadius="12"
+                    BorderWidth="1"
+                    BackgroundColor="{DynamicResource Primary}"
+                    TextColor="{DynamicResource Text}"
+                    BorderColor="{DynamicResource LinkText}" />
+            <Label Grid.Column="1"
+                   Text="O aplikacji"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="{DynamicResource Text}"
+                   VerticalOptions="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="18,10,18,28" Spacing="16" MaximumWidthRequest="760">
+
+                <!-- O aplikacji (karta wstępna) -->
+                <Border Style="{StaticResource GuideSection}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label x:Name="VersionHeadingLabel"
+                               Text="Różańcowy Szlak — wersja 1.0"
+                               Style="{StaticResource GuideHeading}" />
+                        <Label Text="Aplikacja wspierająca codzienną modlitwę różańcową oraz komunikację we wspólnotach Żywego Różańca."
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 1. Twórcy projektu i wykonanie -->
+                <Border Style="{StaticResource GuideSection}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Section_Tapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="Twórcy projektu i wykonanie"
+                                   Style="{StaticResource GuideHeading}" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="8" IsVisible="False">
+                            <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Projekt i programowanie: " FontAttributes="Bold" />
+                                        <Span Text="Dominik Jędrzejek, Piotr Błażusiak" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 2. Treści i oprawa artystyczna -->
+                <Border Style="{StaticResource GuideSection}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Section_Tapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="Treści i oprawa artystyczna"
+                                   Style="{StaticResource GuideHeading}" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="8" IsVisible="False">
+                            <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Teksty rozważań różańcowych: " FontAttributes="Bold" />
+                                        <Span Text="Ks. Stanisław Szczepaniec" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Nagrania audio (lektor): " FontAttributes="Bold" />
+                                        <Span Text="Wygenerowane z wykorzystaniem syntezy mowy AI (Chatterbox TTS), głosu udostępnił: Sławomir Bąk" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Ilustracje tajemnic: " FontAttributes="Bold" />
+                                        <Span Text="[Imię i nazwisko grafika]" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 3. Podziękowania -->
+                <Border Style="{StaticResource GuideSection}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Section_Tapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="Podziękowania"
+                                   Style="{StaticResource GuideHeading}" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="8" IsVisible="False">
+                            <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Opieka duszpasterska i merytoryczna: " FontAttributes="Bold" />
+                                        <Span Text="Ks. Stanisław Szczepaniec oraz Sławomir Bąk" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label Text="Dziękujemy zelatorom oraz członkom róż różańcowych zaangażowanym w testowanie i rozwój aplikacji."
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 4. Wykorzystane oprogramowanie Open Source i czcionki -->
+                <Border Style="{StaticResource GuideSection}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Section_Tapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="Wykorzystane oprogramowanie Open Source i czcionki"
+                                   Style="{StaticResource GuideHeading}" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="8" IsVisible="False">
+                            <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
+                            <Label Text="Aplikacja korzysta z otwartego oprogramowania udostępnianego na licencjach MIT, Apache 2.0 oraz BSD-3-Clause:"
+                                   LineBreakMode="WordWrap" />
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• .NET MAUI" FontAttributes="Bold" />
+                                        <Span Text=" oraz " />
+                                        <Span Text="CommunityToolkit.Maui" FontAttributes="Bold" />
+                                        <Span Text=" (MIT License)" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Plugin.Maui.Audio" FontAttributes="Bold" />
+                                        <Span Text=" oraz " />
+                                        <Span Text="Plugin.LocalNotification" FontAttributes="Bold" />
+                                        <Span Text=" (MIT License)" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Newtonsoft.Json" FontAttributes="Bold" />
+                                        <Span Text=" (MIT License)" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Quill Rich Text Editor" FontAttributes="Bold" />
+                                        <Span Text=" (BSD-3-Clause License)" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Chatterbox Multilingual TTS" FontAttributes="Bold" />
+                                        <Span Text=" — Resemble AI (MIT License — wykorzystany do przygotowania nagrań audio)" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label LineBreakMode="WordWrap">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="• Czcionka " />
+                                        <Span Text="Open Sans" FontAttributes="Bold" />
+                                        <Span Text=" (SIL Open Font License 1.1 / Apache License 2.0)" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- 5. Kontakt -->
+                <Border Style="{StaticResource GuideSection}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Section_Tapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Grid.Column="0"
+                                   Text="Kontakt"
+                                   Style="{StaticResource GuideHeading}" />
+                            <Image Grid.Column="1"
+                                   Source="down_arrow.png"
+                                   Style="{StaticResource OptionImage}"
+                                   InputTransparent="True">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="8" IsVisible="False">
+                            <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
+                            <Label Text="W sprawach technicznych i dotyczących aplikacji:"
+                                   LineBreakMode="WordWrap" />
+                            <Label Text="jedrzejekdominik@gmail.com"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource LinkText}"
+                                   TextDecorations="Underline"
+                                   LineBreakMode="WordWrap">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="ContactEmail_Tapped" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <mauiapp1:BottomMenu Grid.Row="2" />
+    </Grid>
+</ContentPage>

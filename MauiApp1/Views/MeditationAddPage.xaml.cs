@@ -25,6 +25,15 @@ public partial class MeditationAddPage : ContentPage
         InitializeComponent();
         List<int> days = Enumerable.Range(0, 32).ToList();
         DayPicker.ItemsSource = days;
+        HtmlEditorWebView.Navigating += (s, e) =>
+        {
+            if (!string.IsNullOrEmpty(e.Url) &&
+                (e.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                 e.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            {
+                e.Cancel = true;
+            }
+        };
         HtmlEditorWebView.Navigated += async (s, e) =>
         {
             _isWebViewLoaded = true;
