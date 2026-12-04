@@ -12,6 +12,57 @@ public partial class SelectParish : ContentPage
 {
     private readonly ParishService _parishService;
     private bool _loadingParishes;
+    private List<Parish> _allParishes = new();
+
+    /// <summary>
+    /// Odświeża listę kafelków parafii na podstawie frazy z pola wyszukiwania (bez rozróżniania wielkości liter i polskich znaków),
+    /// zachowując podświetlenie aktualnie wybranej parafii.
+    /// </summary>
+    private void RenderParishes()
+    {
+        string query = SearchEntry.Text ?? string.Empty;
+        ParishContainer.Children.Clear();
+
+        int count = 0;
+        foreach (var parish in _allParishes)
+        {
+            if (!Components.ParishPickerPopup.Matches(parish.Name, query))
+            {
+                continue;
+            }
+
+            var card = CreateRosaryCard(parish);
+            if (parish.Id == selectedParish)
+            {
+                card.BackgroundColor = (Color)Application.Current.Resources["Secondary"];
+            }
+
+            ParishContainer.Children.Add(card);
+            count++;
+        }
+
+        if (count == 0)
+        {
+            var empty = new Label
+            {
+                Text = "Nie znaleziono parafii.",
+                HorizontalTextAlignment = TextAlignment.Center,
+                Margin = new Thickness(20)
+            };
+            empty.SetDynamicResource(Label.TextColorProperty, "FadedText");
+            ParishContainer.Children.Add(empty);
+        }
+    }
+
+    /// <summary>
+    /// Filtruje listę parafii na bieżąco podczas wpisywania w polu wyszukiwania.
+    /// </summary>
+    /// <param name="sender">Pole wyszukiwania parafii.</param>
+    /// <param name="e">Argumenty zdarzenia zmiany tekstu.</param>
+    private void SearchEntry_TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        RenderParishes();
+    }
 
     public int UserId { get; set; }
     private int selectedParish { get; set; }
@@ -56,12 +107,9 @@ public partial class SelectParish : ContentPage
                 var result = await _parishService.AllParish();
                 if (result.isSuccess && result.Data is not null)
                 {
-                    ParishContainer.Children.Clear();
+                    _allParishes = result.Data;
                     selectedParish = 0;
-                    foreach (var parish in result.Data)
-                    {
-                        ParishContainer.Children.Add(CreateRosaryCard(parish));
-                    }
+                    RenderParishes();
 
                     return;
                 }

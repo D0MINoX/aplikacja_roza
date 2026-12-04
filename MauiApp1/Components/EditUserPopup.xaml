@@ -45,17 +45,18 @@
                        TextColor="{DynamicResource FadedText}"
                        Margin="4,6,0,0"/>
 
-                <Border StrokeShape="RoundRectangle 10"
-                        Stroke="{DynamicResource Accent}"
-                        StrokeThickness="1"
-                        BackgroundColor="{DynamicResource Primary}"
-                        Padding="8,2">
-                    <Picker x:Name="ParishPicker"
-                            Title="Wybierz parafię"
-                            TextColor="{DynamicResource Text}"
-                            TitleColor="{DynamicResource FadedText}"
-                            BackgroundColor="{DynamicResource Primary}"/>
-                </Border>
+                <Label x:Name="SelectedParishLabel"
+                       FontAttributes="Bold"
+                       Margin="4,0,0,0"/>
+
+                <controls:MyEntry x:Name="ParishSearchEntry"
+                                  Placeholder="Wyszukaj parafię..."
+                                  ReturnType="Search"
+                                  TextChanged="ParishSearchEntry_TextChanged"/>
+
+                <ScrollView MaximumHeightRequest="180">
+                    <VerticalStackLayout x:Name="ParishList" Spacing="6"/>
+                </ScrollView>
 
             </VerticalStackLayout>
 
