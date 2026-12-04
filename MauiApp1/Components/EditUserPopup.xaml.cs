@@ -5,11 +5,12 @@ namespace MauiApp1.Components;
 
 /// <summary>
 /// Modalne okno dialogowe służące do edycji podstawowych danych osobowych zalogowanego użytkownika.
-/// Pozwala na modyfikację imienia, nazwiska, adresu e-mail/telefonu oraz przypisanej parafii i zwraca zaktualizowane dane w obiekcie <see cref="EditUserResult"/>.
+/// Pozwala na modyfikację imienia, nazwiska, adresu e-mail/telefonu oraz przypisanej parafii (z wyszukiwaniem filtrującym listę na bieżąco) i zwraca zaktualizowane dane w obiekcie <see cref="EditUserResult"/>.
 /// </summary>
 public partial class EditUserPopup : Popup<EditUserResult>
 {
     private readonly List<(int? Id, string Label)> _parishOptions = new();
+    private int? _selectedParishId;
 
     /// <summary>
     /// Inicjalizuje okno edycji profilu użytkownika i wstępnie uzupełnia pola formularza jego dotychczasowymi danymi oraz listą parafii.
@@ -18,7 +19,7 @@ public partial class EditUserPopup : Popup<EditUserResult>
     /// <param name="name">Aktualne imię użytkownika wyświetlane w polu edycji imienia.</param>
     /// <param name="surname">Aktualne nazwisko użytkownika wyświetlane w polu edycji nazwiska.</param>
     /// <param name="email">Aktualny adres e-mail lub login użytkownika wyświetlany w formularzu.</param>
-    /// <param name="parishes">Opcjonalna lista dostępnych parafii do wyboru w kontrolce <c>ParishPicker</c>.</param>
+    /// <param name="parishes">Opcjonalna lista dostępnych parafii do wyboru na przeszukiwalnej liście.</param>
     /// <param name="currentParishId">Identyfikator aktualnie przypisanej parafii użytkownika lub <c>null</c>, gdy nie należy do żadnej parafii.</param>
     public EditUserPopup(string name, string surname, string email, List<Parish>? parishes = null, int? currentParishId = null)
     {
@@ -27,7 +28,7 @@ public partial class EditUserPopup : Popup<EditUserResult>
         SurnameEntry.Text = surname;
         EmailEntry.Text = email;
 
-        _parishOptions.Add((null, "Brak parafii"));
+        _parishOptions.Add((-1, "Brak parafii"));
         if (parishes != null)
         {
             foreach (var parish in parishes)
@@ -36,19 +37,98 @@ public partial class EditUserPopup : Popup<EditUserResult>
             }
         }
 
-        ParishPicker.ItemsSource = _parishOptions.Select(o => o.Label).ToList();
-
-        int selectedIndex = 0;
-        if (currentParishId.HasValue && currentParishId.Value > 0)
+        if (currentParishId.HasValue && currentParishId.Value > 0 && _parishOptions.Any(o => o.Id == currentParishId.Value))
         {
-            int foundIndex = _parishOptions.FindIndex(o => o.Id == currentParishId.Value);
-            if (foundIndex >= 0)
-            {
-                selectedIndex = foundIndex;
-            }
+            _selectedParishId = currentParishId.Value;
         }
 
-        ParishPicker.SelectedIndex = selectedIndex;
+        UpdateSelectedLabel();
+        RefreshParishList();
+    }
+
+    /// <summary>
+    /// Aktualizuje etykietę z nazwą aktualnie wybranej parafii.
+    /// </summary>
+    private void UpdateSelectedLabel()
+    {
+        string label = _parishOptions.First(o => o.Id == _selectedParishId).Label;
+        SelectedParishLabel.Text = $"Wybrana: {label}";
+    }
+
+    /// <summary>
+    /// Odświeża listę parafii pasujących do frazy z pola wyszukiwania i podświetla aktualnie wybraną pozycję.
+    /// </summary>
+    private void RefreshParishList()
+    {
+        string query = ParishSearchEntry.Text ?? string.Empty;
+        var colorSelected = (Color)Application.Current.Resources["TertiaryFaded"];
+        var borderStyle = (Style)Application.Current.Resources["ListElement"];
+
+        ParishList.BatchBegin();
+        try
+        {
+            ParishList.Children.Clear();
+            int count = 0;
+
+            foreach (var option in _parishOptions)
+            {
+                // opcja "Brak parafii" (null w bazie) jest zawsze widoczna na górze listy
+                bool isNone = option.Id == null;
+                if (!isNone && !ParishPickerPopup.Matches(option.Label, query))
+                {
+                    continue;
+                }
+
+                var border = new Border { Style = borderStyle };
+                if (option.Id == _selectedParishId)
+                {
+                    border.BackgroundColor = colorSelected;
+                }
+
+                var tap = new TapGestureRecognizer();
+                var captured = option;
+                tap.Tapped += (s, e) =>
+                {
+                    _selectedParishId = captured.Id;
+                    UpdateSelectedLabel();
+                    RefreshParishList();
+                };
+                border.GestureRecognizers.Add(tap);
+                border.Content = new Label { Text = option.Label };
+
+                ParishList.Children.Add(border);
+                if (!isNone)
+                {
+                    count++;
+                }
+            }
+
+            if (count == 0 && !string.IsNullOrWhiteSpace(query))
+            {
+                var empty = new Label
+                {
+                    Text = "Nie znaleziono parafii.",
+                    HorizontalTextAlignment = TextAlignment.Center,
+                    Margin = new Thickness(0, 10)
+                };
+                empty.SetDynamicResource(Label.TextColorProperty, "FadedText");
+                ParishList.Children.Add(empty);
+            }
+        }
+        finally
+        {
+            ParishList.BatchCommit();
+        }
+    }
+
+    /// <summary>
+    /// Odświeża listę parafii po każdej zmianie tekstu w polu wyszukiwania.
+    /// </summary>
+    /// <param name="sender">Pole wyszukiwania parafii.</param>
+    /// <param name="e">Argumenty zdarzenia zmiany tekstu.</param>
+    private void ParishSearchEntry_TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        RefreshParishList();
     }
 
     /// <summary>
@@ -68,16 +148,12 @@ public partial class EditUserPopup : Popup<EditUserResult>
     /// <param name="e">Argumenty zdarzenia zatwierdzenia formularza edycji.</param>
     private async void SaveTapped(object sender, EventArgs e)
     {
-        int? selectedParishId = (ParishPicker.SelectedIndex >= 0 && ParishPicker.SelectedIndex < _parishOptions.Count)
-            ? _parishOptions[ParishPicker.SelectedIndex].Id
-            : null;
-
         EditUserResult result = new EditUserResult
         {
             Name = NameEntry.Text?.Trim() ?? "",
             Surname = SurnameEntry.Text?.Trim() ?? "",
             Email = EmailEntry.Text?.Trim() ?? "",
-            ParishId = selectedParishId
+            ParishId = _selectedParishId
         };
         await CloseAsync(result);
     }
