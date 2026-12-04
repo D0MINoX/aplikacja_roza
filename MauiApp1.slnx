@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="../WebAPI/WebAPI/WebAPI.csproj" />
+  <Project Path="../Users/jedrz/source/repos/WebAPI/WebAPI/WebAPI.csproj" />
   <Project Path="MauiApp1/MauiApp1.csproj">
     <Deploy />
   </Project>
