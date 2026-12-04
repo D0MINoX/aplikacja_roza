@@ -36,7 +36,7 @@ public partial class LoginPage : ContentPage
 
     /// <summary>
     /// Obsługuje kliknięcie przycisku logowania i przesyła wprowadzone poświadczenia do serwisu uwierzytelniania.
-    /// W przypadku powodzenia zdejmuje stronę logowania ze stosu nawigacji, otwiera widok <c>Profile</c>, a w razie problemów wyświetla odpowiedni alert błędu.
+    /// W przypadku powodzenia czyści poprzedni stos nawigacji (w tym <c>LoginRequired</c> i <c>Login</c>), ustawia ścieżkę <c>//Home/Settings/Profile</c>, a w razie problemów wyświetla odpowiedni alert błędu.
     /// </summary>
     /// <param name="sender">Przycisk formularza inicjujący proces logowania.</param>
     /// <param name="e">Argumenty zdarzenia kliknięcia przycisku.</param>
@@ -55,10 +55,7 @@ public partial class LoginPage : ContentPage
             if (success)
             {
                 await DisplayAlertAsync("Sukces", "Zalogowano!", "OK");
-                var stack = Shell.Current.Navigation.NavigationStack.ToArray();
-                Shell.Current.Navigation.RemovePage(stack[stack.Length - 1]);
-
-                await Shell.Current.GoToAsync("Profile");
+                await Shell.Current.GoToAsync("//Home/Settings/Profile");
             }
             else
             {
@@ -81,14 +78,14 @@ public partial class LoginPage : ContentPage
 
     /// <summary>
     /// Sprawdza asynchronicznie, czy użytkownik posiada zapisany i aktywny token uwierzytelniający.
-    /// Jeżeli sesja jest aktywna, pomija ekran logowania i automatycznie nawiguje bezpośrednio do strony <c>Profile</c>.
+    /// Jeżeli sesja jest aktywna, czyści stos nawigacji i automatycznie przechodzi do ścieżki <c>//Home/Settings/Profile</c>.
     /// </summary>
     private async void CheckLoginStatus()
     {
         bool hasToken = await _authService.CheckAndSetTokenAsync();
         if (hasToken)
         {
-            await Shell.Current.GoToAsync("Profile");
+            await Shell.Current.GoToAsync("//Home/Settings/Profile");
         }
     }
 
