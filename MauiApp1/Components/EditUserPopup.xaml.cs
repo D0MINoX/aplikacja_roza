@@ -51,7 +51,7 @@ public partial class EditUserPopup : Popup<EditUserResult>
     /// </summary>
     private void UpdateSelectedLabel()
     {
-        string label = _parishOptions.First(o => o.Id == _selectedParishId).Label;
+        string label = _parishOptions.FirstOrDefault(o => o.Id == _selectedParishId).Label;
         SelectedParishLabel.Text = $"Wybrana: {label}";
     }
 
