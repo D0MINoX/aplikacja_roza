@@ -122,7 +122,7 @@
                                 <Label.FormattedText>
                                     <FormattedString>
                                         <Span Text="• Ilustracje tajemnic: " FontAttributes="Bold" />
-                                        <Span Text="[Imię i nazwisko grafika]" />
+                                        <Span Text="Mirosław Bozik" />
                                     </FormattedString>
                                 </Label.FormattedText>
                             </Label>
