@@ -497,9 +497,11 @@ namespace MauiApp1.Views
         /// <param name="e">Argumenty zdarzenia z docelowym adresem URL oraz flagą anulowania.</param>
         private static void OnMeditationWebViewNavigating(object? sender, WebNavigatingEventArgs e)
         {
-            if (!string.IsNullOrWhiteSpace(e.Url)
-                && (e.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-                    || e.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            if (Uri.TryCreate(e.Url, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                && uri.Host != "0.0.0.1"
+                && uri.Host != "0.0.0.0"
+                && uri.Host != "localhost")
             {
                 e.Cancel = true;
             }

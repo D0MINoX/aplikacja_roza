@@ -27,9 +27,12 @@ public partial class MeditationAddPage : ContentPage
         DayPicker.ItemsSource = days;
         HtmlEditorWebView.Navigating += (s, e) =>
         {
-            if (!string.IsNullOrEmpty(e.Url) &&
-                (e.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                 e.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            if (Uri.TryCreate(e.Url, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
+                uri.Host != "0.0.0.1" &&
+                uri.Host != "0.0.0.0" &&
+                uri.Host != "localhost" &&
+                !e.Url.EndsWith("editor.html", StringComparison.OrdinalIgnoreCase))
             {
                 e.Cancel = true;
             }
@@ -40,6 +43,11 @@ public partial class MeditationAddPage : ContentPage
             bool isAppDarkTheme = Application.Current?.UserAppTheme == AppTheme.Dark
                 || (Application.Current?.UserAppTheme == AppTheme.Unspecified && Application.Current?.RequestedTheme == AppTheme.Dark);
             await HtmlEditorWebView.EvaluateJavaScriptAsync($"setDarkMode({isAppDarkTheme.ToString().ToLower()})");
+
+            if (MysteryPicker.SelectedItem != null && DayPicker.SelectedItem != null)
+            {
+                await LoadSelectedMeditationAsync();
+            }
         };
         HtmlEditorWebView.Source = "editor.html";
     }
@@ -100,6 +108,11 @@ public partial class MeditationAddPage : ContentPage
             return;
         }
 
+        await LoadSelectedMeditationAsync();
+    }
+
+    private async Task LoadSelectedMeditationAsync()
+    {
         if (MysteryPicker.SelectedItem != null && DayPicker.SelectedItem != null)
         {
             int date = int.Parse(DayPicker.SelectedItem.ToString()!);

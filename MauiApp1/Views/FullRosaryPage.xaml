@@ -77,41 +77,7 @@
             </ScrollView>
 
             <!-- Przyciski zmiany dnia -->
-            <Grid ColumnDefinitions="*,*" Grid.Row="1" Margin="8,0,8,16">
-
-                <Border Grid.Column="0" HorizontalOptions="Start" Style="{StaticResource NavButton}" Margin="2" Padding="14,10">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="PreviousTapped"/>
-                    </Border.GestureRecognizers>
-                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center" InputTransparent="True">
-                        <Image Source="left_arrow.png"
-                               Style="{StaticResource OptionImage}"
-                               InputTransparent="True">
-                            <Image.Behaviors>
-                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
-                            </Image.Behaviors>
-                        </Image>
-                        <Label InputTransparent="True" Style="{StaticResource OptionLabel}" Text="Wstecz" />
-                    </HorizontalStackLayout>
-                </Border>
-
-                <Border Grid.Column="1" HorizontalOptions="End" Style="{StaticResource NavButton}" Margin="2" Padding="14,10">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="NextTapped"/>
-                    </Border.GestureRecognizers>
-                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center" InputTransparent="True">
-                        <Label InputTransparent="True" Style="{StaticResource OptionLabel}" Text="Dalej" />
-                        <Image Source="right_arrow.png"
-                               Style="{StaticResource OptionImage}"
-                               InputTransparent="True">
-                            <Image.Behaviors>
-                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
-                            </Image.Behaviors>
-                        </Image>
-                    </HorizontalStackLayout>
-                </Border>
-
-            </Grid>
+            
 
         </Grid>
 
