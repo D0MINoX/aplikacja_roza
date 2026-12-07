@@ -1,4 +1,3 @@
-using CommunityToolkit.Maui.Views;
 using MauiApp1.Models;
 using MauiApp1.Services;
 using Plugin.Maui.Audio;
@@ -281,8 +280,10 @@ namespace MauiApp1.Views
         }
 
         /// <summary>
-        /// Buduje rozwijaną kartę (<see cref="Expander"/>) pojedynczej tajemnicy zawierającą ikonę tajemnicy, jej skrócony tytuł, widok <see cref="WebView"/> oraz przycisk oznaczenia ukończenia.
-        /// Leniwie wczytuje treść rozważania z pamięci offline lub z serwera na podstawie pełnej nazwy tajemnicy dopiero przy rozwinięciu karty i zapisuje postęp w <see cref="RosaryProgressStore"/>.
+        /// <summary>
+        /// Buduje rozwijaną kartę pojedynczej tajemnicy zawierającą ikonę tajemnicy, jej skrócony tytuł,
+        /// wyjustowany widok <see cref="WebView"/> (skonfigurowany jako przepuszczający gesty przewijania do nadrzędnego <see cref="ScrollView"/>)
+        /// oraz przyciski odtwarzania lektora i oznaczenia ukończenia.
         /// </summary>
         /// <param name="index">Zero-bazowy indeks tajemnicy w obrębie danej części różańca (od 0 do 4).</param>
         /// <param name="mysteryItem">Model tajemnicy łączący skróconą etykietę wyświetlaną na nagłówku z pełną nazwą do pobrania rozważania.</param>
@@ -311,7 +312,8 @@ namespace MauiApp1.Views
                 FontSize = 19,
                 FontAttributes = FontAttributes.Bold,
                 VerticalOptions = LayoutOptions.Center,
-                LineBreakMode = LineBreakMode.WordWrap
+                LineBreakMode = LineBreakMode.WordWrap,
+                InputTransparent = true
             };
             header.SetDynamicResource(Label.TextColorProperty, "Text");
 
@@ -339,7 +341,8 @@ namespace MauiApp1.Views
                     new ColumnDefinition(GridLength.Auto)
                 },
                 ColumnSpacing = 14,
-                Padding = new Thickness(10, 8),
+                Padding = new Thickness(12, 10),
+                BackgroundColor = Colors.Transparent,
                 Opacity = completed ? CompletedOpacity : 1.0
             };
             headerGrid.Add(iconImage, 0, 0);
@@ -371,8 +374,33 @@ namespace MauiApp1.Views
             audioTap.Tapped += async (_, _) => await ToggleMysteryAudioAsync(mystery, day, audioLabel);
             audioButton.GestureRecognizers.Add(audioTap);
 
+            var loadingLabel = new Label
+            {
+                Text = "Ładowanie rozważania…",
+                FontSize = 15,
+                Margin = new Thickness(14, 12, 56, 12),
+                InputTransparent = true,
+                IsVisible = true
+            };
+            loadingLabel.SetDynamicResource(Label.TextColorProperty, "FadedText");
+
+            // Przezroczysta warstwa nad WebView (poniżej przycisku audio ZIndex=10),
+            // dzięki której kółko myszy na Windowsie oraz gesty dotyku trafiają do głównego ScrollView.
+            var scrollTouchShield = new BoxView
+            {
+                Color = Colors.Transparent,
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Fill,
+                ZIndex = 5
+            };
+
             WebView? webView = null;
-            var webViewContainer = new Grid();
+            var webViewContainer = new Grid
+            {
+                MinimumHeightRequest = 56
+            };
+            webViewContainer.Children.Add(loadingLabel);
+            webViewContainer.Children.Add(scrollTouchShield);
             webViewContainer.Children.Add(audioButton);
 
             var completeLabel = new Label
@@ -395,41 +423,57 @@ namespace MauiApp1.Views
             var completeTap = new TapGestureRecognizer();
             complete.GestureRecognizers.Add(completeTap);
 
-            var content = new VerticalStackLayout { Spacing = 4 };
+            var content = new VerticalStackLayout
+            {
+                Spacing = 4,
+                IsVisible = false
+            };
             content.Children.Add(webViewContainer);
             content.Children.Add(complete);
-            var expander = new Expander { Header = headerGrid, Content = content };
+
+            var cardStack = new VerticalStackLayout
+            {
+                Spacing = 0
+            };
+            cardStack.Children.Add(headerGrid);
+            cardStack.Children.Add(content);
+
             var border = new Border
             {
-                Content = expander,
+                Content = cardStack,
                 Margin = 0,
-                Padding = 0
+                Padding = 0,
+                MinimumHeightRequest = 68
             };
             border.SetDynamicResource(StyleProperty, "MenuOption");
-            border.MinimumHeightRequest = 68;
             MysteriesContainer.Children.Add(border);
 
+            bool isExpanded = false;
             bool loading = false;
             bool loaded = false;
-            expander.ExpandedChanged += async (_, _) =>
+
+            var headerTap = new TapGestureRecognizer();
+            headerTap.Tapped += async (_, _) =>
             {
-                _ = chevronPath.RotateToAsync(expander.IsExpanded ? 180 : 0, 160, Easing.CubicInOut);
-                if (!expander.IsExpanded || loading || loaded)
+                isExpanded = !isExpanded;
+                content.IsVisible = isExpanded;
+                _ = chevronPath.RotateToAsync(isExpanded ? 180 : 0, 160, Easing.CubicInOut);
+
+                if (!isExpanded || loading || loaded)
                 {
                     return;
                 }
 
                 if (webView == null)
                 {
-                    webView = new WebView();
-                    webView.Navigating += OnMeditationWebViewNavigating;
+                    webView = CreateScrollPassthroughWebView(() => loadingLabel.IsVisible = false);
                     webViewContainer.Children.Insert(0, webView);
                 }
 
                 loading = true;
+                loadingLabel.IsVisible = true;
                 try
                 {
-                    LoadHtmlToWebView(webView, "<p>Ładowanie rozważania…</p>");
                     var meditation = await GetMeditationFromLocalFile(day, mystery);
                     if (meditation == null && Preferences.Default.Get("AutoDownloadMeditations", false))
                     {
@@ -450,13 +494,16 @@ namespace MauiApp1.Views
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(ex);
-                    LoadHtmlToWebView(webView, "<p>Nie udało się pobrać rozważania. Zwiń i ponownie rozwiń tajemnicę, aby spróbować jeszcze raz.</p>");
+                    LoadHtmlToWebView(
+                        webView,
+                        "<p>Nie udało się pobrać rozważania. Zwiń i ponownie rozwiń tajemnicę, aby spróbować jeszcze raz.</p>");
                 }
                 finally
                 {
                     loading = false;
                 }
             };
+            headerGrid.GestureRecognizers.Add(headerTap);
 
             completeTap.Tapped += async (_, _) =>
             {
@@ -474,7 +521,9 @@ namespace MauiApp1.Views
                     completed = true;
                     completeLabel.Text = "Ukończono ✓";
                     headerGrid.Opacity = CompletedOpacity;
-                    expander.IsExpanded = false;
+                    isExpanded = false;
+                    content.IsVisible = false;
+                    _ = chevronPath.RotateToAsync(0, 160, Easing.CubicInOut);
                 }
                 catch (Exception ex)
                 {
@@ -488,6 +537,106 @@ namespace MauiApp1.Views
                     _isBusy = false;
                 }
             };
+        }
+
+        /// <summary>
+        /// Tworzy instancję <see cref="WebView"/> wyświetlającą wyjustowany tekst HTML z dzieleniem wyrazów,
+        /// automatycznie rozciąganą na pełną wysokość całego rozważania i przepuszczającą gesty przewijania do <see cref="ScrollView"/>.
+        /// </summary>
+        private static WebView CreateScrollPassthroughWebView(Action? onContentMeasured = null)
+        {
+            var wv = new WebView
+            {
+                InputTransparent = true,
+                MinimumHeightRequest = 56,
+                ZIndex = 0
+            };
+            wv.Navigating += OnMeditationWebViewNavigating;
+            wv.HandlerChanged += (_, _) =>
+            {
+#if ANDROID
+                if (wv.Handler?.PlatformView is Android.Webkit.WebView androidWebView)
+                {
+                    androidWebView.Focusable = false;
+                    androidWebView.FocusableInTouchMode = false;
+                    androidWebView.Clickable = false;
+                    androidWebView.LongClickable = false;
+                    androidWebView.VerticalScrollBarEnabled = false;
+                    androidWebView.HorizontalScrollBarEnabled = false;
+                    androidWebView.Touch += (s, e) =>
+                    {
+                        (s as Android.Views.View)?.Parent?.RequestDisallowInterceptTouchEvent(false);
+                        e.Handled = true;
+                    };
+                }
+#elif IOS || MACCATALYST
+                if (wv.Handler?.PlatformView is WebKit.WKWebView wkWebView)
+                {
+                    wkWebView.UserInteractionEnabled = false;
+                    wkWebView.ScrollView.ScrollEnabled = false;
+                    wkWebView.ScrollView.Bounces = false;
+                }
+#elif WINDOWS
+                if (wv.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.WebView2 winWebView)
+                {
+                    winWebView.IsHitTestVisible = false;
+                }
+#endif
+            };
+
+            double lastMeasuredWidth = -1;
+            wv.Navigated += async (_, _) =>
+            {
+                onContentMeasured?.Invoke();
+                lastMeasuredWidth = wv.Width;
+                await UpdateWebViewHeightAsync(wv);
+            };
+
+            wv.SizeChanged += async (_, _) =>
+            {
+                if (wv.Width > 0 && Math.Abs(wv.Width - lastMeasuredWidth) > 2)
+                {
+                    lastMeasuredWidth = wv.Width;
+                    await UpdateWebViewHeightAsync(wv);
+                }
+            };
+
+            return wv;
+        }
+
+        /// <summary>
+        /// Odczytuje rzeczywistą wysokość kontenera <c>#meditation-root</c> w pikselach CSS (odpowiadających jednostkom niezależnym MAUI)
+        /// i ustawia <see cref="VisualElement.HeightRequest"/> tak, aby całe rozważanie było widoczne bez wewnętrznego paska przewijania.
+        /// </summary>
+        private static async Task UpdateWebViewHeightAsync(WebView wv)
+        {
+            const string measureJs = "(function(){ var el = document.getElementById('meditation-root'); return el ? Math.ceil(el.getBoundingClientRect().height).toString() : '0'; })()";
+
+            for (int pass = 0; pass < 3; pass++)
+            {
+                if (pass > 0)
+                {
+                    await Task.Delay(pass == 1 ? 70 : 200);
+                }
+
+                try
+                {
+                    string? raw = await wv.EvaluateJavaScriptAsync(measureJs);
+                    string cleaned = raw?.Trim('"', '\'', ' ') ?? "0";
+                    if (double.TryParse(cleaned, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double h)
+                        && h > 20)
+                    {
+                        double targetHeight = h + 20;
+                        if (Math.Abs(wv.HeightRequest - targetHeight) > 1)
+                        {
+                            wv.HeightRequest = targetHeight;
+                        }
+                    }
+                }
+                catch
+                {
+                }
+            }
         }
 
         /// <summary>
@@ -508,8 +657,8 @@ namespace MauiApp1.Views
         }
 
         /// <summary>
-        /// Opakowuje treść rozważania w pełny szablon HTML5 z regułami bezpieczeństwa CSP oraz stylami dostosowanymi do jasnego lub ciemnego motywu.
-        /// Przypisuje wygenerowany dokument jako źródło wskazanej kontrolki <see cref="WebView"/> wewnątrz rozwijanej karty tajemnicy.
+        /// Opakowuje treść rozważania w pełny szablon HTML5 z regułami bezpieczeństwa CSP, justowaniem i dzieleniem wyrazów
+        /// oraz kontenerem pomiarowym <c>#meditation-root</c>.
         /// </summary>
         /// <param name="meditationWebView">Docelowa kontrolka <see cref="WebView"/>, w której ma zostać wyrenderowana treść HTML.</param>
         /// <param name="contentHtml">Kod HTML rozważania lub komunikatu informacyjnego do osadzenia w sekcji <c>body</c>.</param>
@@ -531,15 +680,15 @@ namespace MauiApp1.Views
 <html lang='pl'>  
 <head>      
     <meta charset='utf-8'>      
-    <meta http-equiv='Content-Security-Policy' content=""default-src 'none'; script-src 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:;"">
+    <meta http-equiv='Content-Security-Policy' content=""object-src 'none'; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:;"">
     <meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>      
     <style>          
-        body {{              
+        html, body {{              
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;              
             font-size: 16px;              
             line-height: 1.6;              
             color: {textColor};              
-            padding: 4px;              
+            padding: 0;              
             margin: 0;              
             background-color: {bgColor};                              
             text-align: justify;              
@@ -548,7 +697,14 @@ namespace MauiApp1.Views
             -moz-hyphens: auto;              
             -ms-hyphens: auto;              
             hyphens: auto;
-        }}          
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }}
+        #meditation-root {{
+            padding: 8px 12px 12px 12px;
+            overflow: hidden;
+        }}
         p {{              
             text-align: justify;              
             text-justify: inter-word;              
@@ -564,6 +720,10 @@ namespace MauiApp1.Views
             -ms-hyphens: none !important;              
             hyphens: none !important;               
             word-break: keep-all; 
+        }}
+        #meditation-root > h1:first-child, #meditation-root > h2:first-child, #meditation-root > p:first-child {{
+            margin-top: 4px;
+            padding-right: 48px;
         }}
         
         /* Mapowanie czcionek systemowych z edytora Quill */
@@ -581,7 +741,7 @@ namespace MauiApp1.Views
     </style>  
 </head>  
 <body>      
-    {contentHtml}  
+    <div id='meditation-root'>{contentHtml}</div>  
 </body>  
 </html>";
 
