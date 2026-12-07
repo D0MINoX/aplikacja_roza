@@ -69,17 +69,10 @@
             </Border>
         </Grid>
 
-        <!-- Lista tajemnic i nawigacja dni -->
-        <Grid Grid.Row="1" RowDefinitions="*,auto" RowSpacing="4" Padding="0">
-
-            <ScrollView Grid.Row="0">
-                <VerticalStackLayout x:Name="MysteriesContainer" Spacing="16" Padding="10,12,10,16" />
-            </ScrollView>
-
-            <!-- Przyciski zmiany dnia -->
-            
-
-        </Grid>
+        <!-- Lista tajemnic -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="MysteriesContainer" Spacing="16" Padding="12,12,12,20" />
+        </ScrollView>
 
         <mauiapp1:BottomMenu Grid.Row="2"></mauiapp1:BottomMenu>
 
