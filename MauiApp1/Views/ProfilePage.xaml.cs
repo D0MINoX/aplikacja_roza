@@ -243,15 +243,7 @@ public partial class ProfilePage : ContentPage
 
             int? currentParishId = isParish && Parish > 0 ? Parish : null;
             var popup = new EditUserPopup(UserName, UserSurname, UserEmail, parishesResult.Data, currentParishId);
-            var result = await this.ShowPopupAsync<EditUserResult>(popup, new PopupOptions
-            {
-                Shape = new RoundRectangle
-                {
-                    CornerRadius = new CornerRadius(10),
-                    StrokeThickness = 0
-                },
-                Shadow = null
-            });
+            var result = await this.ShowPopupAsync<EditUserResult>(popup);
 
             if (result?.Result is EditUserResult data && !result.WasDismissedByTappingOutsideOfPopup)
             {
@@ -284,15 +276,7 @@ public partial class ProfilePage : ContentPage
     /// <param name="e">Argumenty zdarzenia dotknięcia lub kliknięcia.</param>
     private async void PasswordEditTapped(object sender, EventArgs e)
     {
-        var result = await this.ShowPopupAsync<EditPasswordResult>(new EditPasswordPopup(), new PopupOptions
-        {
-            Shape = new RoundRectangle
-            {
-                CornerRadius = new CornerRadius(10),
-                StrokeThickness = 0
-            },
-            Shadow = null
-        });
+        var result = await this.ShowPopupAsync<EditPasswordResult>(new EditPasswordPopup());
 
         if (result?.Result is EditPasswordResult data && !result.WasDismissedByTappingOutsideOfPopup)
         {
