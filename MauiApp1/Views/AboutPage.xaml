@@ -280,6 +280,16 @@
                                     <TapGestureRecognizer Tapped="ContactEmail_Tapped" />
                                 </Label.GestureRecognizers>
                             </Label>
+                            <Label Text="lub"/>
+                            <Label Text="slawomir.bak.sb@gmail.com"
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource LinkText}"
+                                   TextDecorations="Underline"
+                                   LineBreakMode="WordWrap">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="ContactEmail2_Tapped" />
+                                </Label.GestureRecognizers>
+                            </Label>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Border>

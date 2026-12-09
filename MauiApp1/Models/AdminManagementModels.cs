@@ -21,6 +21,7 @@ namespace MauiApp1.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? City { get; set; }
         public int RosariesCount { get; set; }
         public int? MainZelatorId { get; set; }
         public string MainZelatorName { get; set; } = string.Empty;

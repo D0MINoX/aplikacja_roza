@@ -12,21 +12,23 @@ public partial class SelectParish : ContentPage
 {
     private readonly ParishService _parishService;
     private bool _loadingParishes;
+    private bool _updatingCityFilter;
     private List<Parish> _allParishes = new();
 
     /// <summary>
-    /// Odświeża listę kafelków parafii na podstawie frazy z pola wyszukiwania (bez rozróżniania wielkości liter i polskich znaków),
+    /// Odświeża listę kafelków parafii na podstawie wybranej miejscowości oraz frazy z pola wyszukiwania (bez rozróżniania wielkości liter i polskich znaków),
     /// zachowując podświetlenie aktualnie wybranej parafii.
     /// </summary>
     private void RenderParishes()
     {
         string query = SearchEntry.Text ?? string.Empty;
+        string? selectedCity = CityPicker.SelectedItem as string;
         ParishContainer.Children.Clear();
 
         int count = 0;
         foreach (var parish in _allParishes)
         {
-            if (!Components.ParishPickerPopup.Matches(parish.Name, query))
+            if (!Components.ParishPickerPopup.MatchesParish(parish, query, selectedCity))
             {
                 continue;
             }
@@ -52,6 +54,30 @@ public partial class SelectParish : ContentPage
             empty.SetDynamicResource(Label.TextColorProperty, "FadedText");
             ParishContainer.Children.Add(empty);
         }
+    }
+
+    private void PopulateCityFilter()
+    {
+        _updatingCityFilter = true;
+        try
+        {
+            CityPicker.ItemsSource = Components.ParishPickerPopup.BuildCityOptions(_allParishes);
+            CityPicker.SelectedIndex = 0;
+        }
+        finally
+        {
+            _updatingCityFilter = false;
+        }
+    }
+
+    private void CityPicker_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_updatingCityFilter)
+        {
+            return;
+        }
+
+        RenderParishes();
     }
 
     /// <summary>
@@ -109,6 +135,7 @@ public partial class SelectParish : ContentPage
                 {
                     _allParishes = result.Data;
                     selectedParish = 0;
+                    PopulateCityFilter();
                     RenderParishes();
 
                     return;
@@ -168,7 +195,26 @@ public partial class SelectParish : ContentPage
         {
             Text = parish.Name
         };
-        border.Content = label;
+
+        if (!string.IsNullOrWhiteSpace(parish.City))
+        {
+            var cityLabel = new Label
+            {
+                Text = parish.City.Trim(),
+                FontSize = 12
+            };
+            cityLabel.SetDynamicResource(Label.TextColorProperty, "FadedText");
+
+            border.Content = new VerticalStackLayout
+            {
+                Spacing = 2,
+                Children = { label, cityLabel }
+            };
+        }
+        else
+        {
+            border.Content = label;
+        }
 
         return border;
     }

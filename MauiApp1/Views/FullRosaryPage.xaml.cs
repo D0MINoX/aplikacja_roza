@@ -386,9 +386,11 @@ namespace MauiApp1.Views
 
             // Przezroczysta warstwa nad WebView (poniżej przycisku audio ZIndex=10),
             // dzięki której kółko myszy na Windowsie oraz gesty dotyku trafiają do głównego ScrollView.
-            var scrollTouchShield = new BoxView
+            // Używamy Grid zamiast BoxView, ponieważ globalny styl BoxView w DefaultStyles.xaml
+            // wymusza HeightRequest=1 i BackgroundColor=Accent (tworząc poziomą linię w poprzek tekstu).
+            var scrollTouchShield = new Grid
             {
-                Color = Colors.Transparent,
+                BackgroundColor = Colors.Transparent,
                 HorizontalOptions = LayoutOptions.Fill,
                 VerticalOptions = LayoutOptions.Fill,
                 ZIndex = 5
@@ -587,17 +589,35 @@ namespace MauiApp1.Views
             double lastMeasuredWidth = -1;
             wv.Navigated += async (_, _) =>
             {
-                onContentMeasured?.Invoke();
-                lastMeasuredWidth = wv.Width;
-                await UpdateWebViewHeightAsync(wv);
+                try
+                {
+                    if (onContentMeasured != null)
+                    {
+                        MainThread.BeginInvokeOnMainThread(onContentMeasured);
+                    }
+
+                    lastMeasuredWidth = wv.Width;
+                    await UpdateWebViewHeightAsync(wv);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"WebView.Navigated error: {ex.Message}");
+                }
             };
 
             wv.SizeChanged += async (_, _) =>
             {
-                if (wv.Width > 0 && Math.Abs(wv.Width - lastMeasuredWidth) > 2)
+                try
                 {
-                    lastMeasuredWidth = wv.Width;
-                    await UpdateWebViewHeightAsync(wv);
+                    if (wv.Width > 0 && Math.Abs(wv.Width - lastMeasuredWidth) > 2)
+                    {
+                        lastMeasuredWidth = wv.Width;
+                        await UpdateWebViewHeightAsync(wv);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"WebView.SizeChanged error: {ex.Message}");
                 }
             };
 
@@ -745,10 +765,17 @@ namespace MauiApp1.Views
 </body>  
 </html>";
 
-            meditationWebView.Source = new HtmlWebViewSource
+            try
             {
-                Html = fullHtmlPage
-            };
+                meditationWebView.Source = new HtmlWebViewSource
+                {
+                    Html = fullHtmlPage
+                };
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"FullRosaryPage.LoadHtmlToWebView error: {ex.Message}");
+            }
         }
 
         /// <summary>

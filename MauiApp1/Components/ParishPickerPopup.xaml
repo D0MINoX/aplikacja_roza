@@ -15,6 +15,15 @@
             Wybierz Swoją parafie
         </Label>
 
+        <Border StrokeShape="RoundRectangle 10"
+                Stroke="{DynamicResource Accent}"
+                StrokeThickness="1"
+                Padding="8,0">
+            <Picker x:Name="CityPicker"
+                    Title="Miejscowość"
+                    SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
+        </Border>
+
         <controls:MyEntry x:Name="SearchEntry"
                           Placeholder="Wyszukaj parafię..."
                           ReturnType="Search"

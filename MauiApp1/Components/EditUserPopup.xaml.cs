@@ -9,8 +9,9 @@ namespace MauiApp1.Components;
 /// </summary>
 public partial class EditUserPopup : Popup<EditUserResult>
 {
-    private readonly List<(int? Id, string Label)> _parishOptions = new();
+    private readonly List<(int? Id, string Label, string? City)> _parishOptions = new();
     private int? _selectedParishId;
+    private bool _updatingCityFilter;
 
     /// <summary>
     /// Inicjalizuje okno edycji profilu użytkownika i wstępnie uzupełnia pola formularza jego dotychczasowymi danymi oraz listą parafii.
@@ -28,18 +29,29 @@ public partial class EditUserPopup : Popup<EditUserResult>
         SurnameEntry.Text = surname;
         EmailEntry.Text = email;
 
-        _parishOptions.Add((-1, "Brak parafii"));
+        _parishOptions.Add((-1, "Brak parafii", null));
         if (parishes != null)
         {
             foreach (var parish in parishes)
             {
-                _parishOptions.Add((parish.Id, parish.Name));
+                _parishOptions.Add((parish.Id, parish.Name, parish.City));
             }
         }
 
         if (currentParishId.HasValue && currentParishId.Value > 0 && _parishOptions.Any(o => o.Id == currentParishId.Value))
         {
             _selectedParishId = currentParishId.Value;
+        }
+
+        _updatingCityFilter = true;
+        try
+        {
+            CityPicker.ItemsSource = ParishPickerPopup.BuildCityOptions(parishes ?? Enumerable.Empty<Parish>());
+            CityPicker.SelectedIndex = 0;
+        }
+        finally
+        {
+            _updatingCityFilter = false;
         }
 
         UpdateSelectedLabel();
@@ -51,16 +63,19 @@ public partial class EditUserPopup : Popup<EditUserResult>
     /// </summary>
     private void UpdateSelectedLabel()
     {
-        string label = _parishOptions.FirstOrDefault(o => o.Id == _selectedParishId).Label;
+        var match = _parishOptions.FirstOrDefault(o => o.Id == _selectedParishId);
+        string label = string.IsNullOrEmpty(match.Label) ? "Brak parafii" : match.Label;
         SelectedParishLabel.Text = $"Wybrana: {label}";
     }
 
     /// <summary>
-    /// Odświeża listę parafii pasujących do frazy z pola wyszukiwania i podświetla aktualnie wybraną pozycję.
+    /// Odświeża listę parafii pasujących do wybranej miejscowości oraz frazy z pola wyszukiwania i podświetla aktualnie wybraną pozycję.
     /// </summary>
     private void RefreshParishList()
     {
         string query = ParishSearchEntry.Text ?? string.Empty;
+        string? selectedCity = CityPicker.SelectedItem as string;
+        bool hasCityFilter = !string.IsNullOrWhiteSpace(selectedCity) && selectedCity != ParishPickerPopup.AllCitiesOption;
         var colorSelected = (Color)Application.Current.Resources["TertiaryFaded"];
         var borderStyle = (Style)Application.Current.Resources["ListElement"];
 
@@ -72,11 +87,21 @@ public partial class EditUserPopup : Popup<EditUserResult>
 
             foreach (var option in _parishOptions)
             {
-                // opcja "Brak parafii" (null w bazie) jest zawsze widoczna na górze listy
-                bool isNone = option.Id == null;
-                if (!isNone && !ParishPickerPopup.Matches(option.Label, query))
+                // opcja "Brak parafii" (-1) jest zawsze widoczna na górze listy
+                bool isNone = option.Id == -1 || option.Id == null;
+                if (!isNone)
                 {
-                    continue;
+                    if (!ParishPickerPopup.MatchesCity(option.City, selectedCity))
+                    {
+                        continue;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(query)
+                        && !ParishPickerPopup.Matches(option.Label, query)
+                        && !ParishPickerPopup.Matches(option.City ?? string.Empty, query))
+                    {
+                        continue;
+                    }
                 }
 
                 var border = new Border { Style = borderStyle };
@@ -94,7 +119,26 @@ public partial class EditUserPopup : Popup<EditUserResult>
                     RefreshParishList();
                 };
                 border.GestureRecognizers.Add(tap);
-                border.Content = new Label { Text = option.Label };
+
+                var nameLabel = new Label { Text = option.Label };
+                if (!isNone && !string.IsNullOrWhiteSpace(option.City))
+                {
+                    var cityLabel = new Label
+                    {
+                        Text = option.City.Trim(),
+                        FontSize = 12
+                    };
+                    cityLabel.SetDynamicResource(Label.TextColorProperty, "FadedText");
+                    border.Content = new VerticalStackLayout
+                    {
+                        Spacing = 2,
+                        Children = { nameLabel, cityLabel }
+                    };
+                }
+                else
+                {
+                    border.Content = nameLabel;
+                }
 
                 ParishList.Children.Add(border);
                 if (!isNone)
@@ -103,7 +147,7 @@ public partial class EditUserPopup : Popup<EditUserResult>
                 }
             }
 
-            if (count == 0 && !string.IsNullOrWhiteSpace(query))
+            if (count == 0 && (!string.IsNullOrWhiteSpace(query) || hasCityFilter))
             {
                 var empty = new Label
                 {
@@ -119,6 +163,16 @@ public partial class EditUserPopup : Popup<EditUserResult>
         {
             ParishList.BatchCommit();
         }
+    }
+
+    private void CityPicker_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_updatingCityFilter)
+        {
+            return;
+        }
+
+        RefreshParishList();
     }
 
     /// <summary>
