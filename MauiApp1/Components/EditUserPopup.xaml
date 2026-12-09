@@ -8,7 +8,6 @@
     x:Class="MauiApp1.Components.EditUserPopup"
     x:TypeArguments="models:EditUserResult"
     Padding="0"
-    Margin="0"
     HorizontalOptions="FillAndExpand"
     VerticalOptions="End"
     CanBeDismissedByTappingOutsideOfPopup="True">
@@ -16,15 +15,21 @@
     <Border BackgroundColor="{DynamicResource Primary}" HorizontalOptions="FillAndExpand">
 
         <VerticalStackLayout Padding="10" Spacing="10">
-
+            <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+            <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
+            
             <!-- header -->
             <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="Zmień dane" VerticalOptions="Center" FontSize="Large"/>
+                <Label Grid.Column="0" Text="Zmień dane" VerticalOptions="Center" FontSize="18"/>
                 <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="30" HeightRequest="30">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="CloseTapped"/>
                     </Border.GestureRecognizers>
-                    <Label Text="✕" VerticalOptions="Center" FontSize="Large"/>
+                    <Image Source="x.png" Style="{StaticResource OptionImage}" HeightRequest="20" WidthRequest="20">
+                        <Image.Behaviors>
+                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                        </Image.Behaviors>
+                    </Image>
                 </Border>
             </Grid>
 

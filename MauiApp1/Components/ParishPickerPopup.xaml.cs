@@ -300,4 +300,7 @@ public partial class ParishPickerPopup : Popup
 
         return border;
     }
+
+    private async void CloseTapped(object sender, EventArgs e)
+        => await CloseAsync();
 }

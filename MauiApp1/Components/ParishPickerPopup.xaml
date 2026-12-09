@@ -1,38 +1,53 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<toolkit:Popup  xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-                xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<toolkit:Popup  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                 xmlns:controls="clr-namespace:MauiApp1.Controls"
                 x:Class="MauiApp1.Components.ParishPickerPopup"
-                CanBeDismissedByTappingOutsideOfPopup="True"
-                BackgroundColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}">
-    
-    <VerticalStackLayout Spacing="10">
-        <!-- ten label jest tylko po to zeby zmieniac kolor popup dynamicnie -->
-        <Label x:Name="Ref" BackgroundColor="{DynamicResource Primary}" IsEnabled="False" IsVisible="False" />
+                Padding="0"
+                Margin="0"
+                HorizontalOptions="FillAndExpand"
+                CanBeDismissedByTappingOutsideOfPopup="True">
 
-        <Label x:Name="PickerLabel">
-            Wybierz Swoją parafie
-        </Label>
+    <Border BackgroundColor="{DynamicResource Primary}" HorizontalOptions="FillAndExpand">
+        <VerticalStackLayout Spacing="10" Padding="10">
+            <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+            <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
-        <Border StrokeShape="RoundRectangle 10"
-                Stroke="{DynamicResource Accent}"
-                StrokeThickness="1"
-                Padding="8,0">
-            <Picker x:Name="CityPicker"
-                    Title="Miejscowość"
-                    SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
-        </Border>
+            <!-- header -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="Wybierz Swoją parafie" VerticalOptions="Center" FontSize="18" x:Name="PickerLabel"/>
+                <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="30" HeightRequest="30">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="CloseTapped"/>
+                    </Border.GestureRecognizers>
+                    <Image Source="x.png" Style="{StaticResource OptionImage}" HeightRequest="20" WidthRequest="20">
+                        <Image.Behaviors>
+                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                        </Image.Behaviors>
+                    </Image>
+                </Border>
+            </Grid>
 
-        <controls:MyEntry x:Name="SearchEntry"
-                          Placeholder="Wyszukaj parafię..."
-                          ReturnType="Search"
-                          TextChanged="SearchEntry_TextChanged"/>
+            <Border StrokeShape="RoundRectangle 10"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="8,0">
+                <Picker x:Name="CityPicker"
+                        Title="Miejscowość"
+                        SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
+            </Border>
 
-        <ScrollView MaximumHeightRequest="320">
-            <VerticalStackLayout x:Name="Picker" Spacing="10"/>
-        </ScrollView>
+            <controls:MyEntry x:Name="SearchEntry"
+                              Placeholder="Wyszukaj parafię..."
+                              ReturnType="Search"
+                              TextChanged="SearchEntry_TextChanged"/>
 
-    </VerticalStackLayout>
-    
+            <ScrollView MaximumHeightRequest="320">
+                <VerticalStackLayout x:Name="Picker" Spacing="10"/>
+            </ScrollView>
+
+        </VerticalStackLayout>
+    </Border>
+
 </toolkit:Popup>
