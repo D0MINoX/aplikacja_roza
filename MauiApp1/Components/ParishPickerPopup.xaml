@@ -29,10 +29,19 @@
                 </Border>
             </Grid>
 
+            <Border StrokeShape="RoundRectangle 10"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="8,0">
+                <Picker x:Name="CityPicker"
+                        Title="Miejscowość"
+                        SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
+            </Border>
+
             <controls:MyEntry x:Name="SearchEntry"
-                      Placeholder="Wyszukaj parafię..."
-                      ReturnType="Search"
-                      TextChanged="SearchEntry_TextChanged"/>
+                              Placeholder="Wyszukaj parafię..."
+                              ReturnType="Search"
+                              TextChanged="SearchEntry_TextChanged"/>
 
             <ScrollView MaximumHeightRequest="320">
                 <VerticalStackLayout x:Name="Picker" Spacing="10"/>

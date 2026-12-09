@@ -108,14 +108,15 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             return;
         }
 
-        StopSpeaking();
         int updateVersion = ++_dateUpdateVersion;
         int selectedDay = date;
-        Complete.Opacity = 1;
-        SectionTitleLabel.IsVisible = false;
 
         try
         {
+            StopSpeaking();
+            Complete.Opacity = 1;
+            SectionTitleLabel.IsVisible = false;
+
             string selectedMystery = Preferences.Default.Get("LastMystery", "Zwiastowanie Najświętszej Maryi Pannie");
             _currentMystery = selectedMystery;
             MysteryLabel.Text = selectedMystery;
@@ -156,12 +157,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine(ex);
+            CrashReportService.SaveCrash("FullMeditationPage.UpdateDate", ex);
             if (updateVersion == _dateUpdateVersion)
             {
                 LoadHtmlToWebView("<p style='text-align: center; color: red;'>Błąd połączenia</p>");
             }
-
-            System.Diagnostics.Debug.WriteLine(ex.Message);
         }
     }
 
@@ -308,10 +309,17 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
 </body>
 </html>";
 
-        MeditationWebView.Source = new HtmlWebViewSource
+        try
         {
-            Html = fullHtmlPage
-        };
+            MeditationWebView.Source = new HtmlWebViewSource
+            {
+                Html = fullHtmlPage
+            };
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"LoadHtmlToWebView error: {ex.Message}");
+        }
     }
 
     /// <summary>

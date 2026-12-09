@@ -27,6 +27,8 @@ namespace MauiApp1
         /// <returns>W pełni skonfigurowana i gotowa do uruchomienia instancja aplikacji <see cref="MauiApp"/>.</returns>
         public static MauiApp CreateMauiApp()
         {
+            CrashReportService.RegisterGlobalHandlers();
+
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
@@ -99,7 +101,8 @@ namespace MauiApp1
 
             builder.Services.AddSingleton(new HttpClient(authHandler)
             {
-                BaseAddress = new Uri(baseAddress)
+                BaseAddress = new Uri(baseAddress),
+                Timeout = TimeSpan.FromSeconds(25)
             });
 
 #if DEBUG

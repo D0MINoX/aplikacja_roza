@@ -20,11 +20,21 @@
             </Label>
         </Grid>
 
-        <controls:MyEntry Grid.Row="1" x:Name="SearchEntry"
-                          Margin="20,0"
-                          Placeholder="Wyszukaj parafię..."
-                          ReturnType="Search"
-                          TextChanged="SearchEntry_TextChanged"/>
+        <VerticalStackLayout Grid.Row="1" Spacing="8" Margin="20,0">
+            <Border StrokeShape="RoundRectangle 10"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="8,0">
+                <Picker x:Name="CityPicker"
+                        Title="Miejscowość"
+                        SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
+            </Border>
+
+            <controls:MyEntry x:Name="SearchEntry"
+                              Placeholder="Wyszukaj parafię..."
+                              ReturnType="Search"
+                              TextChanged="SearchEntry_TextChanged"/>
+        </VerticalStackLayout>
 
         <ScrollView Grid.Row="2">
             <VerticalStackLayout x:Name="ParishContainer"/>

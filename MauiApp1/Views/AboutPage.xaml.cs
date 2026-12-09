@@ -72,5 +72,16 @@ namespace MauiApp1.Views
                 // Ignoruj brak skonfigurowanego klienta poczty na urządzeniu
             }
         }
+        private async void ContactEmail2_Tapped(object sender, TappedEventArgs e)
+        {
+            try
+            {
+                await Launcher.Default.OpenAsync("mailto:slawomir.bak.sb@gmail.com");
+            }
+            catch
+            {
+                // Ignoruj brak skonfigurowanego klienta poczty na urządzeniu
+            }
+        }
     }
 }

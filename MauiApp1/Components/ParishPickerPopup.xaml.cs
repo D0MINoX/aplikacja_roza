@@ -11,6 +11,8 @@ namespace MauiApp1.Components;
 /// </summary>
 public partial class ParishPickerPopup : Popup
 {
+    public const string AllCitiesOption = "Wszystkie miejscowości";
+
     private bool _isInitializing;
     private List<Parish> _allParishes = new();
 
@@ -23,7 +25,85 @@ public partial class ParishPickerPopup : Popup
     {
         InitializeComponent();
         _allParishes = val ?? new List<Parish>();
+        InitializeCityFilter();
         GenerateForParish(_allParishes);
+    }
+
+    private void InitializeCityFilter()
+    {
+        _isInitializing = true;
+        try
+        {
+            CityPicker.ItemsSource = BuildCityOptions(_allParishes);
+            CityPicker.SelectedIndex = 0;
+        }
+        finally
+        {
+            _isInitializing = false;
+        }
+    }
+
+    /// <summary>
+    /// Tworzy posortowaną listę unikalnych miejscowości na podstawie kolekcji parafii, z domyślną opcją <see cref="AllCitiesOption"/> na początku.
+    /// </summary>
+    public static List<string> BuildCityOptions(IEnumerable<Parish> parishes)
+    {
+        var seen = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var parish in parishes)
+        {
+            string? trimmed = parish.City?.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed))
+            {
+                continue;
+            }
+
+            string key = Normalize(trimmed);
+            if (!seen.ContainsKey(key))
+            {
+                seen[key] = trimmed;
+            }
+        }
+
+        var polishComparer = StringComparer.Create(new CultureInfo("pl-PL"), ignoreCase: true);
+        var options = new List<string>(seen.Count + 1) { AllCitiesOption };
+        options.AddRange(seen.Values.OrderBy(c => c, polishComparer));
+        return options;
+    }
+
+    /// <summary>
+    /// Sprawdza, czy miejscowość parafii pasuje do wybranej w filtrze miejscowości (ignorując wielkość liter i polskie znaki).
+    /// </summary>
+    public static bool MatchesCity(string? parishCity, string? selectedCity)
+    {
+        if (string.IsNullOrWhiteSpace(selectedCity) || selectedCity == AllCitiesOption)
+        {
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(parishCity))
+        {
+            return false;
+        }
+
+        return Normalize(parishCity.Trim()) == Normalize(selectedCity.Trim());
+    }
+
+    /// <summary>
+    /// Sprawdza, czy parafia spełnia jednocześnie wybrany filtr miejscowości oraz frazę wpisaną w wyszukiwarce (dopasowanie po nazwie parafii lub miejscowości).
+    /// </summary>
+    public static bool MatchesParish(Parish parish, string query, string? selectedCity)
+    {
+        if (!MatchesCity(parish.City, selectedCity))
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return true;
+        }
+
+        return Matches(parish.Name, query) || Matches(parish.City ?? string.Empty, query);
     }
 
     /// <summary>
@@ -67,8 +147,18 @@ public partial class ParishPickerPopup : Popup
         GenerateForParish(_allParishes);
     }
 
+    private void CityPicker_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_isInitializing)
+        {
+            return;
+        }
+
+        GenerateForParish(_allParishes);
+    }
+
     /// <summary>
-    /// Generuje na głównym wątku interfejsu listę wizualnych kafelków parafii pasujących do frazy z pola wyszukiwania, wraz z opcją braku wyboru parafii (widoczną przy pustej frazie).
+    /// Generuje na głównym wątku interfejsu listę wizualnych kafelków parafii pasujących do wybranej miejscowości oraz frazy z pola wyszukiwania, wraz z opcją braku wyboru parafii (widoczną przy braku aktywnych filtrów).
     /// Odczytuje zapisany w <see cref="Preferences"/> klucz <c>ParishId</c>, aby podświetlić aktualnie wybraną parafię kolorem akcentu.
     /// </summary>
     /// <param name="lista">Lista modeli <see cref="Parish"/>, dla których mają zostać utworzone interaktywne elementy wyboru.</param>
@@ -78,13 +168,15 @@ public partial class ParishPickerPopup : Popup
 
         int selected = Preferences.Get("ParishId", 0);
         string query = SearchEntry.Text ?? string.Empty;
+        string? selectedCity = CityPicker.SelectedItem as string;
+        bool hasCityFilter = !string.IsNullOrWhiteSpace(selectedCity) && selectedCity != AllCitiesOption;
 
         Picker.BatchBegin();
         try
         {
             Picker.Children.Clear();
 
-            if (string.IsNullOrWhiteSpace(query))
+            if (string.IsNullOrWhiteSpace(query) && !hasCityFilter)
             {
                 Parish defaultOption = new Parish { Id = 0, Name = "Nie wybieraj żadnej parafi" };
                 var defaultBorder = CreateOption(defaultOption);
@@ -98,7 +190,7 @@ public partial class ParishPickerPopup : Popup
             int count = 0;
             foreach (Parish item in lista)
             {
-                if (!Matches(item.Name, query))
+                if (!MatchesParish(item, query, selectedCity))
                 {
                     continue;
                 }
@@ -119,7 +211,7 @@ public partial class ParishPickerPopup : Popup
                 }
             }
 
-            if (count == 0 && !string.IsNullOrWhiteSpace(query))
+            if (count == 0 && (!string.IsNullOrWhiteSpace(query) || hasCityFilter))
             {
                 var empty = new Label
                 {
@@ -185,7 +277,26 @@ public partial class ParishPickerPopup : Popup
         {
             Text = item.Name
         };
-        border.Content = label;
+
+        if (item.Id != 0 && !string.IsNullOrWhiteSpace(item.City))
+        {
+            var cityLabel = new Label
+            {
+                Text = item.City.Trim(),
+                FontSize = 12
+            };
+            cityLabel.SetDynamicResource(Label.TextColorProperty, "FadedText");
+
+            border.Content = new VerticalStackLayout
+            {
+                Spacing = 2,
+                Children = { label, cityLabel }
+            };
+        }
+        else
+        {
+            border.Content = label;
+        }
 
         return border;
     }

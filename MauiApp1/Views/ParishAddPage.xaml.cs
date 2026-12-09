@@ -139,9 +139,10 @@ public partial class ParishAddPage : ContentPage
         };
         titleLabel.SetDynamicResource(Label.TextColorProperty, "Text");
 
+        var cityPrefix = string.IsNullOrWhiteSpace(parish.City) ? string.Empty : $"Miejscowość: {parish.City} • ";
         var metaLabel = new Label
         {
-            Text = $"Główny Zelator: {parish.MainZelatorName} • Róże: {parish.RosariesCount}",
+            Text = $"{cityPrefix}Główny Zelator: {parish.MainZelatorName} • Róże: {parish.RosariesCount}",
             FontSize = 12
         };
         metaLabel.SetDynamicResource(Label.TextColorProperty, "FadedText");
@@ -210,6 +211,7 @@ public partial class ParishAddPage : ContentPage
         _editingParish = parish;
         EditParishHeaderLabel.Text = $"Edycja parafii: {parish.Name}";
         EditParishNameEntry.Text = parish.Name;
+        EditParishCityEntry.Text = parish.City ?? string.Empty;
 
         _editZelatorOptions = new List<(int Id, string Label)>
         {
@@ -260,6 +262,7 @@ public partial class ParishAddPage : ContentPage
         }
 
         string newName = EditParishNameEntry.Text?.Trim() ?? string.Empty;
+        string newCity = EditParishCityEntry.Text?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(newName))
         {
             await DisplayAlertAsync("Brak nazwy", "Wpisz nazwę parafii.", "OK");
@@ -275,7 +278,7 @@ public partial class ParishAddPage : ContentPage
         _isBusy = true;
         try
         {
-            var result = await _adminService.UpdateParishAsync(_editingParish.Id, newName, zelatorId);
+            var result = await _adminService.UpdateParishAsync(_editingParish.Id, newName, zelatorId, newCity);
             if (result.isSuccess)
             {
                 await DisplayAlertAsync("Zapisano", "Dane parafii zostały zaktualizowane.", "OK");
@@ -366,6 +369,7 @@ public partial class ParishAddPage : ContentPage
         }
 
         string name = NameEntry.Text?.Trim() ?? string.Empty;
+        string city = CityEntry.Text?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name))
         {
             await DisplayAlertAsync("Brak nazwy", "Wpisz nazwę nowej parafii.", "OK");
@@ -381,11 +385,12 @@ public partial class ParishAddPage : ContentPage
         _isBusy = true;
         try
         {
-            bool isSuccess = await _adminService.AddParish(name, zelator);
+            bool isSuccess = await _adminService.AddParish(name, zelator, city);
             if (isSuccess)
             {
                 await DisplayAlertAsync("Sukces", "Parafia została utworzona!", "OK");
                 NameEntry.Text = string.Empty;
+                CityEntry.Text = string.Empty;
                 ZelatorPicker.SelectedItem = null;
                 await RefreshAllDataAsync();
             }

@@ -15,6 +15,7 @@ namespace MauiApp1
         public MeditationsService _meditationService;
         public AuthService _authService;
         public RosaryService _rosaryService;
+        private readonly ErrorService _errorService;
 
         private const double CompletedOpacity = 0.2;
 
@@ -76,12 +77,13 @@ namespace MauiApp1
         /// <param name="meditationService">Serwis odpowiedzialny za pobieranie danych rozważań różańcowych.</param>
         /// <param name="authService">Serwis uwierzytelniania przechowujący token zalogowanego użytkownika.</param>
         /// <param name="rosaryService">Serwis obsługujący operacje związane z różami różańcowymi użytkownika.</param>
-        public MainPage(MeditationsService meditationService, AuthService authService, RosaryService rosaryService)
+        public MainPage(MeditationsService meditationService, AuthService authService, RosaryService rosaryService, ErrorService errorService)
         {
             InitializeComponent();
             _meditationService = meditationService;
             _authService = authService;
             _rosaryService = rosaryService;
+            _errorService = errorService;
             _firstload = true;
         }
 
@@ -111,12 +113,14 @@ namespace MauiApp1
             _firstload = false;
             if (ResetExpiredCalendar())
             {
+                await CrashReportService.PromptAndSendPendingCrashAsync(this, _errorService);
                 return;
             }
 
             if (!CalendarContainer.IsVisible && TryRestoreCalendar())
             {
                 _resetMenuOnReturn = false;
+                await CrashReportService.PromptAndSendPendingCrashAsync(this, _errorService);
                 return;
             }
 
@@ -144,6 +148,8 @@ namespace MauiApp1
             {
                 ThemeManager.SetTheme(activePart);
             }
+
+            await CrashReportService.PromptAndSendPendingCrashAsync(this, _errorService);
         }
 
         /// <summary>
@@ -367,6 +373,11 @@ namespace MauiApp1
             try
             {
                 await transition();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"RunTransitionAsync error: {ex}");
+                CrashReportService.SaveCrash("MainPage.RunTransitionAsync", ex);
             }
             finally
             {
@@ -996,10 +1007,18 @@ namespace MauiApp1
 
                 tapGesture.Tapped += async (s, e) =>
                 {
-                    await border.ScaleToAsync(0.9, 50, Easing.Linear);
-                    await border.ScaleToAsync(1.0, 50, Easing.Linear);
+                    try
+                    {
+                        await border.ScaleToAsync(0.9, 50, Easing.Linear);
+                        await border.ScaleToAsync(1.0, 50, Easing.Linear);
 
-                    HandleDaySelection(selectedDay);
+                        HandleDaySelection(selectedDay);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Calendar day tap error: {ex}");
+                        CrashReportService.SaveCrash("MainPage.DayTap", ex);
+                    }
                 };
 
                 border.GestureRecognizers.Add(tapGesture);
@@ -1057,10 +1076,18 @@ namespace MauiApp1
 
             tapGestureDodatek.Tapped += async (s, e) =>
             {
-                await borderDodatek.ScaleToAsync(0.9, 50, Easing.Linear);
-                await borderDodatek.ScaleToAsync(1.0, 50, Easing.Linear);
+                try
+                {
+                    await borderDodatek.ScaleToAsync(0.9, 50, Easing.Linear);
+                    await borderDodatek.ScaleToAsync(1.0, 50, Easing.Linear);
 
-                HandleDaySelection(31);
+                    HandleDaySelection(31);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Calendar dodatek tap error: {ex}");
+                    CrashReportService.SaveCrash("MainPage.DodatekTap", ex);
+                }
             };
 
             borderDodatek.GestureRecognizers.Add(tapGestureDodatek);

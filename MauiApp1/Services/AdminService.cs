@@ -311,9 +311,9 @@ namespace MauiApp1.Services
         /// <param name="name">Pełna nazwa dodawanej parafii prezentowana użytkownikom aplikacji.</param>
         /// <param name="zelatorId">Identyfikator użytkownika wyznaczonego na głównego zelatora tej parafii.</param>
         /// <returns><c>true</c>, gdy parafia została pomyślnie dodana na serwerze; w przeciwnym razie <c>false</c>.</returns>
-        public async Task<bool> AddParish(string name, int zelatorId)
+        public async Task<bool> AddParish(string name, int zelatorId, string? city = null)
         {
-            var registerData = new { name = name, zelatorsId = zelatorId };
+            var registerData = new { name = name, city = string.IsNullOrWhiteSpace(city) ? null : city.Trim(), zelatorsId = zelatorId };
             try
             {
                 if (string.IsNullOrEmpty(_authService.Token))
@@ -764,7 +764,7 @@ namespace MauiApp1.Services
         /// <param name="name">Nowa nazwa parafii.</param>
         /// <param name="zelatorId">Identyfikator nowego głównego zelatora, <c>0</c> dla odpięcia obecnego albo <c>null</c> dla zachowania obecnego przypisania.</param>
         /// <returns>Krotka ze statusem powodzenia oraz ewentualnym opisem błędu.</returns>
-        public async Task<(bool isSuccess, string? ErrorMessage)> UpdateParishAsync(int parishId, string name, int? zelatorId)
+        public async Task<(bool isSuccess, string? ErrorMessage)> UpdateParishAsync(int parishId, string name, int? zelatorId, string? city = null)
         {
             try
             {
@@ -773,7 +773,7 @@ namespace MauiApp1.Services
                     return (false, "Brak aktywnej sesji.");
                 }
 
-                var payload = new { Name = name, ZelatorId = zelatorId };
+                var payload = new { Name = name, ZelatorId = zelatorId, City = city ?? string.Empty };
                 var response = await _httpClient.PutAsJsonAsync($"api/Admin/UpdateParish/{parishId}", payload);
                 if (response.IsSuccessStatusCode)
                 {

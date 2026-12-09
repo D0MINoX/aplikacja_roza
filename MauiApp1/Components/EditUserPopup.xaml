@@ -54,6 +54,15 @@
                        FontAttributes="Bold"
                        Margin="4,0,0,0"/>
 
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="{DynamicResource Accent}"
+                        StrokeThickness="1"
+                        Padding="8,0">
+                    <Picker x:Name="CityPicker"
+                            Title="Miejscowość"
+                            SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
+                </Border>
+
                 <controls:MyEntry x:Name="ParishSearchEntry"
                                   Placeholder="Wyszukaj parafię..."
                                   ReturnType="Search"
