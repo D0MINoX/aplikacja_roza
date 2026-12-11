@@ -13,6 +13,7 @@ public partial class ParishAddPage : ContentPage
     private readonly AdminService _adminService;
 
     private List<AdminUserView> _freeMainZelators = new();
+    private List<(int? Id, string Label)> _createZelatorOptions = new();
     private List<AdminParishDetails> _parishes = new();
     private List<(int Id, string Label)> _editZelatorOptions = new();
     private AdminParishDetails? _editingParish;
@@ -56,18 +57,22 @@ public partial class ParishAddPage : ContentPage
     private async Task LoadFreeMainZelatorsAsync()
     {
         var result = await _adminService.AdminMainZelators();
-        if (result.isSuccess && result.Data != null)
+        _freeMainZelators = result.isSuccess && result.Data != null
+            ? result.Data
+            : new List<AdminUserView>();
+
+        _createZelatorOptions = new List<(int? Id, string Label)>
         {
-            _freeMainZelators = result.Data;
-            ZelatorPicker.ItemsSource = _freeMainZelators
-                .Select(user => $"{user.UserId} {user.UserName} {user.UserSurname}")
-                .ToList();
-        }
-        else
+            (null, "Brak przypisanego głównego zelatora")
+        };
+
+        foreach (var user in _freeMainZelators)
         {
-            _freeMainZelators = new List<AdminUserView>();
-            ZelatorPicker.ItemsSource = new List<string>();
+            _createZelatorOptions.Add((user.UserId, $"{user.UserId} {user.UserName} {user.UserSurname}"));
         }
+
+        ZelatorPicker.ItemsSource = _createZelatorOptions.Select(o => o.Label).ToList();
+        ZelatorPicker.SelectedIndex = 0;
     }
 
     /// <summary>
@@ -376,22 +381,21 @@ public partial class ParishAddPage : ContentPage
             return;
         }
 
-        if (ZelatorPicker.SelectedItem == null || !int.TryParse(ZelatorPicker.SelectedItem.ToString()?.Split(' ')[0], out int zelator))
+        int? zelatorId = null;
+        if (ZelatorPicker.SelectedIndex >= 0 && ZelatorPicker.SelectedIndex < _createZelatorOptions.Count)
         {
-            await DisplayAlertAsync("Brak zelatora", "Wybierz głównego zelatora dla nowej parafii.", "OK");
-            return;
+            zelatorId = _createZelatorOptions[ZelatorPicker.SelectedIndex].Id;
         }
 
         _isBusy = true;
         try
         {
-            bool isSuccess = await _adminService.AddParish(name, zelator, city);
+            bool isSuccess = await _adminService.AddParish(name, zelatorId, city);
             if (isSuccess)
             {
                 await DisplayAlertAsync("Sukces", "Parafia została utworzona!", "OK");
                 NameEntry.Text = string.Empty;
                 CityEntry.Text = string.Empty;
-                ZelatorPicker.SelectedItem = null;
                 await RefreshAllDataAsync();
             }
             else

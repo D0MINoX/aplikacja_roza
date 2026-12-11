@@ -79,9 +79,7 @@
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="CompletedTapped" />
                             </Border.GestureRecognizers>
-                            <Label InputTransparent="True" Style="{StaticResource OptionLabel}">
-                                Ukończono
-                            </Label>
+                            <Label x:Name="CompleteLabel" InputTransparent="True" Style="{StaticResource OptionLabel}" Text="Ukończono" />
                         </Border>
 
                         <Border Grid.Column="2"

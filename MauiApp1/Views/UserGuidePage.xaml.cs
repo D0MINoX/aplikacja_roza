@@ -98,7 +98,7 @@ namespace MauiApp1.Views
                 await chevron.RotateToAsync(expand ? 180 : 0, 160, Easing.CubicInOut);
             }
         }
-        private async void ContactEmail2_Tapped(object sender, TappedEventArgs e)
+        private async void ContactEmail_Tapped(object sender, TappedEventArgs e)
         {
             try
             {

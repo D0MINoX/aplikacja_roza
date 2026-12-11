@@ -36,6 +36,7 @@ namespace MauiApp1.Views
         private bool _isAudioPaused;
         private string? _activeAudioKey;
         private Label? _activeAudioLabel;
+        private Action? _collapseExpandedMystery;
 
         private static readonly Dictionary<string, List<MysteryItem>> _mysteriesMap = new()
         {
@@ -121,6 +122,7 @@ namespace MauiApp1.Views
             _authService = authService;
             _audioService = audioService;
             _audioManager = audioManager;
+            ApplyPagePartTheme(GetDefaultRosaryPartForToday());
         }
 
         /// <summary>
@@ -143,13 +145,14 @@ namespace MauiApp1.Views
                 _part = todayPart;
                 _progress = loadedProgress;
                 date = _progress.Day;
-                ThemeManager.ApplyTheme(_part);
+                ApplyPagePartTheme(_part);
                 RenderMysteries();
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
                 _part = string.Empty;
+                _collapseExpandedMystery = null;
                 MysteriesContainer.Children.Clear();
                 await DisplayAlertAsync("Postęp różańca", "Nie udało się odczytać zapisanego postępu. Spróbuj ponownie otworzyć zakładkę.", "OK");
             }
@@ -161,13 +164,12 @@ namespace MauiApp1.Views
 
         /// <summary>
         /// Metoda cyklu życia wywoływana przy opuszczaniu zakładki pełnego różańca.
-        /// Zatrzymuje ewentualne odtwarzanie lektora i przywraca motyw kolorystyczny zapisany wcześniej przez użytkownika w preferencjach aplikacji.
+        /// Zatrzymuje ewentualne odtwarzanie lektora.
         /// </summary>
         protected override void OnDisappearing()
         {
             base.OnDisappearing();
             StopAudio();
-            ThemeManager.ApplySavedTheme();
         }
 
         /// <summary>
@@ -201,6 +203,7 @@ namespace MauiApp1.Views
             MysteriesContainer.BatchBegin();
             try
             {
+                _collapseExpandedMystery = null;
                 MysteriesContainer.Children.Clear();
                 var mysteries = _mysteriesMap[_part];
                 var images = _imagesMap[_part];
@@ -245,7 +248,7 @@ namespace MauiApp1.Views
                 _part = nextPart;
                 _progress = nextProgress;
                 date = _progress.Day;
-                ThemeManager.ApplyTheme(_part);
+                ApplyPagePartTheme(_part);
                 RenderMysteries();
             }
             catch (Exception ex)
@@ -367,7 +370,8 @@ namespace MauiApp1.Views
                 HorizontalOptions = LayoutOptions.End,
                 VerticalOptions = LayoutOptions.Start,
                 ZIndex = 10,
-                Content = audioLabel
+                Content = audioLabel,
+                Shadow = CreatePartShadow(5)
             };
             audioButton.SetDynamicResource(StyleProperty, "NavButton");
             var audioTap = new TapGestureRecognizer();
@@ -407,7 +411,7 @@ namespace MauiApp1.Views
 
             var completeLabel = new Label
             {
-                Text = completed ? "Ukończono ✓" : "Ukończono",
+                Text = completed ? "Ukończono" : "Ukończono",
                 InputTransparent = true
             };
             completeLabel.SetDynamicResource(StyleProperty, "OptionLabel");
@@ -418,7 +422,8 @@ namespace MauiApp1.Views
                 MinimumHeightRequest = 48,
                 Margin = new Thickness(12, 8, 12, 12),
                 Opacity = 0.5,
-                Content = completeLabel
+                Content = completeLabel,
+                Shadow = CreatePartShadow(5)
             };
             complete.SetDynamicResource(StyleProperty, "NavButton");
 
@@ -445,7 +450,8 @@ namespace MauiApp1.Views
                 Content = cardStack,
                 Margin = 0,
                 Padding = 0,
-                MinimumHeightRequest = 68
+                MinimumHeightRequest = 68,
+                Shadow = CreatePartShadow(20)
             };
             border.SetDynamicResource(StyleProperty, "MenuOption");
             MysteriesContainer.Children.Add(border);
@@ -454,14 +460,43 @@ namespace MauiApp1.Views
             bool loading = false;
             bool loaded = false;
 
+            Action? collapseSelf = null;
+            collapseSelf = () =>
+            {
+                if (!isExpanded)
+                {
+                    return;
+                }
+
+                isExpanded = false;
+                content.IsVisible = false;
+                _ = chevronPath.RotateToAsync(0, 160, Easing.CubicInOut);
+                if (ReferenceEquals(_collapseExpandedMystery, collapseSelf))
+                {
+                    _collapseExpandedMystery = null;
+                }
+            };
+
             var headerTap = new TapGestureRecognizer();
             headerTap.Tapped += async (_, _) =>
             {
-                isExpanded = !isExpanded;
-                content.IsVisible = isExpanded;
-                _ = chevronPath.RotateToAsync(isExpanded ? 180 : 0, 160, Easing.CubicInOut);
+                if (isExpanded)
+                {
+                    collapseSelf();
+                    return;
+                }
 
-                if (!isExpanded || loading || loaded)
+                if (_collapseExpandedMystery != null && !ReferenceEquals(_collapseExpandedMystery, collapseSelf))
+                {
+                    _collapseExpandedMystery();
+                }
+
+                isExpanded = true;
+                content.IsVisible = true;
+                _collapseExpandedMystery = collapseSelf;
+                _ = chevronPath.RotateToAsync(180, 160, Easing.CubicInOut);
+
+                if (loading || loaded)
                 {
                     return;
                 }
@@ -523,9 +558,7 @@ namespace MauiApp1.Views
                     completed = true;
                     completeLabel.Text = "Ukończono ✓";
                     headerGrid.Opacity = CompletedOpacity;
-                    isExpanded = false;
-                    content.IsVisible = false;
-                    _ = chevronPath.RotateToAsync(0, 160, Easing.CubicInOut);
+                    collapseSelf();
                 }
                 catch (Exception ex)
                 {
@@ -539,6 +572,48 @@ namespace MauiApp1.Views
                     _isBusy = false;
                 }
             };
+        }
+
+        /// <summary>
+        /// Aplikuje kolory wybranej części różańca lokalnie do zasobów strony, przycisków nawigacyjnych nagłówka oraz dolnego menu,
+        /// bez modyfikowania globalnych zasobów aplikacji.
+        /// </summary>
+        private void ApplyPagePartTheme(string part)
+        {
+            ThemeManager.ApplyTheme(Resources, part);
+
+            PreviousPartButton.Shadow = CreatePartShadow(5);
+            NextPartButton.Shadow = CreatePartShadow(5);
+
+            if (Resources.TryGetValue("Secondary", out object? secondaryObj) && secondaryObj is Color secondaryColor &&
+                Resources.TryGetValue("Tertiary", out object? tertiaryObj) && tertiaryObj is Color tertiaryColor)
+            {
+                RosaryBottomMenu.ApplyLocalThemeColors(secondaryColor, tertiaryColor);
+            }
+        }
+
+        /// <summary>
+        /// Tworzy obiekt <see cref="Shadow"/> wykorzystujący lokalny kolor <c>Secondary</c> z zasobów bieżącej strony <see cref="FullRosaryPage"/>.
+        /// </summary>
+        private Shadow CreatePartShadow(float radius)
+        {
+            var shadow = new Shadow
+            {
+                Offset = new Point(0, 0),
+                Radius = radius,
+                Opacity = 0.8f
+            };
+
+            if (Resources.TryGetValue("Secondary", out object? secondaryObj) && secondaryObj is Color secondaryColor)
+            {
+                shadow.Brush = new SolidColorBrush(secondaryColor);
+            }
+            else
+            {
+                shadow.SetDynamicResource(Shadow.BrushProperty, "Secondary");
+            }
+
+            return shadow;
         }
 
         /// <summary>

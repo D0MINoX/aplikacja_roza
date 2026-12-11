@@ -14,7 +14,8 @@
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         <!-- Nagłówek: ikona głównej części różańca, nazwa części oraz strzałki przełączania części -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="14,12,14,6" ColumnSpacing="10">
-            <Border Grid.Column="0"
+            <Border x:Name="PreviousPartButton"
+                    Grid.Column="0"
                     Style="{StaticResource NavButton}"
                     WidthRequest="44"
                     HeightRequest="44"
@@ -22,6 +23,12 @@
                     Margin="0"
                     VerticalOptions="Center"
                     SemanticProperties.Description="Poprzednia część różańca">
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}"
+                            Offset="0,0"
+                            Radius="5"
+                            Opacity="0.8" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="PreviousPartTapped" />
                 </Border.GestureRecognizers>
@@ -48,7 +55,8 @@
                        TextColor="{DynamicResource Text}" />
             </VerticalStackLayout>
 
-            <Border Grid.Column="2"
+            <Border x:Name="NextPartButton"
+                    Grid.Column="2"
                     Style="{StaticResource NavButton}"
                     WidthRequest="44"
                     HeightRequest="44"
@@ -56,6 +64,12 @@
                     Margin="0"
                     VerticalOptions="Center"
                     SemanticProperties.Description="Następna część różańca">
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}"
+                            Offset="0,0"
+                            Radius="5"
+                            Opacity="0.8" />
+                </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="NextPartTapped" />
                 </Border.GestureRecognizers>
@@ -74,7 +88,7 @@
             <VerticalStackLayout x:Name="MysteriesContainer" Spacing="16" Padding="12,12,12,20" />
         </ScrollView>
 
-        <mauiapp1:BottomMenu Grid.Row="2"></mauiapp1:BottomMenu>
+        <mauiapp1:BottomMenu x:Name="RosaryBottomMenu" Grid.Row="2"></mauiapp1:BottomMenu>
 
     </Grid>
 

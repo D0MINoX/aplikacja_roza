@@ -114,12 +114,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         try
         {
             StopSpeaking();
-            Complete.Opacity = 1;
             SectionTitleLabel.IsVisible = false;
 
             string selectedMystery = Preferences.Default.Get("LastMystery", "Zwiastowanie Najświętszej Maryi Pannie");
             _currentMystery = selectedMystery;
             MysteryLabel.Text = selectedMystery;
+            UpdateCompleteButtonState(selectedMystery, selectedDay);
             if (string.IsNullOrEmpty(selectedMystery))
             {
                 return;
@@ -341,6 +341,18 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
     }
 
     /// <summary>
+    /// Aktualizuje wygląd przycisku <c>Ukończono</c> na podstawie zapisanego postępu w <see cref="RosaryCycle"/> —
+    /// przyciemnia go i wyświetla znacznik <c>✓</c>, jeśli bieżący dzień tajemnicy został już wcześniej odmówiony.
+    /// </summary>
+    private void UpdateCompleteButtonState(string mystery, int day)
+    {
+        RosaryCycle.ExpireIfDue(DateTime.Today);
+        bool isCompleted = !string.IsNullOrWhiteSpace(mystery) && day <= RosaryCycle.CompletedDay(mystery);
+        Complete.Opacity = isCompleted ? 0.5 : 1.0;
+        CompleteLabel.Text = isCompleted ? "Ukończono ✓" : "Ukończono";
+    }
+
+    /// <summary>
     /// Obsługuje dotknięcie przycisku oznaczającego bieżące rozważanie jako odmówione.
     /// Zapisuje ukończenie danego dnia i tajemnicy w <see cref="RosaryCycle"/> z dzisiejszą datą oraz zmniejsza krycie przycisku <c>Complete</c> jako potwierdzenie wizualne.
     /// </summary>
@@ -349,8 +361,20 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
     private void CompletedTapped(object sender, TappedEventArgs e)
     {
         string mystery = Preferences.Default.Get("LastMystery", string.Empty);
+        if (string.IsNullOrWhiteSpace(mystery))
+        {
+            return;
+        }
+
+        RosaryCycle.ExpireIfDue(DateTime.Today);
+        if (date <= RosaryCycle.CompletedDay(mystery))
+        {
+            UpdateCompleteButtonState(mystery, date);
+            return;
+        }
+
         RosaryCycle.Complete(mystery, date, DateTime.Today);
-        Complete.Opacity = 0.5;
+        UpdateCompleteButtonState(mystery, date);
     }
 
     /// <summary>

@@ -72,7 +72,7 @@
 
                     <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
                         <Picker x:Name="ZelatorPicker"
-                                Title="Wybierz wolnego głównego zelatora parafii"/>
+                                Title="Główny zelator parafii (opcjonalnie)"/>
                     </Border>
 
                     <Button Text="ZAREJESTRUJ PARAFIĘ"
@@ -113,9 +113,9 @@
                         <Entry x:Name="EditParishCityEntry" Placeholder="Miejscowość (opcjonalnie)"/>
                     </Border>
 
-                    <Label Text="Główny zelator parafii" FontSize="12" TextColor="{DynamicResource FadedText}"/>
+                    <Label Text="Główny zelator parafii (opcjonalnie)" FontSize="12" TextColor="{DynamicResource FadedText}"/>
                     <Border StrokeShape="RoundRectangle 10" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,2">
-                        <Picker x:Name="EditParishZelatorPicker" Title="Wybierz głównego zelatora"/>
+                        <Picker x:Name="EditParishZelatorPicker" Title="Wybierz głównego zelatora (opcjonalnie)"/>
                     </Border>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
