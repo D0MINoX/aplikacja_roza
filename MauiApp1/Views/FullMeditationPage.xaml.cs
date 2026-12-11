@@ -349,7 +349,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         RosaryCycle.ExpireIfDue(DateTime.Today);
         bool isCompleted = !string.IsNullOrWhiteSpace(mystery) && day <= RosaryCycle.CompletedDay(mystery);
         Complete.Opacity = isCompleted ? 0.5 : 1.0;
-        CompleteLabel.Text = isCompleted ? "Ukończono ✓" : "Ukończono";
+        CompleteLabel.Text = isCompleted ? "Ukończono" : "Ukończono";
     }
 
     /// <summary>
