@@ -1,4 +1,6 @@
-﻿// To learn more about WinUI, the WinUI project structure,
+﻿using MauiApp1.Services;
+
+// To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace MauiApp1.WinUI
@@ -15,6 +17,11 @@ namespace MauiApp1.WinUI
         public App()
         {
             this.InitializeComponent();
+            CrashReportService.RegisterGlobalHandlers();
+            this.UnhandledException += (_, e) =>
+            {
+                CrashReportService.SaveCrash("WinUI.UnhandledException", e.Exception, e.Message, isFatalCrash: true);
+            };
         }
 
         protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
