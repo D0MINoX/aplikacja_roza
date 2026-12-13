@@ -40,7 +40,18 @@ public static class ThemeManager
     /// <param name="themeName">Nazwa docelowego motywu części różańca („Radosne”, „Światła”, „Bolesne” lub „Chwalebne”).</param>
     public static void ApplyTheme(string themeName)
     {
-        var merged = Application.Current!.Resources.MergedDictionaries;
+        ApplyTheme(Application.Current!.Resources, themeName);
+    }
+
+    /// <summary>
+    /// Podmienia aktywny słownik zasobów kolorystycznych części różańca w przekazanym słowniku zasobów (np. lokalnym dla konkretnej strony).
+    /// Pozwala na zmianę kolorystyki pojedynczego widoku bez modyfikowania globalnych zasobów aplikacji i wpływania na poprzednią stronę w trakcie nawigacji.
+    /// </summary>
+    /// <param name="targetResources">Docelowy słownik zasobów, w którym ma zostać zastosowany motyw.</param>
+    /// <param name="themeName">Nazwa docelowego motywu części różańca („Radosne”, „Światła”, „Bolesne” lub „Chwalebne”).</param>
+    public static void ApplyTheme(ResourceDictionary targetResources, string themeName)
+    {
+        var merged = targetResources.MergedDictionaries;
 
         var currentTheme = merged.FirstOrDefault(d =>
             d is RadosneTheme ||

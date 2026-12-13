@@ -29,6 +29,23 @@ public partial class BottomMenu : ContentView
     }
 
     /// <summary>
+    /// Ustawia lokalnie kolory cienia oraz ikon dolnego menu bez modyfikowania globalnych zasobów aplikacji.
+    /// </summary>
+    /// <param name="secondary">Kolor cienia paska dolnego odpowiadający zasobowi <c>Secondary</c>.</param>
+    /// <param name="tertiary">Kolor ikon nawigacyjnych odpowiadający zasobowi <c>Tertiary</c>.</param>
+    public void ApplyLocalThemeColors(Color secondary, Color tertiary)
+    {
+        MenuBorder.Shadow = new Shadow
+        {
+            Brush = new SolidColorBrush(secondary),
+            Offset = new Point(0, 0),
+            Radius = 20,
+            Opacity = 0.8f
+        };
+        Ref.BackgroundColor = tertiary;
+    }
+
+    /// <summary>
     /// Wykonuje bezpieczną nawigację w ramach <see cref="Shell"/>, pomijając przejście, jeśli użytkownik znajduje się już na docelowym typie strony.
     /// Opcjonalnie usuwa pośrednie strony ze stosu nawigacji przed przejściem oraz przekazuje słownik parametrów do widoku docelowego.
     /// </summary>

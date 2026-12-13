@@ -270,6 +270,16 @@
                             <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.35" />
                             <Label Text="Moderator parafialny, którym jest kapłan, upoważnia zelatorów do sprawowania opieki nad swoją różą." />
                             <Label Text="Moderator parafialny oraz zelator zakładają zwykłe konto w aplikacji, a następnie otrzymują uprawnienia moderatora parafialnego lub zelatora od administratorów albo od moderatorów parafialnych." />
+                            <Label Text="W celu dodania parafii która jeszcze nie istnieje w naszym systemie prosimy o kontakt z administratorem pod adres mailowy:" />
+                            <Label Text="slawomir.bak.sb@gmail.com"
+                                FontAttributes="Bold"
+                                TextColor="{DynamicResource LinkText}"
+                                TextDecorations="Underline"
+                                LineBreakMode="WordWrap">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="ContactEmail_Tapped" />
+                                </Label.GestureRecognizers>
+                            </Label>
 
                             <!-- Informacja o wejściu do panelu (tylko dla ról 0, 1, 2) -->
                             <VerticalStackLayout x:Name="AdminPanelAccessBlock" Spacing="8" IsVisible="False">

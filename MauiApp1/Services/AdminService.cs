@@ -305,13 +305,14 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
-        /// Tworzy w bazie danych nową parafię i przypisuje do niej wybranego głównego zelatora za pośrednictwem endpointu <c>api/Admin/AddParish</c>.
+        /// Tworzy w bazie danych nową parafię i opcjonalnie przypisuje do niej wybranego głównego zelatora za pośrednictwem endpointu <c>api/Admin/AddParish</c>.
         /// Operacja wymaga uprawnień administratora potwierdzonych tokenem JWT i udostępnia utworzoną parafię w oknach wyboru podczas rejestracji róż i kont.
         /// </summary>
         /// <param name="name">Pełna nazwa dodawanej parafii prezentowana użytkownikom aplikacji.</param>
-        /// <param name="zelatorId">Identyfikator użytkownika wyznaczonego na głównego zelatora tej parafii.</param>
+        /// <param name="zelatorId">Opcjonalny identyfikator użytkownika wyznaczonego na głównego zelatora tej parafii (lub <c>null</c>, gdy parafia powstaje bez głównego zelatora).</param>
+        /// <param name="city">Opcjonalna miejscowość parafii.</param>
         /// <returns><c>true</c>, gdy parafia została pomyślnie dodana na serwerze; w przeciwnym razie <c>false</c>.</returns>
-        public async Task<bool> AddParish(string name, int zelatorId, string? city = null)
+        public async Task<bool> AddParish(string name, int? zelatorId, string? city = null)
         {
             var registerData = new { name = name, city = string.IsNullOrWhiteSpace(city) ? null : city.Trim(), zelatorsId = zelatorId };
             try

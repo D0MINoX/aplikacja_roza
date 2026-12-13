@@ -15,7 +15,13 @@
             <On Platform="Android" Value="0" />
         </OnPlatform>
     </ContentView.Padding>
-    <Border Style="{StaticResource BottomMenu}">
+    <Border x:Name="MenuBorder" Style="{StaticResource BottomMenu}">
+        <Border.Shadow>
+            <Shadow Brush="{DynamicResource Secondary}"
+                    Offset="0,0"
+                    Radius="20"
+                    Opacity="0.8"/>
+        </Border.Shadow>
         <Border.StrokeShape>
             <RoundRectangle CornerRadius="20,20,0,0"/>
         </Border.StrokeShape>
