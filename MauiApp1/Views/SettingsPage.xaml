@@ -40,7 +40,7 @@
                 <!-- Zaloguj się -->
                 <Border Style="{StaticResource MenuOption}" x:Name="LogIn">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="Login_Tappedd"/>
+                        <TapGestureRecognizer Tapped="Login_Tapped"/>
                     </Border.GestureRecognizers>
                     <Grid ColumnDefinitions="auto,auto" ColumnSpacing="20">
                         <Image Grid.Column="0" Source="flower.png" Style="{StaticResource OptionImage}">

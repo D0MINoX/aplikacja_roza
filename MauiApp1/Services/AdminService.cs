@@ -173,9 +173,9 @@ namespace MauiApp1.Services
         /// </summary>
         /// <param name="name">Nazwa nowo tworzonej róży różańcowej wyświetlana użytkownikom na listach grup.</param>
         /// <param name="parish">Identyfikator parafii, do której ma zostać przypisana tworzona róża różańcowa.</param>
-        /// <param name="zelatorId">Identyfikator użytkownika pełniącego funkcję zelatora odpowiedzialnego za różę.</param>
+        /// <param name="zelatorId">Opcjonalny identyfikator użytkownika pełniącego funkcję zelatora odpowiedzialnego za różę (lub <c>null</c>, gdy róża powstaje bez zelatora).</param>
         /// <returns><c>true</c>, jeśli róża została pomyślnie utworzona na serwerze; w przeciwnym razie <c>false</c>.</returns>
-        public async Task<bool> RegisterAsync(string name, int parish, int zelatorId)
+        public async Task<bool> RegisterAsync(string name, int parish, int? zelatorId)
         {
             var registerData = new { name = name, parish = parish, zelatorsId = zelatorId };
             try
