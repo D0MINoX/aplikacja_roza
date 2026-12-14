@@ -7,60 +7,37 @@
                x:Class="MauiApp1.Components.NewMessagePopup"
                x:TypeArguments="models:RosaryMessage"
                BackgroundColor="{DynamicResource Primary}"
-               Margin="16,20"
+               Margin="30,100,30,100"
                Padding="0"
-               HorizontalOptions="Fill"
-               VerticalOptions="Center">
+               HorizontalOptions="FillAndExpand"
+               VerticalOptions="FillAndExpand">
 
     <Border BackgroundColor="{DynamicResource Primary}"
-            Padding="14"
-            StrokeThickness="0"
+            Padding="15"
             HorizontalOptions="Fill"
             VerticalOptions="Fill">
 
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="10">
 
-            <Label Grid.Row="0"
-                   Text="Nowe ogłoszenie"
-                   Style="{StaticResource HeaderLabel}"
-                   FontSize="20"/>
+            <Label Grid.Row="0" Text="Nowe ogłoszenie" Style="{StaticResource HeaderLabel}"/>
 
-            <ScrollView Grid.Row="1">
-                <VerticalStackLayout Spacing="10" Padding="0,2">
-                    <Border StrokeShape="RoundRectangle 8"
-                            StrokeThickness="1"
-                            Stroke="{DynamicResource Accent}"
-                            Padding="8,2">
-                        <controls:MyEntry x:Name="TitleEntry"
-                                          Placeholder="Tytuł wiadomości..."
-                                          UnderlineColor="Transparent"
-                                          ReturnType="Next"
-                                          Completed="TitleEntry_Completed"/>
-                    </Border>
+            <Border Grid.Row="1" StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
+                <controls:MyEntry x:Name="TitleEntry" Placeholder="Tytuł wiadomości..." UnderlineColor="Transparent"/>
+            </Border>
 
-                    <Border StrokeShape="RoundRectangle 8"
-                            StrokeThickness="1"
-                            Stroke="{DynamicResource Accent}"
-                            Padding="8,4"
-                            MinimumHeightRequest="130">
-                        <controls:MyEditor x:Name="BodyEditor"
-                                           Placeholder="Treść wiadomości..."
-                                           HeightRequest="150"
-                                           MinimumHeightRequest="120"
-                                           VerticalOptions="Fill"/>
-                    </Border>
+            <Border Grid.Row="2" StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
+                <controls:MyEditor x:Name="BodyEditor" Placeholder="Treść wiadomości..." VerticalOptions="Fill"/>
+            </Border>
 
-                    <Label x:Name="ValidationLabel"
-                           IsVisible="False"
-                           TextColor="{DynamicResource Tertiary}"
-                           FontSize="12"
-                           HorizontalTextAlignment="Center"/>
-                </VerticalStackLayout>
-            </ScrollView>
+            <Label Grid.Row="3" x:Name="ValidationLabel"
+                   IsVisible="False"
+                   TextColor="{DynamicResource Tertiary}"
+                   FontSize="12"
+                   HorizontalTextAlignment="Center"/>
 
-            <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Grid Grid.Row="4" ColumnDefinitions="*,*">
 
-                <Border Grid.Column="0" Style="{StaticResource NavButton}" Margin="0,4">
+                <Border Grid.Column="0" Style="{StaticResource NavButton}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Cancel_Tapped"/>
                     </Border.GestureRecognizers>
@@ -69,7 +46,7 @@
                     </Label>
                 </Border>
                 
-                <Border Grid.Column="1" Style="{StaticResource NavButton}" Margin="0,4">
+                <Border Grid.Column="1" Style="{StaticResource NavButton}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Send_Tapped"/>
                     </Border.GestureRecognizers>

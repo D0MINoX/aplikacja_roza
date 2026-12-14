@@ -18,15 +18,6 @@ public partial class EditPasswordPopup : Popup<EditPasswordResult>
         InitializeComponent();
     }
 
-    private void OldPasswordEntry_Completed(object? sender, EventArgs e)
-        => NewPasswordEntry.Focus();
-
-    private void NewPasswordEntry_Completed(object? sender, EventArgs e)
-        => NewPasswordRetypeEntry.Focus();
-
-    private void NewPasswordRetypeEntry_Completed(object? sender, EventArgs e)
-        => NewPasswordRetypeEntry.Unfocus();
-
     /// <summary>
     /// Obsługuje kliknięcie przycisku anulowania i zamyka okno dialogowe bez wprowadzania zmian.
     /// Zwraca wartość <c>null</c> do strony wywołującej, informując o rezygnacji ze zmiany hasła.

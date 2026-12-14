@@ -16,7 +16,7 @@
         <Label x:Name="Ref2" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout Spacing="20" Padding="0,0,0,24">
+            <VerticalStackLayout Spacing="20">
                 
                 <!-- Header -->
                 <Grid ColumnDefinitions="auto,*" Grid.Row="0" Grid.Column="1" Style="{StaticResource Head}">
@@ -89,13 +89,13 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="AdminBtn_Clicked"/>
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="auto,*" ColumnSpacing="20">
+                    <Grid ColumnDefinitions="auto,auto" ColumnSpacing="20">
                         <Image Grid.Column="0" Source="settings.png" Style="{StaticResource OptionImage}">
                             <Image.Behaviors>
                                 <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
                             </Image.Behaviors>
                         </Image>
-                        <Label Grid.Column="1" Style="{StaticResource OptionLabel}" HorizontalOptions="Start">
+                        <Label Grid.Column="1" Style="{StaticResource OptionLabel}">
                             Panel administracyjny
                         </Label>
                     </Grid>
@@ -106,13 +106,13 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="JoinBtn_Clicked"/>
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="auto,*" ColumnSpacing="20">
+                    <Grid ColumnDefinitions="auto,auto" ColumnSpacing="20">
                         <Image Grid.Column="0" Source="flower.png" Style="{StaticResource OptionImage}">
                             <Image.Behaviors>
                                 <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
                             </Image.Behaviors>
                         </Image>
-                        <Label Grid.Column="1" Style="{StaticResource OptionLabel}" HorizontalOptions="Start" LineBreakMode="WordWrap">
+                        <Label Grid.Column="1" Style="{StaticResource OptionLabel}" LineBreakMode="WordWrap">
                             Otrzymuj komunikaty ze swojej róży
                         </Label>
                     </Grid>
@@ -123,13 +123,13 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Logout_Clicked"/>
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="auto,*" ColumnSpacing="20">
+                    <Grid ColumnDefinitions="auto,auto" ColumnSpacing="20">
                         <Image Grid.Column="0" Source="logout.png" Style="{StaticResource OptionImage}">
                             <Image.Behaviors>
                                 <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
                             </Image.Behaviors>
                         </Image>
-                        <Label Grid.Column="1" Style="{StaticResource OptionLabel}" HorizontalOptions="Start">
+                        <Label Grid.Column="1" Style="{StaticResource OptionLabel}">
                             Wyloguj się
                         </Label>
                     </Grid>
@@ -138,13 +138,13 @@
                 <!--USUŃ-->
                 <Border Style="{StaticResource MenuOption}">
                     <VerticalStackLayout Spacing="12">
-                        <Grid ColumnDefinitions="auto,*" ColumnSpacing="20">
+                        <Grid ColumnDefinitions="auto,auto" ColumnSpacing="20">
                             <Image Grid.Column="0" Source="logout.png" Style="{StaticResource OptionImage}">
                                 <Image.Behaviors>
                                     <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
                                 </Image.Behaviors>
                             </Image>
-                            <Label Grid.Column="1" Text="Trwałe usunięcie konta" Style="{StaticResource OptionLabel}" HorizontalOptions="Start" />
+                            <Label Grid.Column="1" Text="Trwałe usunięcie konta" Style="{StaticResource OptionLabel}" />
                         </Grid>
 
                         <controls:MyEntry x:Name="PasswordEntry"

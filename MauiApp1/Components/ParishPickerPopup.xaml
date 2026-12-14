@@ -5,25 +5,19 @@
                 xmlns:controls="clr-namespace:MauiApp1.Controls"
                 x:Class="MauiApp1.Components.ParishPickerPopup"
                 Padding="0"
-                Margin="12,16"
-                HorizontalOptions="Fill"
-                VerticalOptions="Center"
+                Margin="0"
+                HorizontalOptions="FillAndExpand"
                 CanBeDismissedByTappingOutsideOfPopup="True">
 
-    <Border BackgroundColor="{DynamicResource Primary}"
-            StrokeThickness="0"
-            Padding="12"
-            HorizontalOptions="Fill"
-            VerticalOptions="Fill"
-            MaximumHeightRequest="560">
-        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+    <Border BackgroundColor="{DynamicResource Primary}" HorizontalOptions="FillAndExpand">
+        <VerticalStackLayout Spacing="10" Padding="10">
             <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
             <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
             <!-- header -->
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="Wybierz swoją parafię" VerticalOptions="Center" FontSize="18" FontAttributes="Bold" x:Name="PickerLabel"/>
-                <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="Wybierz Swoją parafie" VerticalOptions="Center" FontSize="18" x:Name="PickerLabel"/>
+                <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="30" HeightRequest="30">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="CloseTapped"/>
                     </Border.GestureRecognizers>
@@ -35,8 +29,7 @@
                 </Border>
             </Grid>
 
-            <Border Grid.Row="1"
-                    StrokeShape="RoundRectangle 10"
+            <Border StrokeShape="RoundRectangle 10"
                     Stroke="{DynamicResource Accent}"
                     StrokeThickness="1"
                     Padding="8,0">
@@ -45,18 +38,16 @@
                         SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
             </Border>
 
-            <controls:MyEntry Grid.Row="2"
-                              x:Name="SearchEntry"
+            <controls:MyEntry x:Name="SearchEntry"
                               Placeholder="Wyszukaj parafię..."
                               ReturnType="Search"
-                              Completed="SearchEntry_Completed"
                               TextChanged="SearchEntry_TextChanged"/>
 
-            <ScrollView Grid.Row="3">
-                <VerticalStackLayout x:Name="Picker" Spacing="8" Padding="0,2,0,6"/>
+            <ScrollView MaximumHeightRequest="320">
+                <VerticalStackLayout x:Name="Picker" Spacing="10"/>
             </ScrollView>
 
-        </Grid>
+        </VerticalStackLayout>
     </Border>
 
 </toolkit:Popup>
