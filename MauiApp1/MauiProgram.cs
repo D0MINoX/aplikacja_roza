@@ -55,7 +55,7 @@ namespace MauiApp1
             //            builder.Services.AddSingleton(new HttpClient(handler) { BaseAddress = new Uri(baseAddress) });
             //#endif
 
-            // Zmiana underline color dla MyEntry
+            // Zmiana underline color dla MyEntry + usunięcie podwójnego obramowania na iOS wewnątrz Border
             EntryHandler.Mapper.AppendToMapping(nameof(MyEntry.UnderlineColor), (handler, view) =>
             {
 #if ANDROID
@@ -64,8 +64,32 @@ namespace MauiApp1
                     handler.PlatformView.BackgroundTintList =
                         ColorStateList.ValueOf(myEntry.UnderlineColor.ToPlatform());
                 }
+#elif IOS
+                if ((view is Element el && el.Parent is Border) || (view is MyEntry myEntry && myEntry.UnderlineColor == Colors.Transparent))
+                {
+                    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                }
 #endif
             });
+
+#if IOS
+            // Usunięcie podwójnej natywnej ramki iOS na Picker/Entry umieszczonych wewnątrz własnego Border
+            EntryHandler.Mapper.AppendToMapping("RemoveBorderInsideBorder", (handler, view) =>
+            {
+                if (view is Element el && el.Parent is Border)
+                {
+                    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                }
+            });
+
+            PickerHandler.Mapper.AppendToMapping("RemoveBorderInsideBorder", (handler, view) =>
+            {
+                if (view is Element el && el.Parent is Border)
+                {
+                    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                }
+            });
+#endif
 
             // Zmiana underline color dla MyEditor
             EditorHandler.Mapper.AppendToMapping(nameof(MyEditor.UnderlineColor), (handler, view) =>

@@ -114,6 +114,7 @@ public partial class EditUserPopup : Popup<EditUserResult>
                 var captured = option;
                 tap.Tapped += (s, e) =>
                 {
+                    ParishSearchEntry.Unfocus();
                     _selectedParishId = captured.Id;
                     UpdateSelectedLabel();
                     RefreshParishList();
@@ -184,6 +185,27 @@ public partial class EditUserPopup : Popup<EditUserResult>
     {
         RefreshParishList();
     }
+
+    private void NameEntry_Completed(object? sender, EventArgs e)
+        => SurnameEntry.Focus();
+
+    private void SurnameEntry_Completed(object? sender, EventArgs e)
+        => EmailEntry.Focus();
+
+    private void EmailEntry_Completed(object? sender, EventArgs e)
+        => EmailEntry.Unfocus();
+
+    private async void ParishSearchEntry_Focused(object? sender, FocusEventArgs e)
+    {
+        await Task.Delay(120);
+        if (FormScrollView != null && ParishSearchEntry != null)
+        {
+            await FormScrollView.ScrollToAsync(ParishSearchEntry, ScrollToPosition.Start, true);
+        }
+    }
+
+    private void ParishSearchEntry_Completed(object? sender, EventArgs e)
+        => ParishSearchEntry.Unfocus();
 
     /// <summary>
     /// Obsługuje akcję anulowania edycji profilu i zamyka okno dialogowe bez zapisywania zmian.

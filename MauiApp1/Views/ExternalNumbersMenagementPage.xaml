@@ -292,6 +292,9 @@
                                TextColor="{DynamicResource FadedText}"/>
                     </VerticalStackLayout>
                 </CollectionView.EmptyView>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="84" Color="Transparent"/>
+                </CollectionView.Footer>
             </CollectionView>
         </Grid>
 
@@ -310,53 +313,55 @@
             <Border.Shadow>
                 <Shadow Brush="{DynamicResource Secondary}" Offset="0,-2" Radius="14" Opacity="0.5"/>
             </Border.Shadow>
-            <VerticalStackLayout Spacing="10">
-                <Label Text="Dodaj zewnętrznego uczestnika SMS"
-                       FontSize="16"
-                       FontAttributes="Bold"
-                       HorizontalTextAlignment="Center"
-                       TextColor="{DynamicResource Text}"/>
+            <ScrollView MaximumHeightRequest="340">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Dodaj zewnętrznego uczestnika SMS"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{DynamicResource Text}"/>
 
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                    <Border Grid.Column="0" StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
-                        <controls:MyEntry x:Name="NameEntry" Placeholder="Imię" UnderlineColor="Transparent"/>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                            <controls:MyEntry x:Name="NameEntry" Placeholder="Imię" UnderlineColor="Transparent" ReturnType="Next" Completed="NameEntry_Completed"/>
+                        </Border>
+                        <Border Grid.Column="1" StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                            <controls:MyEntry x:Name="SurnameEntry" Placeholder="Nazwisko" UnderlineColor="Transparent" ReturnType="Next" Completed="SurnameEntry_Completed"/>
+                        </Border>
+                    </Grid>
+
+                    <Border StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
+                        <controls:MyEntry x:Name="PhoneEntry" Placeholder="Numer telefonu (np. 600123456)" Keyboard="Telephone" UnderlineColor="Transparent" ReturnType="Done" Completed="PhoneEntry_Completed"/>
                     </Border>
-                    <Border Grid.Column="1" StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
-                        <controls:MyEntry x:Name="SurnameEntry" Placeholder="Nazwisko" UnderlineColor="Transparent"/>
-                    </Border>
-                </Grid>
 
-                <Border StrokeShape="RoundRectangle 8" Stroke="{DynamicResource Accent}" StrokeThickness="1" Padding="8,0">
-                    <controls:MyEntry x:Name="PhoneEntry" Placeholder="Numer telefonu (np. 600123456)" Keyboard="Telephone" UnderlineColor="Transparent"/>
-                </Border>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <CheckBox Grid.Column="0" x:Name="AcceptTermsCheckBox" VerticalOptions="Start"/>
+                        <Label Grid.Column="1" FontSize="12" VerticalOptions="Center" LineBreakMode="WordWrap">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Oświadczam, że mam zgodę pisemną lub ustną tej osoby na wpisanie jej do systemu powiadomień SMS. "/>
+                                    <Span Text="Polityka Prywatności"
+                                          TextColor="{DynamicResource Tertiary}"
+                                          TextDecorations="Underline">
+                                        <Span.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OpenPrywatnoscClicked"/>
+                                        </Span.GestureRecognizers>
+                                    </Span>
+                                    <Span Text=" *" TextColor="#B02A2A"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </Grid>
 
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <CheckBox Grid.Column="0" x:Name="AcceptTermsCheckBox" VerticalOptions="Start"/>
-                    <Label Grid.Column="1" FontSize="12" VerticalOptions="Center" LineBreakMode="WordWrap">
-                        <Label.FormattedText>
-                            <FormattedString>
-                                <Span Text="Oświadczam, że mam zgodę pisemną lub ustną tej osoby na wpisanie jej do systemu powiadomień SMS. "/>
-                                <Span Text="Polityka Prywatności"
-                                      TextColor="{DynamicResource Tertiary}"
-                                      TextDecorations="Underline">
-                                    <Span.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OpenPrywatnoscClicked"/>
-                                    </Span.GestureRecognizers>
-                                </Span>
-                                <Span Text=" *" TextColor="#B02A2A"/>
-                            </FormattedString>
-                        </Label.FormattedText>
-                    </Label>
-                </Grid>
-
-                <Button Text="Dodaj osobę"
-                        Clicked="RegisterClicked"
-                        CornerRadius="12"
-                        HeightRequest="44"
-                        BackgroundColor="{DynamicResource Secondary}"
-                        TextColor="{StaticResource TextOnSecondary}"
-                        FontAttributes="Bold"/>
-            </VerticalStackLayout>
+                    <Button Text="Dodaj osobę"
+                            Clicked="RegisterClicked"
+                            CornerRadius="12"
+                            HeightRequest="44"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            TextColor="{StaticResource TextOnSecondary}"
+                            FontAttributes="Bold"/>
+                </VerticalStackLayout>
+            </ScrollView>
         </Border>
 
         <!-- Przycisk FAB dodawania nowego numeru -->

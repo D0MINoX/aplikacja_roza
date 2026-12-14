@@ -33,6 +33,7 @@
             <controls:MyEntry x:Name="SearchEntry"
                               Placeholder="Wyszukaj parafię..."
                               ReturnType="Search"
+                              Completed="SearchEntry_Completed"
                               TextChanged="SearchEntry_TextChanged"/>
         </VerticalStackLayout>
 

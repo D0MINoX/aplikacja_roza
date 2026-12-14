@@ -22,6 +22,11 @@ public partial class NewMessagePopup : Popup<RosaryMessage>
         _message = message;
     }
 
+    private void TitleEntry_Completed(object? sender, EventArgs e)
+    {
+        BodyEditor.Focus();
+    }
+
     /// <summary>
     /// Obsługuje dotknięcie przycisku anulowania i zamyka okno bez wysyłania wiadomości.
     /// Zwraca wartość <c>null</c> do widoku wywołującego, przerywając proces publikacji komunikatu.
