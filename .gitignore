@@ -376,3 +376,6 @@ appsettings*.local.json
 *.aab
 *.ipa
 *.zip
+/publish-win
+/installer.iss
+/installer-out

@@ -14,7 +14,7 @@
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout Spacing="20">
+            <VerticalStackLayout Spacing="20" Padding="0,0,0,24">
 
                 <!-- Header -->
                 <Grid ColumnDefinitions="auto,*" Grid.Row="0" Grid.Column="1" Style="{StaticResource Head}">
@@ -74,9 +74,9 @@
 
                         <Label Text="Jeśli nie widzisz swojej parafii, możesz ją pominąć." Style="{StaticResource HeaderLabel2}"/>
                         
-                        <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                            <CheckBox x:Name="AcceptTermsCheckBox" Color="{DynamicResource Text}"/>
-                            <Label VerticalOptions="Center">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" VerticalOptions="Center">
+                            <CheckBox Grid.Column="0" x:Name="AcceptTermsCheckBox" Color="{DynamicResource Text}" VerticalOptions="Center"/>
+                            <Label Grid.Column="1" VerticalOptions="Center" LineBreakMode="WordWrap">
                                 <Label.FormattedText>
                                     <FormattedString>
                                         
@@ -104,7 +104,7 @@
                                     </FormattedString>
                                 </Label.FormattedText>
                             </Label>
-                        </HorizontalStackLayout>
+                        </Grid>
                         
                         <Border Style="{StaticResource NavButton}" HeightRequest="50" WidthRequest="250">
                             <Border.GestureRecognizers>

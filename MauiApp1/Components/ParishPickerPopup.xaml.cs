@@ -147,6 +147,9 @@ public partial class ParishPickerPopup : Popup
         GenerateForParish(_allParishes);
     }
 
+    private void SearchEntry_Completed(object? sender, EventArgs e)
+        => SearchEntry.Unfocus();
+
     private void CityPicker_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (_isInitializing)

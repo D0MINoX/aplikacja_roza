@@ -17,6 +17,7 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource Primary}"/>
         <Setter Property="ios:Page.UseSafeArea" Value="True"/>
         <Setter Property="SafeAreaEdges" Value="All"/>
+        <Setter Property="HideSoftInputOnTapped" Value="True"/>
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">

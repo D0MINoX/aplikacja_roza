@@ -13,7 +13,7 @@
         <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout Spacing="20">
+            <VerticalStackLayout Spacing="20" Padding="0,0,0,24">
 
                 <Grid ColumnDefinitions="auto,*" Grid.Row="0" Grid.Column="1" Style="{StaticResource Head}">
                     <Grid Grid.Column="0" Grid.Row="0" WidthRequest="24" HeightRequest="24"

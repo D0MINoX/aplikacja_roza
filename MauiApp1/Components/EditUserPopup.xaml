@@ -8,20 +8,26 @@
     x:Class="MauiApp1.Components.EditUserPopup"
     x:TypeArguments="models:EditUserResult"
     Padding="0"
-    HorizontalOptions="FillAndExpand"
-    VerticalOptions="End"
+    Margin="12,16"
+    HorizontalOptions="Fill"
+    VerticalOptions="Center"
     CanBeDismissedByTappingOutsideOfPopup="True">
 
-    <Border BackgroundColor="{DynamicResource Primary}" HorizontalOptions="FillAndExpand">
+    <Border BackgroundColor="{DynamicResource Primary}"
+            StrokeThickness="0"
+            Padding="12"
+            HorizontalOptions="Fill"
+            VerticalOptions="Fill"
+            MaximumHeightRequest="620">
 
-        <VerticalStackLayout Padding="10" Spacing="10">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
             <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
             <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
             
             <!-- header -->
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="Zmień dane" VerticalOptions="Center" FontSize="18"/>
-                <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="30" HeightRequest="30">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="Zmień dane" VerticalOptions="Center" FontSize="18" FontAttributes="Bold"/>
+                <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="CloseTapped"/>
                     </Border.GestureRecognizers>
@@ -33,49 +39,58 @@
                 </Border>
             </Grid>
 
-            <VerticalStackLayout Spacing="5">
+            <!-- przewijalny formularz + lista parafii (bez zagnieżdżonego ScrollView) -->
+            <ScrollView Grid.Row="1" x:Name="FormScrollView">
+                <VerticalStackLayout Spacing="6" Padding="0,2,0,8">
 
-                <controls:MyEntry x:Name="NameEntry"
-                                  Placeholder="Imię"/>
+                    <controls:MyEntry x:Name="NameEntry"
+                                      Placeholder="Imię"
+                                      ReturnType="Next"
+                                      Completed="NameEntry_Completed"/>
 
-                <controls:MyEntry x:Name="SurnameEntry"
-                                  Placeholder="Nazwisko" />
+                    <controls:MyEntry x:Name="SurnameEntry"
+                                      Placeholder="Nazwisko"
+                                      ReturnType="Next"
+                                      Completed="SurnameEntry_Completed"/>
 
-                <controls:MyEntry x:Name="EmailEntry"
-                                  Placeholder="Email"
-                                  Keyboard="Email"/>
+                    <controls:MyEntry x:Name="EmailEntry"
+                                      Placeholder="Email"
+                                      Keyboard="Email"
+                                      ReturnType="Done"
+                                      Completed="EmailEntry_Completed"/>
 
-                <Label Text="Parafia"
-                       FontSize="12"
-                       TextColor="{DynamicResource FadedText}"
-                       Margin="4,6,0,0"/>
+                    <Label Text="Parafia"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"
+                           Margin="4,6,0,0"/>
 
-                <Label x:Name="SelectedParishLabel"
-                       FontAttributes="Bold"
-                       Margin="4,0,0,0"/>
+                    <Label x:Name="SelectedParishLabel"
+                           FontAttributes="Bold"
+                           Margin="4,0,0,0"/>
 
-                <Border StrokeShape="RoundRectangle 10"
-                        Stroke="{DynamicResource Accent}"
-                        StrokeThickness="1"
-                        Padding="8,0">
-                    <Picker x:Name="CityPicker"
-                            Title="Miejscowość"
-                            SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
-                </Border>
+                    <Border StrokeShape="RoundRectangle 10"
+                            Stroke="{DynamicResource Accent}"
+                            StrokeThickness="1"
+                            Padding="8,0">
+                        <Picker x:Name="CityPicker"
+                                Title="Miejscowość"
+                                SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
+                    </Border>
 
-                <controls:MyEntry x:Name="ParishSearchEntry"
-                                  Placeholder="Wyszukaj parafię..."
-                                  ReturnType="Search"
-                                  TextChanged="ParishSearchEntry_TextChanged"/>
+                    <controls:MyEntry x:Name="ParishSearchEntry"
+                                      Placeholder="Wyszukaj parafię..."
+                                      ReturnType="Search"
+                                      Focused="ParishSearchEntry_Focused"
+                                      Completed="ParishSearchEntry_Completed"
+                                      TextChanged="ParishSearchEntry_TextChanged"/>
 
-                <ScrollView MaximumHeightRequest="180">
                     <VerticalStackLayout x:Name="ParishList" Spacing="6"/>
-                </ScrollView>
 
-            </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
 
-            <!-- zapisz -->
-            <Border Style="{StaticResource NavButton}" HeightRequest="50">
+            <!-- zapisz (zawsze przypięty na dole) -->
+            <Border Grid.Row="2" Style="{StaticResource NavButton}" HeightRequest="46" Margin="0,4,0,0">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="SaveTapped"/>
                 </Border.GestureRecognizers>
@@ -84,6 +99,6 @@
                 </Label>
             </Border>
 
-        </VerticalStackLayout>
+        </Grid>
     </Border>
 </toolkit:Popup>

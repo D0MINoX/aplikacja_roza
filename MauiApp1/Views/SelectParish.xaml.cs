@@ -90,6 +90,9 @@ public partial class SelectParish : ContentPage
         RenderParishes();
     }
 
+    private void SearchEntry_Completed(object? sender, EventArgs e)
+        => SearchEntry.Unfocus();
+
     public int UserId { get; set; }
     private int selectedParish { get; set; }
 
@@ -178,6 +181,7 @@ public partial class SelectParish : ContentPage
         var tapGesture = new TapGestureRecognizer { CommandParameter = parish.Id };
         tapGesture.Tapped += (s, e) =>
         {
+            SearchEntry.Unfocus();
             foreach (var child in ParishContainer.Children)
             {
                 if (child is Border b)

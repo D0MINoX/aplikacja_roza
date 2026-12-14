@@ -311,6 +311,15 @@ public partial class ExternalNumbersMenagementPage : ContentPage
         FabButton.Text = newNumber.IsVisible ? "×" : "+";
     }
 
+    private void NameEntry_Completed(object? sender, EventArgs e)
+        => SurnameEntry.Focus();
+
+    private void SurnameEntry_Completed(object? sender, EventArgs e)
+        => PhoneEntry.Focus();
+
+    private void PhoneEntry_Completed(object? sender, EventArgs e)
+        => PhoneEntry.Unfocus();
+
     /// <summary>
     /// Weryfikuje poprawność formatu podanego numeru telefonu przed wysłaniem formularza do API.
     /// Usuwa spacje oraz myślniki i sprawdza dopasowanie do dziewięciocyfrowego polskiego numeru telefonu z opcjonalnym prefiksem <c>+48</c>.
