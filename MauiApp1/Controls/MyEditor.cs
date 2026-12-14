@@ -14,7 +14,7 @@ public class MyEditor : Editor
         BindableProperty.Create(
             nameof(UnderlineColor),
             typeof(Color),
-            typeof(MyEditor),
+            typeof(MyEntry),
             Colors.Red);
 
     /// <summary>

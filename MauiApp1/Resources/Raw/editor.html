@@ -40,27 +40,13 @@
             margin: 0;
             padding: 0;
             height: 100%;
-            width: 100%;
-            overflow: hidden;
             background-color: var(--bg-color);
             color: var(--text-color);
             transition: background-color 0.3s, color 0.3s;
         }
 
-        body {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            height: 100dvh;
-        }
-
         #editor-container {
-            flex: 1 1 auto;
-            min-height: 0;
-            height: auto;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
+            height: calc(100vh - 42px);
             font-size: 16px;
             background-color: var(--bg-color);
             color: var(--text-color);
@@ -68,23 +54,12 @@
         }
 
         .ql-editor {
-            flex: 1 1 auto;
-            height: 100%;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
             text-align: justify;
         }
 
         .ql-toolbar.ql-snow {
-            flex: 0 0 auto;
             background-color: var(--toolbar-bg);
             border: 1px solid var(--border-color) !important;
-            padding: 6px 6px 4px 6px;
-        }
-
-        .ql-toolbar.ql-snow .ql-formats {
-            margin-right: 8px;
-            margin-bottom: 2px;
         }
 
         .ql-container.ql-snow {
