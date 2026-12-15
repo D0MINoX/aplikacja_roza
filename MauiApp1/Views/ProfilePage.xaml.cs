@@ -155,6 +155,16 @@ public partial class ProfilePage : ContentPage
     /// </summary>
     private async void RosariesShow()
     {
+        if (UserRole == 0)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                Role.Text = "Rola: Administrator";
+                RosariesContainer.IsVisible = false;
+            });
+            return;
+        }
+
         List<RosaryInfo> rosaryInfos = await _rosaryService.GetUserRosariesAsync(UserId);
         List<RosaryInfo> pendingRosaries = rosaryInfos == null || rosaryInfos.Count == 0
             ? await _rosaryService.GetPendingUserRosariesAsync(UserId)
@@ -171,16 +181,27 @@ public partial class ProfilePage : ContentPage
                 }
                 else
                 {
-                    Role.Text = "Nie należysz do żadnej róży";
+                    Role.Text = UserRole == 1
+                        ? "Rola: Główny Zelator"
+                        : "Nie należysz do żadnej róży";
                 }
 
                 RosariesContainer.IsVisible = true;
             }
             else
             {
-                List<string> roles = ["Rola: Administrator", "Rola: Główny Zelator", "Zelator:", "Członek róży:"];
-                string rolePrefix = UserRole >= 0 && UserRole < roles.Count ? roles[UserRole] : "Róża:";
-                Role.Text = $"{rolePrefix} {rosaryInfos[0].Name}";
+                if (UserRole == 1)
+                {
+                    string rosaryNames = string.Join(", ", rosaryInfos.Select(r => r.Name));
+                    Role.Text = $"Rola: Główny Zelator • {rosaryNames}";
+                }
+                else
+                {
+                    List<string> roles = ["Rola: Administrator", "Rola: Główny Zelator", "Zelator:", "Członek róży:"];
+                    string rolePrefix = UserRole >= 0 && UserRole < roles.Count ? roles[UserRole] : "Róża:";
+                    Role.Text = $"{rolePrefix} {rosaryInfos[0].Name}";
+                }
+
                 RosariesContainer.IsVisible = false;
             }
         });

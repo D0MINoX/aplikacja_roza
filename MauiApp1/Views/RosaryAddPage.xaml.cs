@@ -65,7 +65,8 @@ public partial class RosaryAddPage : ContentPage
         {
             foreach (var user in result.Data)
             {
-                _zelatorOptions.Add((user.UserId, $"{user.UserId} {user.UserName} {user.UserSurname}"));
+                string roleSuffix = user.UserRole == 1 ? " (Zelator główny)" : string.Empty;
+                _zelatorOptions.Add((user.UserId, $"{user.UserId} {user.UserName} {user.UserSurname}{roleSuffix}"));
             }
         }
 

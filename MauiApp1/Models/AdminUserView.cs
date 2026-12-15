@@ -14,7 +14,8 @@ namespace MauiApp1.Models
         public string UserName { get; set; }
         public string UserEmail { get; set; }
         public string UserSurname { get; set; }
-        public string RosaryName { get; set; }
+        public string? ParishName { get; set; }
+        public string? RosaryName { get; set; }
         public bool IsAuthorized { get; set; }
         public int UserRole { get; set; }
 
@@ -60,6 +61,9 @@ namespace MauiApp1.Models
         public string CanSendSmsText => UserCanSendSMS ? "Tak" : "Nie";
         public string FullNameDisplay => $"{UserName} {UserSurname}".Trim();
         public string VerificationStatusText => IsAuthorized ? "Zweryfikowany" : "Oczekuje";
+        public bool HasParish => !string.IsNullOrWhiteSpace(ParishName);
+        public bool HasRosary => !string.IsNullOrWhiteSpace(RosaryName);
+        public bool HasNoParishOrRosary => !HasParish && !HasRosary;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
