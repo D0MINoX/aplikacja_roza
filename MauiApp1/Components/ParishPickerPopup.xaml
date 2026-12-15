@@ -5,48 +5,54 @@
                 xmlns:controls="clr-namespace:MauiApp1.Controls"
                 x:Class="MauiApp1.Components.ParishPickerPopup"
                 Padding="0"
-                Margin="0"
-                HorizontalOptions="FillAndExpand"
+                Margin="16,20"
+                HorizontalOptions="Fill"
+                VerticalOptions="Center"
                 CanBeDismissedByTappingOutsideOfPopup="True">
 
-    <Border BackgroundColor="{DynamicResource Primary}" HorizontalOptions="FillAndExpand">
-        <VerticalStackLayout Spacing="10" Padding="10">
-            <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
-            <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
+    <Border BackgroundColor="{DynamicResource Primary}"
+            StrokeThickness="0"
+            HorizontalOptions="Fill">
+        <VerticalStackLayout>
+            <ScrollView x:Name="ParishScrollView" MaximumHeightRequest="520">
+                <VerticalStackLayout Padding="12" Spacing="10">
+                <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+                <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
-            <!-- header -->
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="Wybierz Swoją parafie" VerticalOptions="Center" FontSize="18" x:Name="PickerLabel"/>
-                <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="30" HeightRequest="30">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="CloseTapped"/>
-                    </Border.GestureRecognizers>
-                    <Image Source="x.png" Style="{StaticResource OptionImage}" HeightRequest="20" WidthRequest="20">
-                        <Image.Behaviors>
-                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
-                        </Image.Behaviors>
-                    </Image>
+                <!-- header -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="Wybierz swoją parafię" VerticalOptions="Center" FontSize="18" FontAttributes="Bold" x:Name="PickerLabel"/>
+                    <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="CloseTapped"/>
+                        </Border.GestureRecognizers>
+                        <Image Source="x.png" Style="{StaticResource OptionImage}" HeightRequest="20" WidthRequest="20">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
+                    </Border>
+                </Grid>
+
+                <Border StrokeShape="RoundRectangle 10"
+                        Stroke="{DynamicResource Accent}"
+                        StrokeThickness="1"
+                        Padding="8,0">
+                    <Picker x:Name="CityPicker"
+                            Title="Miejscowość"
+                            SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
                 </Border>
-            </Grid>
 
-            <Border StrokeShape="RoundRectangle 10"
-                    Stroke="{DynamicResource Accent}"
-                    StrokeThickness="1"
-                    Padding="8,0">
-                <Picker x:Name="CityPicker"
-                        Title="Miejscowość"
-                        SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
-            </Border>
+                <controls:MyEntry x:Name="SearchEntry"
+                                  Placeholder="Wyszukaj parafię..."
+                                  ReturnType="Search"
+                                  Completed="SearchEntry_Completed"
+                                  TextChanged="SearchEntry_TextChanged"/>
 
-            <controls:MyEntry x:Name="SearchEntry"
-                              Placeholder="Wyszukaj parafię..."
-                              ReturnType="Search"
-                              TextChanged="SearchEntry_TextChanged"/>
+                <VerticalStackLayout x:Name="Picker" Spacing="8"/>
 
-            <ScrollView MaximumHeightRequest="320">
-                <VerticalStackLayout x:Name="Picker" Spacing="10"/>
+                </VerticalStackLayout>
             </ScrollView>
-
         </VerticalStackLayout>
     </Border>
 

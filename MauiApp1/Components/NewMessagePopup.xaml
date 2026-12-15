@@ -7,37 +7,57 @@
                x:Class="MauiApp1.Components.NewMessagePopup"
                x:TypeArguments="models:RosaryMessage"
                BackgroundColor="{DynamicResource Primary}"
-               Margin="30,100,30,100"
+               Margin="8,16"
                Padding="0"
-               HorizontalOptions="FillAndExpand"
-               VerticalOptions="FillAndExpand">
+               HorizontalOptions="Fill"
+               VerticalOptions="Center">
 
     <Border BackgroundColor="{DynamicResource Primary}"
-            Padding="15"
-            HorizontalOptions="Fill"
-            VerticalOptions="Fill">
+            StrokeThickness="0"
+            HorizontalOptions="Fill">
+        <VerticalStackLayout Padding="15" Spacing="10">
 
-        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="10">
+            <Label Text="Nowe ogłoszenie"
+                   Style="{StaticResource HeaderLabel}"
+                   FontSize="20"/>
 
-            <Label Grid.Row="0" Text="Nowe ogłoszenie" Style="{StaticResource HeaderLabel}"/>
-
-            <Border Grid.Row="1" StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
-                <controls:MyEntry x:Name="TitleEntry" Placeholder="Tytuł wiadomości..." UnderlineColor="Transparent"/>
+            <Border StrokeShape="RoundRectangle 8"
+                    StrokeThickness="1"
+                    Stroke="{DynamicResource Accent}"
+                    Padding="8,2"
+                    HorizontalOptions="Fill">
+                <controls:MyEntry x:Name="TitleEntry"
+                                  Placeholder="Tytuł wiadomości..."
+                                  UnderlineColor="Transparent"
+                                  HorizontalOptions="Fill"
+                                  ReturnType="Next"
+                                  Completed="TitleEntry_Completed"/>
             </Border>
 
-            <Border Grid.Row="2" StrokeShape="RoundRectangle 5" StrokeThickness="1" Stroke="{DynamicResource Accent}">
-                <controls:MyEditor x:Name="BodyEditor" Placeholder="Treść wiadomości..." VerticalOptions="Fill"/>
+            <Border StrokeShape="RoundRectangle 8"
+                    StrokeThickness="1"
+                    Stroke="{DynamicResource Accent}"
+                    Padding="8,4"
+                    HorizontalOptions="Fill"
+                    HeightRequest="220"
+                    MinimumHeightRequest="160">
+                <controls:MyEditor x:Name="BodyEditor"
+                                   Placeholder="Treść wiadomości..."
+                                   HeightRequest="210"
+                                   MinimumHeightRequest="150"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill"/>
             </Border>
 
-            <Label Grid.Row="3" x:Name="ValidationLabel"
+            <Label x:Name="ValidationLabel"
                    IsVisible="False"
                    TextColor="{DynamicResource Tertiary}"
                    FontSize="12"
                    HorizontalTextAlignment="Center"/>
 
-            <Grid Grid.Row="4" ColumnDefinitions="*,*">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
 
-                <Border Grid.Column="0" Style="{StaticResource NavButton}">
+                <Border Grid.Column="0" Style="{StaticResource NavButton}" Margin="0,4">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Cancel_Tapped"/>
                     </Border.GestureRecognizers>
@@ -45,8 +65,8 @@
                         Anuluj
                     </Label>
                 </Border>
-                
-                <Border Grid.Column="1" Style="{StaticResource NavButton}">
+
+                <Border Grid.Column="1" Style="{StaticResource NavButton}" Margin="0,4">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Send_Tapped"/>
                     </Border.GestureRecognizers>
@@ -54,10 +74,10 @@
                         Wyślij
                     </Label>
                 </Border>
-                
+
             </Grid>
-            
-        </Grid>
+
+        </VerticalStackLayout>
     </Border>
-    
+
 </toolkit:Popup>

@@ -10,7 +10,7 @@
     <Grid RowDefinitions="auto,*, auto">
         <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
-        <Grid ColumnDefinitions="auto,*" Grid.Row="0" Style="{StaticResource Head}">
+        <Grid ColumnDefinitions="44,*,44" Grid.Row="0" Style="{StaticResource Head}">
             <Grid Grid.Column="0" Grid.Row="0" WidthRequest="24" HeightRequest="24"
                   Margin="10,0,10,0" VerticalOptions="Center" HorizontalOptions="Center"
                   SemanticProperties.Description="Wstecz">
@@ -25,9 +25,7 @@
                     </Image.Behaviors>
                 </Image>
             </Grid>
-            <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">
-                Wiadomości
-            </Label>
+            <Label Grid.Column="1" VerticalOptions="Center" Style="{StaticResource HeaderLabel}" Text="Wiadomości"/>
         </Grid>
         <!-- Wiadomości -->
         <CollectionView Grid.Row="1"

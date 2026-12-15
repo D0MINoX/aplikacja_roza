@@ -20,6 +20,12 @@ public partial class NewMessagePopup : Popup<RosaryMessage>
     {
         InitializeComponent();
         _message = message;
+        PopupKeyboardHelper.Attach(this);
+    }
+
+    private void TitleEntry_Completed(object? sender, EventArgs e)
+    {
+        BodyEditor.Focus();
     }
 
     /// <summary>
