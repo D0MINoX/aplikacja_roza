@@ -9,7 +9,9 @@ using Plugin.LocalNotification;
 using Plugin.Maui.Audio;
 
 #if ANDROID
+using System.Runtime.CompilerServices;
 using Android.Content.Res;
+using Android.Views;
 #endif
 
 namespace MauiApp1
@@ -67,7 +69,7 @@ namespace MauiApp1
 #endif
             });
 
-            // Zmiana underline color dla MyEditor
+            // Zmiana underline color dla MyEditor oraz umożliwienie wewnętrznego przewijania na Androidzie
             EditorHandler.Mapper.AppendToMapping(nameof(MyEditor.UnderlineColor), (handler, view) =>
             {
 #if ANDROID
@@ -75,6 +77,7 @@ namespace MauiApp1
                 {
                     handler.PlatformView.BackgroundTintList =
                         ColorStateList.ValueOf(myEditor.UnderlineColor.ToPlatform());
+                    AttachAndroidEditorInnerScroll(handler.PlatformView);
                 }
 #endif
             });
@@ -151,5 +154,38 @@ namespace MauiApp1
 
             return builder.Build();
         }
+
+#if ANDROID
+        private static readonly ConditionalWeakTable<Android.Views.View, object> _editorScrollAttached = new();
+
+        private static void AttachAndroidEditorInnerScroll(Android.Views.View platformView)
+        {
+            platformView.VerticalScrollBarEnabled = true;
+
+            if (_editorScrollAttached.TryGetValue(platformView, out _))
+            {
+                return;
+            }
+
+            _editorScrollAttached.Add(platformView, new object());
+            platformView.Touch += (sender, e) =>
+            {
+                if (sender is Android.Views.View v && e.Event != null)
+                {
+                    if (v.CanScrollVertically(-1) || v.CanScrollVertically(1))
+                    {
+                        v.Parent?.RequestDisallowInterceptTouchEvent(true);
+                    }
+
+                    if (e.Event.ActionMasked == MotionEventActions.Up || e.Event.ActionMasked == MotionEventActions.Cancel)
+                    {
+                        v.Parent?.RequestDisallowInterceptTouchEvent(false);
+                    }
+                }
+
+                e.Handled = false;
+            };
+        }
+#endif
     }
 }

@@ -8,6 +8,7 @@
              BackgroundColor="{DynamicResource Primary}">
     
     <Grid RowDefinitions="auto,*,auto,auto,auto">
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         <Grid ColumnDefinitions="auto,*" Grid.Row="0"  Style="{StaticResource Head}">
             
             <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">

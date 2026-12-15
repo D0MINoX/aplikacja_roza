@@ -8,42 +8,50 @@
     x:Class="MauiApp1.Components.EditUserPopup"
     x:TypeArguments="models:EditUserResult"
     Padding="0"
-    HorizontalOptions="FillAndExpand"
+    Margin="0"
+    HorizontalOptions="Fill"
     VerticalOptions="End"
     CanBeDismissedByTappingOutsideOfPopup="True">
 
-    <Border BackgroundColor="{DynamicResource Primary}" HorizontalOptions="FillAndExpand">
+    <Border BackgroundColor="{DynamicResource Primary}"
+            StrokeThickness="0"
+            HorizontalOptions="Fill">
+        <VerticalStackLayout>
+            <ScrollView x:Name="FormScrollView" MaximumHeightRequest="580">
+                <VerticalStackLayout Padding="12" Spacing="8">
+                <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+                <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
-        <VerticalStackLayout Padding="10" Spacing="10">
-            <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
-            <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
-            
-            <!-- header -->
-            <Grid ColumnDefinitions="*,Auto">
-                <Label Grid.Column="0" Text="Zmień dane" VerticalOptions="Center" FontSize="18"/>
-                <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="30" HeightRequest="30">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="CloseTapped"/>
-                    </Border.GestureRecognizers>
-                    <Image Source="x.png" Style="{StaticResource OptionImage}" HeightRequest="20" WidthRequest="20">
-                        <Image.Behaviors>
-                            <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
-                        </Image.Behaviors>
-                    </Image>
-                </Border>
-            </Grid>
-
-            <VerticalStackLayout Spacing="5">
+                <!-- header -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="Zmień dane" VerticalOptions="Center" FontSize="18" FontAttributes="Bold"/>
+                    <Border Grid.Column="1" BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" WidthRequest="34" HeightRequest="34">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="CloseTapped"/>
+                        </Border.GestureRecognizers>
+                        <Image Source="x.png" Style="{StaticResource OptionImage}" HeightRequest="20" WidthRequest="20">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
+                    </Border>
+                </Grid>
 
                 <controls:MyEntry x:Name="NameEntry"
-                                  Placeholder="Imię"/>
+                                  Placeholder="Imię"
+                                  ReturnType="Next"
+                                  Completed="NameEntry_Completed"/>
 
                 <controls:MyEntry x:Name="SurnameEntry"
-                                  Placeholder="Nazwisko" />
+                                  Placeholder="Nazwisko"
+                                  ReturnType="Next"
+                                  Completed="SurnameEntry_Completed"/>
 
                 <controls:MyEntry x:Name="EmailEntry"
                                   Placeholder="Email"
-                                  Keyboard="Email"/>
+                                  Keyboard="Email"
+                                  ReturnType="Done"
+                                  Completed="EmailEntry_Completed"/>
 
                 <Label Text="Parafia"
                        FontSize="12"
@@ -66,24 +74,24 @@
                 <controls:MyEntry x:Name="ParishSearchEntry"
                                   Placeholder="Wyszukaj parafię..."
                                   ReturnType="Search"
+                                  Focused="ParishSearchEntry_Focused"
+                                  Completed="ParishSearchEntry_Completed"
                                   TextChanged="ParishSearchEntry_TextChanged"/>
 
-                <ScrollView MaximumHeightRequest="180">
-                    <VerticalStackLayout x:Name="ParishList" Spacing="6"/>
-                </ScrollView>
+                <VerticalStackLayout x:Name="ParishList" Spacing="6"/>
 
-            </VerticalStackLayout>
+                <!-- zapisz -->
+                <Border Style="{StaticResource NavButton}" HeightRequest="48" Margin="0,4,0,0">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="SaveTapped"/>
+                    </Border.GestureRecognizers>
+                    <Label InputTransparent="True" Style="{StaticResource OptionLabel}">
+                        Zapisz
+                    </Label>
+                </Border>
 
-            <!-- zapisz -->
-            <Border Style="{StaticResource NavButton}" HeightRequest="50">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="SaveTapped"/>
-                </Border.GestureRecognizers>
-                <Label InputTransparent="True" Style="{StaticResource OptionLabel}">
-                    Zapisz
-                </Label>
-            </Border>
-
+                </VerticalStackLayout>
+            </ScrollView>
         </VerticalStackLayout>
     </Border>
 </toolkit:Popup>

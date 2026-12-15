@@ -27,6 +27,7 @@ public partial class ParishPickerPopup : Popup
         _allParishes = val ?? new List<Parish>();
         InitializeCityFilter();
         GenerateForParish(_allParishes);
+        PopupKeyboardHelper.Attach(this, ParishScrollView);
     }
 
     private void InitializeCityFilter()
@@ -146,6 +147,9 @@ public partial class ParishPickerPopup : Popup
     {
         GenerateForParish(_allParishes);
     }
+
+    private void SearchEntry_Completed(object? sender, EventArgs e)
+        => SearchEntry.Unfocus();
 
     private void CityPicker_SelectedIndexChanged(object? sender, EventArgs e)
     {
