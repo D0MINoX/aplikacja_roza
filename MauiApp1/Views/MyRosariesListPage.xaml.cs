@@ -1,3 +1,4 @@
+using CommunityToolkit.Maui.Behaviors;
 using CommunityToolkit.Maui.Extensions;
 using MauiApp1.Components;
 using MauiApp1.Models;
@@ -20,9 +21,13 @@ public partial class MyRosariesListPage : ContentPage
     private readonly ParishService _parishService;
     private HashSet<int> _selectedRosaries;
     private HashSet<int> _allRosaries;
+    private readonly List<Border> _rosaryCards = new();
+    private readonly HashSet<int> _expandedParishIds = new();
     private int _userRole = 5;
     private bool _isSend = false;
     private bool _isLoading = false;
+
+    private sealed record ParishRosaryGroup(int ParishId, string ParishName, string? ParishCity, List<RosaryInfo> Rosaries);
 
     /// <summary>
     /// Inicjalizuje nową instancję strony <see cref="MyRosariesListPage"/> oraz kolekcje identyfikatorów róż.
@@ -87,13 +92,61 @@ public partial class MyRosariesListPage : ContentPage
 
         if (idClaim != null && int.TryParse(idClaim.Value, out int userId))
         {
-            List<RosaryInfo> rosaryInfos = new List<RosaryInfo>();
-
             if (_userRole == 0)
             {
-                rosaryInfos = await _rosaryService.GetAllRosariesAsync();
+                var parishGroups = await LoadAdminRosariesByParishAsync();
+
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    RosariesContainer.BatchBegin();
+                    try
+                    {
+                        RosariesContainer.Children.Clear();
+                        _rosaryCards.Clear();
+                        _allRosaries.Clear();
+                        _selectedRosaries.Clear();
+
+                        if (parishGroups.Count == 0)
+                        {
+                            RosariesContainer.Children.Add(new Label
+                            {
+                                Text = "Brak przypisanych róż różańcowych.",
+                                HorizontalTextAlignment = TextAlignment.Center,
+                                Margin = new Thickness(20, 30),
+                                TextColor = (Color)Application.Current.Resources["FadedText"]
+                            });
+                            return;
+                        }
+
+                        foreach (var group in parishGroups)
+                        {
+                            try
+                            {
+                                var parishBorder = CreateParishCard(group);
+                                RosariesContainer.Children.Add(parishBorder);
+                                foreach (var rosary in group.Rosaries)
+                                {
+                                    _allRosaries.Add(rosary.Id);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                System.Diagnostics.Debug.WriteLine($"Błąd tworzenia kafelka parafii: {ex.Message}");
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        RosariesContainer.BatchCommit();
+                    }
+                });
+
+                return;
             }
-            else if (_userRole == 1)
+
+            List<RosaryInfo> rosaryInfos = new List<RosaryInfo>();
+
+            if (_userRole == 1)
             {
                 var response = await _parishService.GetUserParish(userId);
                 if (response.isSuccess && response.Data != null && response.Data.Id > 0)
@@ -112,6 +165,7 @@ public partial class MyRosariesListPage : ContentPage
                 try
                 {
                     RosariesContainer.Children.Clear();
+                    _rosaryCards.Clear();
                     _allRosaries.Clear();
                     _selectedRosaries.Clear();
 
@@ -150,6 +204,243 @@ public partial class MyRosariesListPage : ContentPage
     }
 
     /// <summary>
+    /// Pobiera róże różańcowe dla administratora i grupuje je według parafii.
+    /// Jeśli API zwraca <c>ParishId</c> bezpośrednio w liście wszystkich róż, grupuje je lokalnie; w przeciwnym razie używa listy parafii oraz róż dostępnych w każdej z nich.
+    /// </summary>
+    /// <returns>Posortowana lista grup parafialnych zawierających co najmniej jedną różę.</returns>
+    private async Task<List<ParishRosaryGroup>> LoadAdminRosariesByParishAsync()
+    {
+        const string unassignedParishName = "Bez przypisanej parafii";
+        var rosaryInfos = await _rosaryService.GetAllRosariesAsync() ?? new List<RosaryInfo>();
+
+        if (rosaryInfos.Any(r => r.ParishId.HasValue && r.ParishId.Value > 0))
+        {
+            return rosaryInfos
+                .GroupBy(r => r.ParishId ?? 0)
+                .Select(g =>
+                {
+                    var first = g.First();
+                    string parishName = string.IsNullOrWhiteSpace(first.ParishName)
+                        ? unassignedParishName
+                        : first.ParishName.Trim();
+                    string? parishCity = string.IsNullOrWhiteSpace(first.ParishCity)
+                        ? null
+                        : first.ParishCity.Trim();
+                    var sortedRosaries = g
+                        .OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
+                        .ToList();
+
+                    return new ParishRosaryGroup(g.Key, parishName, parishCity, sortedRosaries);
+                })
+                .OrderBy(g => g.ParishName == unassignedParishName ? 1 : 0)
+                .ThenBy(g => g.ParishName, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+        }
+
+        var parishesResult = await _parishService.AllParish();
+        if (parishesResult.isSuccess && parishesResult.Data != null && parishesResult.Data.Count > 0)
+        {
+            var parishResults = await Task.WhenAll(parishesResult.Data.Select(async p =>
+            {
+                var rosaries = await _rosaryService.GetAvailableRosariesAsync(p.Id);
+                return (Parish: p, Rosaries: rosaries ?? new List<RosaryInfo>());
+            }));
+
+            var groups = new List<ParishRosaryGroup>();
+            var seenRosaryIds = new HashSet<int>();
+
+            foreach (var entry in parishResults)
+            {
+                if (entry.Rosaries.Count == 0)
+                {
+                    continue;
+                }
+
+                var sortedRosaries = entry.Rosaries
+                    .OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
+                    .ToList();
+
+                foreach (var rosary in sortedRosaries)
+                {
+                    seenRosaryIds.Add(rosary.Id);
+                }
+
+                string parishName = string.IsNullOrWhiteSpace(entry.Parish.Name)
+                    ? unassignedParishName
+                    : entry.Parish.Name.Trim();
+                string? parishCity = string.IsNullOrWhiteSpace(entry.Parish.City)
+                    ? null
+                    : entry.Parish.City.Trim();
+
+                groups.Add(new ParishRosaryGroup(entry.Parish.Id, parishName, parishCity, sortedRosaries));
+            }
+
+            groups = groups
+                .OrderBy(g => g.ParishName == unassignedParishName ? 1 : 0)
+                .ThenBy(g => g.ParishName, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+            var unassignedRosaries = rosaryInfos
+                .Where(r => !seenRosaryIds.Contains(r.Id))
+                .OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+            if (unassignedRosaries.Count > 0)
+            {
+                groups.Add(new ParishRosaryGroup(0, unassignedParishName, null, unassignedRosaries));
+            }
+
+            return groups;
+        }
+
+        if (rosaryInfos.Count > 0)
+        {
+            var sortedRosaries = rosaryInfos
+                .OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+            return new List<ParishRosaryGroup>
+            {
+                new ParishRosaryGroup(0, "Wszystkie róże", null, sortedRosaries)
+            };
+        }
+
+        return new List<ParishRosaryGroup>();
+    }
+
+    /// <summary>
+    /// Tworzy rozwijany kafelek parafii zawierający nagłówek z nazwą parafii i liczbą róż oraz zagnieżdżoną listę kafelków róż z tej parafii.
+    /// </summary>
+    /// <param name="group">Dane parafii wraz z listą przypisanych do niej róż.</param>
+    /// <returns>Gotowy kontener <see cref="Border"/> z obsługą rozwijania i zwijania listy róż.</returns>
+    private Border CreateParishCard(ParishRosaryGroup group)
+    {
+        bool isExpanded = _expandedParishIds.Contains(group.ParishId);
+
+        var border = new Border
+        {
+            Style = (Style)Application.Current.Resources["ListElement"],
+            Padding = new Thickness(14, 12),
+            Margin = new Thickness(10, 6)
+        };
+
+        var headerGrid = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitionCollection(
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)),
+            ColumnSpacing = 10
+        };
+
+        var parishNameLabel = new Label
+        {
+            Text = group.ParishName,
+            FontAttributes = FontAttributes.Bold,
+            FontSize = 16,
+            LineBreakMode = LineBreakMode.WordWrap
+        };
+
+        string countText = FormatRosaryCount(group.Rosaries.Count);
+        string subtitleText = string.IsNullOrWhiteSpace(group.ParishCity)
+            ? countText
+            : $"{group.ParishCity} • {countText}";
+
+        var subtitleLabel = new Label
+        {
+            Text = subtitleText,
+            FontSize = 12
+        };
+        subtitleLabel.SetDynamicResource(Label.TextColorProperty, "FadedText");
+
+        var headerTextStack = new VerticalStackLayout
+        {
+            Spacing = 2,
+            VerticalOptions = LayoutOptions.Center,
+            Children = { parishNameLabel, subtitleLabel }
+        };
+        Grid.SetColumn(headerTextStack, 0);
+
+        var arrowImage = new Image
+        {
+            Source = "down_arrow.png",
+            WidthRequest = 24,
+            HeightRequest = 24,
+            VerticalOptions = LayoutOptions.Center,
+            HorizontalOptions = LayoutOptions.End,
+            InputTransparent = true,
+            Rotation = isExpanded ? 180 : 0
+        };
+        var tintBehavior = new IconTintColorBehavior();
+        tintBehavior.SetBinding(IconTintColorBehavior.TintColorProperty, new Binding(nameof(Label.BackgroundColor), source: Ref));
+        arrowImage.Behaviors.Add(tintBehavior);
+        Grid.SetColumn(arrowImage, 1);
+
+        headerGrid.Children.Add(headerTextStack);
+        headerGrid.Children.Add(arrowImage);
+
+        var rosariesPanel = new VerticalStackLayout
+        {
+            Spacing = 4,
+            Padding = new Thickness(0, 4, 0, 0),
+            IsVisible = isExpanded
+        };
+        rosariesPanel.Children.Add(new BoxView
+        {
+            HeightRequest = 1,
+            Opacity = 0.35
+        });
+
+        foreach (var rosary in group.Rosaries)
+        {
+            var rosaryBorder = CreateRosaryCard(rosary.Name, rosary.Id);
+            rosaryBorder.Margin = new Thickness(0, 4, 0, 0);
+            rosariesPanel.Children.Add(rosaryBorder);
+        }
+
+        var headerTap = new TapGestureRecognizer();
+        headerTap.Tapped += async (s, e) =>
+        {
+            bool expand = !rosariesPanel.IsVisible;
+            rosariesPanel.IsVisible = expand;
+            if (expand)
+            {
+                _expandedParishIds.Add(group.ParishId);
+            }
+            else
+            {
+                _expandedParishIds.Remove(group.ParishId);
+            }
+
+            await arrowImage.RotateToAsync(expand ? 180 : 0, 160, Easing.CubicInOut);
+        };
+        headerGrid.GestureRecognizers.Add(headerTap);
+
+        border.Content = new VerticalStackLayout
+        {
+            Spacing = 8,
+            Children = { headerGrid, rosariesPanel }
+        };
+
+        return border;
+    }
+
+    private static string FormatRosaryCount(int count)
+    {
+        if (count == 1)
+        {
+            return "1 róża";
+        }
+
+        int lastTwo = count % 100;
+        int lastOne = count % 10;
+        if (lastOne is >= 2 and <= 4 && lastTwo is < 12 or > 14)
+        {
+            return $"{count} róże";
+        }
+
+        return $"{count} róż";
+    }
+
+    /// <summary>
     /// Tworzy interaktywny kafelek reprezentujący pojedynczą różę różańcową na liście.
     /// W trybie wysyłania wiadomości dotknięcie kafelka przełącza jego zaznaczenie i kolor tła, natomiast w trybie zwykłym otwiera widok <c>MyRosaryGroup</c> z identyfikatorem róży oraz rolą użytkownika.
     /// </summary>
@@ -165,6 +456,7 @@ public partial class MyRosariesListPage : ContentPage
         {
             Style = (Style)Application.Current.Resources["ListElement"],
         };
+        _rosaryCards.Add(border);
         var tapGesture = new TapGestureRecognizer();
         tapGesture.Tapped += async (s, e) =>
         {
@@ -360,12 +652,10 @@ public partial class MyRosariesListPage : ContentPage
     private void ClearSelected()
     {
         _selectedRosaries.Clear();
-        foreach (var child in RosariesContainer.Children)
+        var colorPrimary = (Color)Application.Current.Resources["Primary"];
+        foreach (var border in _rosaryCards)
         {
-            if (child is Border border)
-            {
-                border.BackgroundColor = (Color)Application.Current.Resources["Primary"];
-            }
+            border.BackgroundColor = colorPrimary;
         }
     }
 }

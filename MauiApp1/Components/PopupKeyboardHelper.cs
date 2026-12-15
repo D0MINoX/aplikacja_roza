@@ -258,6 +258,22 @@ public static class PopupKeyboardHelper
             }
         }
 
+        private static Page? FindHostPage(Element? element)
+        {
+            var current = element?.Parent;
+            while (current != null)
+            {
+                if (current is Page page)
+                {
+                    return page;
+                }
+
+                current = current.Parent;
+            }
+
+            return null;
+        }
+
         private static VisualElement? FindFocusedElement(Element root)
         {
             if (root is VisualElement ve && ve.IsFocused)
@@ -352,11 +368,6 @@ public static class PopupKeyboardHelper
             _observedRootView.GetWindowVisibleDisplayFrame(visibleRect);
 
             double availableWidthDp = visibleRect.Width() / density;
-            if (_popup.Parent is VisualElement widthParent && widthParent.Handler?.PlatformView is Android.Views.View widthParentView && widthParentView.Width > 0)
-            {
-                availableWidthDp = (widthParentView.Width - widthParentView.PaddingLeft - widthParentView.PaddingRight) / density;
-            }
-
             if (availableWidthDp > 0)
             {
                 MainThread.BeginInvokeOnMainThread(() => ApplyFullWidth(availableWidthDp));
@@ -389,12 +400,13 @@ public static class PopupKeyboardHelper
             int contentTopPx = visibleRect.Top;
             int contentBottomPx = _observedRootView.Height - navBarBottomPx;
 
-            if (_popup.Parent is VisualElement parentVe && parentVe.Handler?.PlatformView is Android.Views.View parentView)
+            var hostPage = FindHostPage(_popup);
+            if (hostPage?.Handler?.PlatformView is Android.Views.View hostView)
             {
                 int[] loc = new int[2];
-                parentView.GetLocationInWindow(loc);
-                contentTopPx = Math.Max(loc[1] + parentView.PaddingTop, visibleRect.Top);
-                contentBottomPx = loc[1] + parentView.Height - parentView.PaddingBottom;
+                hostView.GetLocationInWindow(loc);
+                contentTopPx = Math.Max(loc[1] + hostView.PaddingTop, visibleRect.Top);
+                contentBottomPx = loc[1] + hostView.Height - hostView.PaddingBottom;
             }
 
             int overlapPx = Math.Max(0, contentBottomPx - visibleRect.Bottom);
@@ -445,13 +457,12 @@ public static class PopupKeyboardHelper
             double contentTop = window.SafeAreaInsets.Top;
             double contentBottom = window.Bounds.Height - window.SafeAreaInsets.Bottom;
 
-            if (_popup.Parent is VisualElement parentVe && parentVe.Handler?.PlatformView is UIView parentView)
+            var hostPage = FindHostPage(_popup);
+            if (hostPage?.Handler?.PlatformView is UIView hostView)
             {
-                CGRect parentRect = parentView.ConvertRectToView(parentView.Bounds, window);
-                double padTop = parentVe is Layout layoutTop ? layoutTop.Padding.Top : 0;
-                double padBottom = parentVe is Layout layoutBottom ? layoutBottom.Padding.Bottom : 0;
-                contentTop = Math.Max(parentRect.Top + padTop, window.SafeAreaInsets.Top);
-                contentBottom = parentRect.Bottom - padBottom;
+                CGRect hostRect = hostView.ConvertRectToView(hostView.Bounds, window);
+                contentTop = Math.Max(hostRect.Top + hostPage.Padding.Top, window.SafeAreaInsets.Top);
+                contentBottom = hostRect.Bottom - hostPage.Padding.Bottom;
             }
 
             double overlap = Math.Max(0, contentBottom - windowEndFrame.Top);
@@ -484,12 +495,6 @@ public static class PopupKeyboardHelper
             }
 
             double availableWidth = window.Bounds.Width - window.SafeAreaInsets.Left - window.SafeAreaInsets.Right;
-            if (_popup.Parent is VisualElement widthParent && widthParent.Handler?.PlatformView is UIView widthParentView && widthParentView.Bounds.Width > 0)
-            {
-                double padH = widthParent is Layout layout ? layout.Padding.Left + layout.Padding.Right : 0;
-                availableWidth = widthParentView.Bounds.Width - padH;
-            }
-
             ApplyFullWidth(availableWidth);
         }
 
