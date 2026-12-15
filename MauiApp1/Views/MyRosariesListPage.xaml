@@ -7,7 +7,7 @@
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
     
-    <Grid RowDefinitions="auto,*,auto,auto,auto">
+    <Grid RowDefinitions="auto,*,auto,auto,auto,auto">
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
         <Grid ColumnDefinitions="auto,*" Grid.Row="0"  Style="{StaticResource Head}">
             
@@ -38,7 +38,16 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="3" x:Name="SendMessage" IsVisible="False" Style="{StaticResource NavButton}">
+        <Border Grid.Row="3" x:Name="ResumeSmsQueueButton" IsVisible="False" Style="{StaticResource NavButton}" BackgroundColor="{DynamicResource Secondary}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="ResumeSmsQueue_Tapped"/>
+            </Border.GestureRecognizers>
+            <Label x:Name="ResumeSmsQueueLabel" InputTransparent="True" Style="{StaticResource OptionLabel}" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}">
+                Wznów wysyłkę SMS
+            </Label>
+        </Border>
+
+        <Border Grid.Row="4" x:Name="SendMessage" IsVisible="False" Style="{StaticResource NavButton}">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="Send_Tapped"/>
             </Border.GestureRecognizers>
@@ -47,7 +56,7 @@
             </Label>
         </Border>
 
-        <mauiapp1:BottomMenu Grid.Row="4"></mauiapp1:BottomMenu>
+        <mauiapp1:BottomMenu Grid.Row="5"></mauiapp1:BottomMenu>
     </Grid>
     
 </ContentPage>

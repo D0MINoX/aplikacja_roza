@@ -176,7 +176,7 @@ public partial class ErrorManagementPage : ContentPage
 
         bool confirm = await DisplayAlertAsync(
             "Potwierdzenie",
-            $"Czy na pewno zmienić status zgłoszenia #{error.Id} na \"{error.Status}\"?",
+            $"Czy na pewno zmienić status tego zgłoszenia na \"{error.Status}\"?",
             "Tak",
             "Nie");
 

@@ -68,7 +68,7 @@ public partial class ParishAddPage : ContentPage
 
         foreach (var user in _freeMainZelators)
         {
-            _createZelatorOptions.Add((user.UserId, $"{user.UserId} {user.UserName} {user.UserSurname}"));
+            _createZelatorOptions.Add((user.UserId, $"{user.UserName} {user.UserSurname}".Trim()));
         }
 
         ZelatorPicker.ItemsSource = _createZelatorOptions.Select(o => o.Label).ToList();

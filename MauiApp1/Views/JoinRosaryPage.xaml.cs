@@ -209,13 +209,13 @@ public partial class JoinRosaryPage : ContentPage
 
             if (result.IsSuccess)
             {
-                string displayName = string.IsNullOrWhiteSpace(_selectedRosaryName)
-                    ? $"nr {_selectedRosaryId}"
-                    : $"\"{_selectedRosaryName}\"";
+                string rosaryText = string.IsNullOrWhiteSpace(_selectedRosaryName)
+                    ? "wybranej róży"
+                    : $"róży \"{_selectedRosaryName}\"";
 
                 await DisplayAlertAsync(
                     "Zgłoszenie wysłane",
-                    $"Wysłano zgłoszenie o dostęp do komunikatów z róży {displayName}. Poczekaj na zatwierdzenie przez Zelatora.",
+                    $"Wysłano zgłoszenie o dostęp do komunikatów z {rosaryText}. Poczekaj na zatwierdzenie przez Zelatora.",
                     "OK");
 
                 await Shell.Current.GoToAsync("//Home");

@@ -112,6 +112,8 @@ namespace MauiApp1
             builder.Logging.AddDebug();
 #endif
 
+            builder.Services.AddSingleton<IPushTokenProvider, NullPushTokenProvider>();
+            builder.Services.AddSingleton<PushNotificationService>();
             builder.Services.AddSingleton<AuthService>();
             builder.Services.AddSingleton<ParishService>();
             builder.Services.AddSingleton<MessagesService>();
@@ -146,6 +148,7 @@ namespace MauiApp1
             builder.Services.AddTransient<MessagesPage>();
             builder.Services.AddTransient<MyRosariesListPage>();
             builder.Services.AddTransient<ParishAddPage>();
+            builder.Services.AddTransient<ParishIntentionsPage>();
             builder.Services.AddTransient<ExternalNumbersMenagementPage>();
             builder.Services.AddTransient<AgreementsMenagementPage>();
             builder.Services.AddTransient<ExternalNumbersPage>();

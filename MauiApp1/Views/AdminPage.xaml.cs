@@ -216,6 +216,13 @@ public partial class AdminPage : ContentPage
                 MaxAllowedRole: 0,
                 OnTap: OpenParishAddAsync),
             new(
+                Title: "Intencje parafialne",
+                Subtitle: "Wpisuj i aktualizuj intencje dla swojej parafii",
+                Section: "Róże i Parafie",
+                IconPathData: "M5,4 L19,4 C20,4 20,5 20,6 L20,19 L12,16 L4,19 L4,6 C4,5 4,4 5,4 Z M9,9 L15,9 M9,12 L13,12",
+                MaxAllowedRole: 1,
+                OnTap: OpenParishIntentionsAsync),
+            new(
                 Title: "Uprawnienia użytkowników",
                 Subtitle: "Nadawaj role oraz prawo wysyłki wiadomości",
                 Section: "Użytkownicy i Komunikacja",
@@ -243,6 +250,13 @@ public partial class AdminPage : ContentPage
                 IconPathData: "M4,5 C6,4 9,4 12,6 C15,4 18,4 20,5 L20,19 C18,18 15,18 12,20 C9,18 6,18 4,19 Z M12,6 L12,20",
                 MaxAllowedRole: 0,
                 OnTap: OpenMeditationAddAsync),
+            new(
+                Title: "Intencje papieskie",
+                Subtitle: "Publikuj i edytuj intencje papieskie dla wszystkich",
+                Section: "Treści i System",
+                IconPathData: "M12,2 L12,8 M9,5 L15,5 M6,10 L18,10 L19,21 L5,21 Z M9,14 L15,14 M9,17 L13,17",
+                MaxAllowedRole: 0,
+                OnTap: OpenPapalIntentionsAsync),
             new(
                 Title: "Nagrania audio tajemnic",
                 Subtitle: "Wgrywaj i podmieniaj pliki MP3 tajemnic",
@@ -712,6 +726,36 @@ public partial class AdminPage : ContentPage
     private async Task OpenParishAddAsync()
     {
         await Shell.Current.GoToAsync("ParishAdd");
+    }
+
+    /// <summary>
+    /// Otwiera moduł edycji intencji parafialnych (<c>ParishIntentions</c>) dla administratora lub głównego zelatora.
+    /// </summary>
+    /// <returns>Zadanie asynchroniczne reprezentujące nawigację Shell.</returns>
+    private async Task OpenParishIntentionsAsync()
+    {
+        var navigationParameter = new Dictionary<string, object>
+        {
+            { "UserRole", UserRole },
+            { "UserId", UserId },
+            { "Mode", "Parish" }
+        };
+        await Shell.Current.GoToAsync("ParishIntentions", navigationParameter);
+    }
+
+    /// <summary>
+    /// Otwiera moduł edycji intencji papieskich (<c>ParishIntentions</c> w trybie <c>Papal</c>) wyłącznie dla administratora.
+    /// </summary>
+    /// <returns>Zadanie asynchroniczne reprezentujące nawigację Shell.</returns>
+    private async Task OpenPapalIntentionsAsync()
+    {
+        var navigationParameter = new Dictionary<string, object>
+        {
+            { "UserRole", UserRole },
+            { "UserId", UserId },
+            { "Mode", "Papal" }
+        };
+        await Shell.Current.GoToAsync("ParishIntentions", navigationParameter);
     }
 
     /// <summary>

@@ -9,7 +9,7 @@
     <Grid RowDefinitions="*,auto">
         <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
-        <Grid RowDefinitions="auto,*" Grid.Row="0" RowSpacing="4">
+        <Grid RowDefinitions="auto,auto,*" Grid.Row="0" RowSpacing="4">
             <VerticalStackLayout Grid.Row="0" Spacing="2" Margin="0,6,0,0">
                 <Label x:Name="MysteryLabel" Style="{StaticResource HeaderLabel}" Margin="10,0">
                     Rozważania różańcowe
@@ -22,8 +22,104 @@
                        TextColor="{DynamicResource Text}" />
             </VerticalStackLayout>
 
+            <!-- Pasek akcji: Lektor, Różaniec, Intencje -->
+            <Grid x:Name="ActionButtonsGrid"
+                  Grid.Row="1"
+                  ColumnDefinitions="*,*,*"
+                  ColumnSpacing="8"
+                  Margin="8,2,8,2">
+                <Border Grid.Column="0"
+                        x:Name="ReadButton"
+                        Style="{StaticResource NavButton}"
+                        Margin="0"
+                        Padding="8,6"
+                        HeightRequest="42"
+                        SemanticProperties.Description="Odtwórz nagranie lektora">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="ReadTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True">
+                        <Label x:Name="ReadLabel"
+                               Text="🔊"
+                               Style="{StaticResource OptionLabel}"
+                               FontSize="15" />
+                        <Label Text="Lektor"
+                               Style="{StaticResource OptionLabel}"
+                               FontSize="14"
+                               LineBreakMode="TailTruncation" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1"
+                        x:Name="RosaryAudioButton"
+                        Style="{StaticResource NavButton}"
+                        Margin="0"
+                        Padding="8,6"
+                        HeightRequest="42"
+                        SemanticProperties.Description="Modlitwa różańcowa z lektorem">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="RosaryAudioTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True">
+                        <Image x:Name="RosaryAudioIcon"
+                               Source="rosary.png"
+                               WidthRequest="18"
+                               HeightRequest="18"
+                               VerticalOptions="Center">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
+                        <Label x:Name="RosaryAudioStatusLabel"
+                               Text="⏳"
+                               IsVisible="False"
+                               Style="{StaticResource OptionLabel}"
+                               FontSize="15" />
+                        <Label Text="Różaniec"
+                               Style="{StaticResource OptionLabel}"
+                               FontSize="14"
+                               LineBreakMode="TailTruncation" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <Border Grid.Column="2"
+                        x:Name="IntentionsButton"
+                        Style="{StaticResource NavButton}"
+                        Margin="0"
+                        Padding="8,6"
+                        HeightRequest="42"
+                        SemanticProperties.Description="Intencje modlitewne">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="IntentionsTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True">
+                        <Image Source="church.png"
+                               WidthRequest="18"
+                               HeightRequest="18"
+                               VerticalOptions="Center">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
+                        <Label Text="Intencje"
+                               Style="{StaticResource OptionLabel}"
+                               FontSize="14"
+                               LineBreakMode="TailTruncation" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+
             <!-- Całe rozważanie -->
-            <Border Grid.Row="1" Style="{StaticResource MenuOption}" Margin="2" Padding="0">
+            <Border Grid.Row="2" Style="{StaticResource MenuOption}" Margin="2" Padding="0">
                 <Grid RowDefinitions="*,auto" RowSpacing="4" Padding="0">
                     <!-- tekst rozważania -->
                     <WebView Grid.Row="0"
@@ -31,28 +127,6 @@
                              Navigating="OnMeditationWebViewNavigating"
                              HorizontalOptions="FillAndExpand"
                              VerticalOptions="FillAndExpand" />
-
-                    <!-- Prawy górny róg karty rozważania: przycisk odtwarzania lektora -->
-                    <Border Grid.Row="0"
-                            x:Name="ReadButton"
-                            Style="{StaticResource NavButton}"
-                            HorizontalOptions="End"
-                            VerticalOptions="Start"
-                            WidthRequest="46"
-                            HeightRequest="46"
-                            Padding="0"
-                            Margin="0,8,10,0"
-                            ZIndex="10"
-                            SemanticProperties.Description="Odtwórz nagranie lektora">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="ReadTapped" />
-                        </Border.GestureRecognizers>
-                        <Label x:Name="ReadLabel"
-                               InputTransparent="True"
-                               Text="🔊"
-                               Style="{StaticResource OptionLabel}"
-                               FontSize="20" />
-                    </Border>
 
                     <!-- przyciski -->
                     <Grid ColumnDefinitions="*,2*,*" Grid.Row="1" Margin="6,0,6,16" ColumnSpacing="6">

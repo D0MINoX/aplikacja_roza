@@ -43,10 +43,20 @@
             background-color: var(--bg-color);
             color: var(--text-color);
             transition: background-color 0.3s, color 0.3s;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
         }
 
         #editor-container {
-            height: calc(100vh - 42px);
+            flex: 1 1 auto;
+            min-height: 0;
+            height: auto;
             font-size: 16px;
             background-color: var(--bg-color);
             color: var(--text-color);
@@ -55,16 +65,122 @@
 
         .ql-editor {
             text-align: justify;
+            padding: 12px 14px;
+            line-height: 1.5;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .ql-toolbar.ql-snow {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 8px;
             background-color: var(--toolbar-bg);
+            border: none !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            padding: 8px !important;
+        }
+
+        .ql-toolbar.ql-snow .ql-formats {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            margin-right: 0 !important;
+        }
+
+        .ql-toolbar.ql-snow button {
+            float: none !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 34px !important;
+            height: 32px !important;
+            padding: 5px !important;
+            border-radius: 6px;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker {
+            float: none !important;
+            height: 32px !important;
+            line-height: 30px;
+            font-size: 13px;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker.ql-font {
+            width: 118px;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker.ql-header {
+            width: 106px;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker.ql-align {
+            width: 34px;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker-label {
+            display: flex !important;
+            align-items: center;
+            height: 32px !important;
+            padding: 0 22px 0 8px !important;
             border: 1px solid var(--border-color) !important;
+            border-radius: 6px;
+            background-color: var(--bg-color);
+        }
+
+        .ql-toolbar.ql-snow .ql-picker.ql-icon-picker .ql-picker-label {
+            justify-content: center;
+            padding: 4px !important;
+            border-color: transparent !important;
+            background-color: transparent;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker-label::before {
+            display: block !important;
+            line-height: 1.2 !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker-options {
+            z-index: 100 !important;
+            border-radius: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 6px 8px !important;
+            margin-top: 4px !important;
+        }
+
+        .ql-toolbar.ql-snow .ql-picker-options .ql-picker-item {
+            padding: 7px 6px !important;
+            line-height: 1.25;
         }
 
         .ql-container.ql-snow {
-            border: 1px solid var(--border-color) !important;
-            border-top: none !important;
+            border: none !important;
+        }
+
+        /* Polskie etykiety nagłówków */
+        .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+        .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+            content: 'Zwykły';
+        }
+        .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="1"]::before,
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="1"]::before {
+            content: 'Nagłówek 1';
+        }
+        .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before {
+            content: 'Nagłówek 2';
+        }
+        .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+        .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before {
+            content: 'Nagłówek 3';
         }
 
         /* Motyw ciemny edytora */
@@ -119,9 +235,14 @@
         }
 
         /* Style etykiet na liście wyboru w Quill */
-        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before,
+        .ql-snow .ql-picker.ql-font .ql-picker-label::before,
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before {
+            content: 'Arial';
+            font-family: Arial, sans-serif;
+        }
+
         .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="arial"]::before {
-            content: 'Bezszeryfowa (Arial/Roboto)';
+            content: 'Arial / Roboto';
             font-family: Arial, sans-serif;
         }
 
@@ -131,13 +252,21 @@
             font-family: Georgia, serif;
         }
 
-        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="times"]::before,
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="times"]::before {
+            content: 'Times';
+            font-family: "Times New Roman", serif;
+        }
+
         .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="times"]::before {
             content: 'Times New Roman';
             font-family: "Times New Roman", serif;
         }
 
-        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="trebuchet"]::before,
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="trebuchet"]::before {
+            content: 'Trebuchet';
+            font-family: "Trebuchet MS", sans-serif;
+        }
+
         .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="trebuchet"]::before {
             content: 'Trebuchet MS';
             font-family: "Trebuchet MS", sans-serif;
@@ -149,9 +278,13 @@
             font-family: Verdana, sans-serif;
         }
 
-        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="courier"]::before,
+        .ql-snow .ql-picker.ql-font .ql-picker-label[data-value="courier"]::before {
+            content: 'Courier';
+            font-family: "Courier New", monospace;
+        }
+
         .ql-snow .ql-picker.ql-font .ql-picker-item[data-value="courier"]::before {
-            content: 'Maszynopis (Courier)';
+            content: 'Courier (maszynopis)';
             font-family: "Courier New", monospace;
         }
     </style>

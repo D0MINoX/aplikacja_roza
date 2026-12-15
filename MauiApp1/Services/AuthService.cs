@@ -15,6 +15,7 @@ namespace MauiApp1.Services
     {
         private readonly HttpClient _httpClient;
         private readonly AuthTokenStore _tokenStore;
+        private readonly PushNotificationService _pushNotificationService;
         private const string TokenKey = "jwt_token";
 
         public string Token
@@ -29,10 +30,11 @@ namespace MauiApp1.Services
         /// </summary>
         /// <param name="httpClient">Klient HTTP używany do przesyłania żądań logowania, rejestracji i edycji konta.</param>
         /// <param name="tokenStore">Współdzielony magazyn tokenów JWT odczytywany per żądanie przez <see cref="AuthHeaderHandler"/>.</param>
-        public AuthService(HttpClient httpClient, AuthTokenStore tokenStore)
+        public AuthService(HttpClient httpClient, AuthTokenStore tokenStore, PushNotificationService pushNotificationService)
         {
             _httpClient = httpClient;
             _tokenStore = tokenStore;
+            _pushNotificationService = pushNotificationService;
         }
 
         /// <summary>
@@ -51,6 +53,7 @@ namespace MauiApp1.Services
                 var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
                 Token = result.Token;
                 await SecureStorage.Default.SetAsync(TokenKey, Token);
+                _ = _pushNotificationService.RegisterCurrentDeviceAsync();
                 return true;
             }
             return false;
@@ -86,6 +89,7 @@ namespace MauiApp1.Services
             }
 
             Token = token;
+            _ = _pushNotificationService.RegisterCurrentDeviceAsync();
             return true;
         }
 
@@ -136,6 +140,7 @@ namespace MauiApp1.Services
         {
             try
             {
+                await _pushNotificationService.UnregisterCurrentDeviceAsync();
                 Token = null;
                 SecureStorage.Default.Remove(TokenKey);
                 return true;

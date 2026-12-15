@@ -26,7 +26,53 @@
                     </Label>
                 </Grid>
                
-                <!-- Można tu zrobić wyświetlanie najnowszej wiadomości -->
+                <!-- Skróty administracyjne (Admin, Główny Zelator, Zelator) -->
+                <Grid x:Name="AdminShortcutsGrid"
+                      ColumnDefinitions="*,*"
+                      ColumnSpacing="14"
+                      Margin="20,0,20,0"
+                      IsVisible="False">
+
+                    <!-- Weryfikacja użytkowników -->
+                    <Border Grid.Column="0" Style="{StaticResource MenuOption}" Margin="0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="UserVerification_Tapped"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True">
+                            <Image Source="profile.png" Style="{StaticResource OptionImage}">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                                </Image.Behaviors>
+                            </Image>
+                            <Label Style="{StaticResource OptionLabel}"
+                                   HorizontalTextAlignment="Center"
+                                   Text="Weryfikacja użytkowników"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Zewnętrzne numery -->
+                    <Border Grid.Column="1" Style="{StaticResource MenuOption}" Margin="0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="ExternalNumbers_Tapped"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True">
+                            <Path Data="M6,3 L10,3 L11.5,7.5 L9,9.5 C10.2,12 12,13.8 14.5,15 L16.5,12.5 L21,14 L21,18 C21,19.7 19.7,21 18,21 C10.3,21 3,13.7 3,6 C3,4.3 4.3,3 6,3 Z"
+                                  Stroke="{DynamicResource Tertiary}"
+                                  StrokeThickness="1.9"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  WidthRequest="30"
+                                  HeightRequest="30"
+                                  Aspect="Uniform"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"/>
+                            <Label Style="{StaticResource OptionLabel}"
+                                   HorizontalTextAlignment="Center"
+                                   Text="Zewnętrzne numery"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                </Grid>
 
                 <!-- Wiadomości -->
                 <Border Style="{StaticResource MenuOption}">

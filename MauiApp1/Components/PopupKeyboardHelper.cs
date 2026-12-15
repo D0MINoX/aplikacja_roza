@@ -317,7 +317,7 @@ public static class PopupKeyboardHelper
             _observedRootView.ViewTreeObserver.GlobalLayout += _globalLayoutHandler;
             OnAndroidGlobalLayout();
 #elif IOS
-            ApplyIosWindowWidth(platformView);
+            ApplyIosWindowWidth(_popup.Handler?.PlatformView);
             _willShowObserver = NSNotificationCenter.DefaultCenter.AddObserver(
                 UIKeyboard.WillShowNotification,
                 OnIosKeyboardShowOrChange);
@@ -445,7 +445,12 @@ public static class PopupKeyboardHelper
                 return;
             }
 
-            CGRect screenEndFrame = UIKeyboard.FrameEndFromUserInfo(notification.UserInfo);
+            if (notification.UserInfo.ObjectForKey(UIKeyboard.FrameEndUserInfoKey) is not NSValue frameValue)
+            {
+                return;
+            }
+
+            CGRect screenEndFrame = frameValue.CGRectValue;
             CGRect windowEndFrame = window.ConvertRectFromCoordinateSpace(screenEndFrame, window.Screen.CoordinateSpace);
 
             if (windowEndFrame.Top >= window.Bounds.Height - 1)

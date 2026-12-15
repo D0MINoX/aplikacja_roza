@@ -72,6 +72,63 @@ public partial class MyRosaryPage : ContentPage
         MessagesLabel.Text = canSendMessages
             ? "Wyślij wiadomość do róży"
             : "Zobacz wiadomości";
+
+        int effectiveRole = ResolveUserRole();
+        AdminShortcutsGrid.IsVisible = effectiveRole is 0 or 1 or 2;
+    }
+
+    /// <summary>
+    /// Odczytuje rolę zalogowanego użytkownika z tokenu JWT (bezpieczne źródło niezależne od parametrów nawigacji).
+    /// </summary>
+    private int ResolveUserRole()
+    {
+        if (!string.IsNullOrEmpty(_authService.Token))
+        {
+            try
+            {
+                var handler = new JwtSecurityTokenHandler();
+                var jsonToken = handler.ReadJwtToken(_authService.Token);
+                var roleClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "role" || c.Type == ClaimTypes.Role);
+                if (int.TryParse(roleClaim?.Value, out int parsedRole))
+                {
+                    return parsedRole;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Błąd odczytu roli z tokenu: {ex.Message}");
+            }
+        }
+
+        return 4;
+    }
+
+    /// <summary>
+    /// Otwiera ekran weryfikacji użytkowników dla bieżącej róży różańcowej (<c>UserVerification</c>).
+    /// </summary>
+    private async void UserVerification_Tapped(object sender, TappedEventArgs e)
+    {
+        if (!int.TryParse(RosaryId, out int parsedRosaryId) || parsedRosaryId <= 0)
+        {
+            return;
+        }
+
+        var navigationParameter = new Dictionary<string, object> { { "RosaryId", parsedRosaryId } };
+        await Shell.Current.GoToAsync("UserVerification", navigationParameter);
+    }
+
+    /// <summary>
+    /// Otwiera ekran zarządzania zewnętrznymi numerami SMS dla bieżącej róży różańcowej (<c>ExternalNumbersMenagement</c>).
+    /// </summary>
+    private async void ExternalNumbers_Tapped(object sender, TappedEventArgs e)
+    {
+        if (!int.TryParse(RosaryId, out int parsedRosaryId) || parsedRosaryId <= 0)
+        {
+            return;
+        }
+
+        var navigationParameter = new Dictionary<string, object> { { "RosaryId", parsedRosaryId } };
+        await Shell.Current.GoToAsync("ExternalNumbersMenagement", navigationParameter);
     }
 
     /// <summary>
