@@ -96,6 +96,8 @@ public partial class ChangeUserPrivilagiesPage : ContentPage
                 (u.UserName?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
                 || (u.UserSurname?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
                 || (u.UserEmail?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (u.ParishName?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (u.RosaryName?.Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false)
                 || u.UserId.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }

@@ -15,7 +15,7 @@ public partial class RosaryMenagementPage : ContentPage
     private readonly AdminService _adminService;
     private readonly AuthService _authService;
 
-    private List<AdminUserView> _zelators = new();
+    private List<(int Id, string Label)> _zelatorOptions = new();
     private AdminRosaryDetails? _details;
     private int _userRole = 4;
     private bool _isBusy;
@@ -93,22 +93,31 @@ public partial class RosaryMenagementPage : ContentPage
 
         if (loadZelators)
         {
+            _zelatorOptions = new List<(int Id, string Label)>
+            {
+                (0, "Brak przypisanego zelatora")
+            };
+
             var zelatorsResult = await _adminService.AdminZelators();
             if (zelatorsResult.isSuccess && zelatorsResult.Data != null)
             {
-                _zelators = zelatorsResult.Data;
-                ZelatorPicker.ItemsSource = _zelators
-                    .Select(z => $"{z.UserId} {z.UserName} {z.UserSurname}")
-                    .ToList();
-
-                if (_details?.ZelatorId != null)
+                foreach (var z in zelatorsResult.Data)
                 {
-                    int idx = _zelators.FindIndex(z => z.UserId == _details.ZelatorId.Value);
-                    if (idx >= 0)
-                    {
-                        ZelatorPicker.SelectedIndex = idx;
-                    }
+                    string roleSuffix = z.UserRole == 1 ? " (Zelator główny)" : string.Empty;
+                    _zelatorOptions.Add((z.UserId, $"{z.UserId} {z.UserName} {z.UserSurname}{roleSuffix}"));
                 }
+            }
+
+            ZelatorPicker.ItemsSource = _zelatorOptions.Select(o => o.Label).ToList();
+
+            if (_details?.ZelatorId != null)
+            {
+                int idx = _zelatorOptions.FindIndex(z => z.Id == _details.ZelatorId.Value);
+                ZelatorPicker.SelectedIndex = idx >= 0 ? idx : 0;
+            }
+            else
+            {
+                ZelatorPicker.SelectedIndex = 0;
             }
         }
     }
@@ -148,9 +157,9 @@ public partial class RosaryMenagementPage : ContentPage
         }
 
         int? selectedZelatorId = null;
-        if (ZelatorPicker.SelectedIndex >= 0 && ZelatorPicker.SelectedIndex < _zelators.Count)
+        if (ZelatorPicker.SelectedIndex >= 0 && ZelatorPicker.SelectedIndex < _zelatorOptions.Count)
         {
-            selectedZelatorId = _zelators[ZelatorPicker.SelectedIndex].UserId;
+            selectedZelatorId = _zelatorOptions[ZelatorPicker.SelectedIndex].Id;
         }
 
         _isBusy = true;

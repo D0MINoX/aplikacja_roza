@@ -22,6 +22,16 @@
                         </Label.FormattedText>
                     </Label>
                     <Label Text="{Binding UserEmail}" LineBreakMode="CharacterWrap" />
+                    <Label Text="{Binding ParishName, StringFormat='Parafia: {0}'}"
+                           TextColor="{DynamicResource FadedText}"
+                           FontSize="13"
+                           LineBreakMode="WordWrap"
+                           IsVisible="{Binding HasParish}" />
+                    <Label Text="{Binding RosaryName, StringFormat='Róża: {0}'}"
+                           TextColor="{DynamicResource FadedText}"
+                           FontSize="13"
+                           LineBreakMode="WordWrap"
+                           IsVisible="{Binding HasRosary}" />
                     <Label Text="{Binding UserRoleName, StringFormat='Rola: {0}'}"
                            IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}" />
                     <Label Text="{Binding CanSendSmsText, StringFormat='Dostęp do wiadomości: {0}'}"
@@ -62,18 +72,19 @@
                     <RoundRectangle CornerRadius="10"/>
                 </Border.StrokeShape>
                 <SearchBar x:Name="UserSearchBar"
-                           Placeholder="Szukaj po imieniu, nazwisku lub e-mailu..."
+                           Placeholder="Szukaj po imieniu, nazwisku, e-mailu, parafii lub róży..."
                            TextChanged="OnSearchTextChanged"/>
             </Border>
 
-            <Grid Grid.Row="1" ColumnDefinitions="auto,*,*,*,*,*" ColumnSpacing="5" BackgroundColor="{DynamicResource Secondary}" Padding="10"
+            <Grid Grid.Row="1" ColumnDefinitions="auto,*,*,*,*,*,*" ColumnSpacing="5" BackgroundColor="{DynamicResource Secondary}" Padding="10"
                   IsVisible="{OnIdiom Phone=False, Default=True}">
                 <Label Text="Id" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="0"/>
                 <Label Text="Użytkownik" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="1"/>
                 <Label Text="e-mail" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="2"/>
-                <Label Text="Rola" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="3"/>
-                <Label Text="Dostęp do wiadomości" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="4"/>
-                <Label Text="Akcje" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="5"/>
+                <Label Text="Parafia / Róża" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="3"/>
+                <Label Text="Rola" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" Grid.Column="4"/>
+                <Label Text="Dostęp do wiadomości" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="5"/>
+                <Label Text="Akcje" FontAttributes="Bold" TextColor="{StaticResource TextOnSecondary}" HorizontalOptions="Center" Grid.Column="6"/>
             </Grid>
 
             <CollectionView Grid.Row="2" x:Name="UsersList" VerticalScrollBarVisibility="Always"
@@ -88,15 +99,32 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
                         <Border StrokeShape="RoundRectangle 0" StrokeThickness="0.5" Stroke="{DynamicResource Accent}">
-                            <Grid ColumnDefinitions="auto, *, *,*,*,*" Padding="10" ColumnSpacing="5" BackgroundColor="{DynamicResource Primary}">
+                            <Grid ColumnDefinitions="auto,*,*,*,*,*,*" Padding="10" ColumnSpacing="5" BackgroundColor="{DynamicResource Primary}">
                                 <Label Grid.Column="0" Text="{Binding UserId}" VerticalOptions="Center" FontSize="12" />
                             <HorizontalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="5">
-                                    <Label Text="{Binding UserName}" VerticalOptions="Center"  Grid.Column="2"  FontSize="12" />
-                                <Label Text="{Binding UserSurname}" />
+                                    <Label Text="{Binding UserName}" VerticalOptions="Center" FontSize="12" />
+                                <Label Text="{Binding UserSurname}" VerticalOptions="Center" FontSize="12" />
                             </HorizontalStackLayout>
 
                             <Label Text="{Binding UserEmail}" VerticalOptions="Center" Grid.Column="2" FontSize="12"/>
-                                <Grid Grid.Column="3">
+
+                            <VerticalStackLayout Grid.Column="3" VerticalOptions="Center" Spacing="2">
+                                <Label Text="{Binding ParishName, StringFormat='Parafia: {0}'}"
+                                       FontSize="12"
+                                       LineBreakMode="WordWrap"
+                                       IsVisible="{Binding HasParish}" />
+                                <Label Text="{Binding RosaryName, StringFormat='Róża: {0}'}"
+                                       FontSize="12"
+                                       TextColor="{DynamicResource FadedText}"
+                                       LineBreakMode="WordWrap"
+                                       IsVisible="{Binding HasRosary}" />
+                                <Label Text="—"
+                                       FontSize="12"
+                                       TextColor="{DynamicResource FadedText}"
+                                       IsVisible="{Binding HasNoParishOrRosary}" />
+                            </VerticalStackLayout>
+
+                                <Grid Grid.Column="4">
                                     <Label Text="{Binding UserRoleName}" 
                                        VerticalOptions="Center" 
                                        IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
@@ -108,7 +136,7 @@
                                         TextColor="{DynamicResource Text}" TitleColor="{DynamicResource FadedText}"
                                         Title="Wybierz rolę" />
                                 </Grid>
-                                <HorizontalStackLayout Grid.Column="4" Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                                <HorizontalStackLayout Grid.Column="5" Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
 
                                     <Label Text="{Binding CanSendSmsText}" 
                                         IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}"/>
@@ -117,7 +145,7 @@
                                         IsVisible="{Binding IsEditing}"/>
                                 </HorizontalStackLayout>
 
-                            <HorizontalStackLayout Grid.Column="5" Spacing="5" HorizontalOptions="Center">
+                            <HorizontalStackLayout Grid.Column="6" Spacing="5" HorizontalOptions="Center">
                                 <Button Text="✏️"
                                         BackgroundColor="CadetBlue"
                                         TextColor="White"
