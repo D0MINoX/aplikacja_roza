@@ -379,3 +379,4 @@ appsettings*.local.json
 /publish-win
 /installer.iss
 /installer-out
+/audio_rosary
