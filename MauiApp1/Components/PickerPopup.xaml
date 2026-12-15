@@ -5,15 +5,17 @@
                 x:Class="MauiApp1.Components.PickerPopup"
                 CanBeDismissedByTappingOutsideOfPopup="True"
                 BackgroundColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}">
-    <VerticalStackLayout Spacing="20">
+    <VerticalStackLayout Spacing="16">
         <!-- ten label jest tylko po to zeby zmieniac kolor popup dynamicnie -->
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Primary}" IsEnabled="False" IsVisible="False" />
-        
-        <Label x:Name="PickerLabel">
+
+        <Label x:Name="PickerLabel" FontSize="18" FontAttributes="Bold">
             Wybierz część różańca
         </Label>
 
-        <VerticalStackLayout x:Name="Picker" Spacing="10"/>
+        <ScrollView MaximumHeightRequest="360">
+            <VerticalStackLayout x:Name="Picker" Spacing="10"/>
+        </ScrollView>
 
     </VerticalStackLayout>
 </layouts:Popup>

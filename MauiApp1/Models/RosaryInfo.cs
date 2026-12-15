@@ -12,5 +12,8 @@
         public bool IsFull { get; set; }
         public bool IsPending { get; set; }
         public bool IsMember { get; set; }
+        public int? ParishId { get; set; }
+        public string? ParishName { get; set; }
+        public string? ParishCity { get; set; }
     }
 }

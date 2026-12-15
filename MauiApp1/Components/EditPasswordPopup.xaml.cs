@@ -16,7 +16,17 @@ public partial class EditPasswordPopup : Popup<EditPasswordResult>
     public EditPasswordPopup()
     {
         InitializeComponent();
+        PopupKeyboardHelper.Attach(this, FormScrollView);
     }
+
+    private void OldPasswordEntry_Completed(object? sender, EventArgs e)
+        => NewPasswordEntry.Focus();
+
+    private void NewPasswordEntry_Completed(object? sender, EventArgs e)
+        => NewPasswordRetypeEntry.Focus();
+
+    private void NewPasswordRetypeEntry_Completed(object? sender, EventArgs e)
+        => NewPasswordRetypeEntry.Unfocus();
 
     /// <summary>
     /// Obsługuje kliknięcie przycisku anulowania i zamyka okno dialogowe bez wprowadzania zmian.
