@@ -21,6 +21,7 @@ public partial class MyRosariesListPage : ContentPage
     private readonly ParishService _parishService;
     private HashSet<int> _selectedRosaries;
     private HashSet<int> _allRosaries;
+    private readonly Dictionary<int, string> _rosaryNamesById = new();
     private readonly List<Border> _rosaryCards = new();
     private readonly HashSet<int> _expandedParishIds = new();
     private int _userRole = 5;
@@ -69,6 +70,7 @@ public partial class MyRosariesListPage : ContentPage
             SendMessage.BackgroundColor = (Color)Application.Current.Resources["Primary"];
         }
 
+        UpdateResumeSmsBanner(canSend);
         await RosariesShowAsync();
     }
 
@@ -104,6 +106,7 @@ public partial class MyRosariesListPage : ContentPage
                         RosariesContainer.Children.Clear();
                         _rosaryCards.Clear();
                         _allRosaries.Clear();
+                        _rosaryNamesById.Clear();
                         _selectedRosaries.Clear();
 
                         if (parishGroups.Count == 0)
@@ -127,6 +130,7 @@ public partial class MyRosariesListPage : ContentPage
                                 foreach (var rosary in group.Rosaries)
                                 {
                                     _allRosaries.Add(rosary.Id);
+                                    _rosaryNamesById[rosary.Id] = rosary.Name;
                                 }
                             }
                             catch (Exception ex)
@@ -167,6 +171,7 @@ public partial class MyRosariesListPage : ContentPage
                     RosariesContainer.Children.Clear();
                     _rosaryCards.Clear();
                     _allRosaries.Clear();
+                    _rosaryNamesById.Clear();
                     _selectedRosaries.Clear();
 
                     if (rosaryInfos == null || rosaryInfos.Count == 0)
@@ -188,6 +193,7 @@ public partial class MyRosariesListPage : ContentPage
                             var border = CreateRosaryCard(rosary.Name, rosary.Id);
                             RosariesContainer.Children.Add(border);
                             _allRosaries.Add(rosary.Id);
+                            _rosaryNamesById[rosary.Id] = rosary.Name;
                         }
                         catch (Exception ex)
                         {
@@ -616,7 +622,7 @@ public partial class MyRosariesListPage : ContentPage
 
         int sentCount = 0;
         string? lastError = null;
-        var externalPhones = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var perRosaryPhones = new List<(int RosaryId, string RosaryName, IEnumerable<string> Phones)>();
 
         foreach (var rosaryId in rosaryIds)
         {
@@ -626,15 +632,12 @@ public partial class MyRosariesListPage : ContentPage
             {
                 sentCount++;
                 var phones = await _messagesService.getExternalNumbers(rosaryId);
-                if (phones != null)
+                if (phones != null && phones.Count > 0)
                 {
-                    foreach (var phone in phones)
-                    {
-                        if (!string.IsNullOrWhiteSpace(phone))
-                        {
-                            externalPhones.Add(phone.Trim());
-                        }
-                    }
+                    string rosaryName = _rosaryNamesById.TryGetValue(rosaryId, out var knownName)
+                        ? knownName
+                        : "Róża różańcowa";
+                    perRosaryPhones.Add((rosaryId, rosaryName, phones));
                 }
             }
             else
@@ -643,26 +646,8 @@ public partial class MyRosariesListPage : ContentPage
             }
         }
 
-        if (sentCount > 0 && externalPhones.Count > 0)
-        {
-            try
-            {
-                string[] recipients = externalPhones.ToArray();
-                var smsMessage = new SmsMessage(
-                    $"{message.MessageTitle}: {message.MessageBody}",
-                    recipients);
-
-                await Sms.Default.ComposeAsync(smsMessage);
-            }
-            catch (FeatureNotSupportedException)
-            {
-                await DisplayAlertAsync("Informacja", "Wiadomość w aplikacji została zapisana, ale SMS nie jest obsługiwany na tym urządzeniu.", "OK");
-            }
-            catch (Exception ex)
-            {
-                await DisplayAlertAsync("Błąd SMS", $"Wiadomość w aplikacji została zapisana, ale nie udało się otworzyć SMS: {ex.Message}", "OK");
-            }
-        }
+        string smsBody = $"{message.MessageTitle}: {message.MessageBody}";
+        var smsSession = SmsBatchQueueStore.BuildSession(smsBody, perRosaryPhones);
 
         if (sentCount == rosaryIds.Count)
         {
@@ -675,7 +660,67 @@ public partial class MyRosariesListPage : ContentPage
         else
         {
             await DisplayAlertAsync("Błąd wysyłania", lastError ?? "Nie udało się wysłać wiadomości do żadnej z wybranych grup.", "OK");
+            return;
         }
+
+        if (sentCount > 0 && smsSession.Batches.Count == 1)
+        {
+            try
+            {
+                var smsMessage = new SmsMessage(
+                    smsSession.MessageText,
+                    smsSession.Batches[0].PhoneNumbers.ToArray());
+                await Sms.Default.ComposeAsync(smsMessage);
+            }
+            catch (FeatureNotSupportedException)
+            {
+                await DisplayAlertAsync("Informacja", "Wiadomość w aplikacji została zapisana, ale SMS nie jest obsługiwany na tym urządzeniu.", "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlertAsync("Błąd SMS", $"Wiadomość w aplikacji została zapisana, ale nie udało się otworzyć SMS: {ex.Message}", "OK");
+            }
+        }
+        else if (sentCount > 0 && smsSession.Batches.Count > 1)
+        {
+            SmsBatchQueueStore.Save(smsSession);
+            await this.ShowPopupAsync(new SmsBatchQueuePopup(smsSession));
+            UpdateResumeSmsBanner(SendMessage.IsVisible);
+        }
+    }
+
+    private void UpdateResumeSmsBanner(bool canSend)
+    {
+        if (!canSend)
+        {
+            ResumeSmsQueueButton.IsVisible = false;
+            return;
+        }
+
+        var saved = SmsBatchQueueStore.Load();
+        if (saved != null && saved.PendingCount > 0)
+        {
+            ResumeSmsQueueLabel.Text = $"Wznów wysyłkę SMS (pozostało: {saved.PendingCount} z {saved.Batches.Count})";
+            ResumeSmsQueueButton.IsVisible = true;
+        }
+        else
+        {
+            ResumeSmsQueueButton.IsVisible = false;
+        }
+    }
+
+    private async void ResumeSmsQueue_Tapped(object sender, TappedEventArgs e)
+    {
+        var saved = SmsBatchQueueStore.Load();
+        if (saved == null || saved.PendingCount == 0)
+        {
+            SmsBatchQueueStore.Clear();
+            UpdateResumeSmsBanner(SendMessage.IsVisible);
+            return;
+        }
+
+        await this.ShowPopupAsync(new SmsBatchQueuePopup(saved));
+        UpdateResumeSmsBanner(SendMessage.IsVisible);
     }
 
     /// <summary>

@@ -1,3 +1,5 @@
+using CommunityToolkit.Maui.Extensions;
+using MauiApp1.Components;
 using MauiApp1.Models;
 using MauiApp1.Services;
 using Plugin.Maui.Audio;
@@ -26,16 +28,23 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
     private readonly NotificationsService _notificationService;
     public MeditationsService _meditationService;
     public AuthService _authService;
+    private readonly ParishService _parishService;
     private readonly MeditationAudioService _audioService;
     private readonly IAudioManager _audioManager;
+
+    private enum AudioMode { None, Meditation, RosaryDecade }
 
     private string _plainText = "";
     private CancellationTokenSource? _ttsCts;
     private bool _isSpeaking;
     private bool _isLoadingAudio;
     private bool _isAudioPaused;
+    private AudioMode _activeAudioMode = AudioMode.None;
     private IAudioPlayer? _audioPlayer;
     private Stream? _audioStream;
+    private int _userParishId;
+    private string _userParishName = string.Empty;
+    private bool _isOpeningIntentions;
 
     /// <summary>
     /// Inicjalizuje nową instancję strony <see cref="FullMeditationPage"/> oraz ładuje definicję kontrolek z pliku XAML.
@@ -50,6 +59,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         NotificationsService notificationsService,
         MeditationsService meditationService,
         AuthService authService,
+        ParishService parishService,
         MeditationAudioService audioService,
         IAudioManager audioManager)
     {
@@ -57,6 +67,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         _notificationService = notificationsService;
         _meditationService = meditationService;
         _authService = authService;
+        _parishService = parishService;
         _audioService = audioService;
         _audioManager = audioManager;
     }
@@ -95,6 +106,218 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         _isBusy = false;
         // UpdateUI();
         UpdateDate();
+        _ = RefreshUserParishAsync();
+    }
+
+    /// <summary>
+    /// Sprawdza, czy zalogowany użytkownik należy do jakiejkolwiek parafii (do wyświetlenia sekcji intencji parafialnych w popupie).
+    /// Korzysta najpierw z lokalnie zapamiętanego stanu, a następnie odświeża go z serwera API.
+    /// </summary>
+    private async Task RefreshUserParishAsync()
+    {
+        int userId = await TryGetLoggedInUserIdAsync();
+        if (userId <= 0)
+        {
+            _userParishId = 0;
+            _userParishName = string.Empty;
+            return;
+        }
+
+        string cacheKey = $"UserHasParish_{userId}";
+        string cachedIdKey = $"UserParishId_{userId}";
+        string cachedNameKey = $"UserParishName_{userId}";
+
+        bool cachedHasParish = Preferences.Default.Get(cacheKey, false);
+        _userParishId = cachedHasParish ? Preferences.Default.Get(cachedIdKey, 0) : 0;
+        _userParishName = cachedHasParish ? Preferences.Default.Get(cachedNameKey, string.Empty) : string.Empty;
+
+        try
+        {
+            var (isSuccess, parish, _) = await _parishService.GetUserParish(userId);
+            if (!isSuccess || parish == null)
+            {
+                return;
+            }
+
+            bool hasParish = parish.Id > 0;
+            _userParishId = hasParish ? parish.Id : 0;
+            _userParishName = hasParish ? (parish.Name ?? string.Empty) : string.Empty;
+
+            Preferences.Default.Set(cacheKey, hasParish);
+            Preferences.Default.Set(cachedIdKey, _userParishId);
+            Preferences.Default.Set(cachedNameKey, _userParishName);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"RefreshUserParishAsync error: {ex.Message}");
+        }
+    }
+
+    private async Task<int> TryGetLoggedInUserIdAsync()
+    {
+        string? token = _authService.Token;
+        if (string.IsNullOrEmpty(token))
+        {
+            if (!await _authService.CheckAndSetTokenAsync())
+            {
+                return -1;
+            }
+
+            token = _authService.Token;
+        }
+
+        if (string.IsNullOrEmpty(token))
+        {
+            return -1;
+        }
+
+        try
+        {
+            var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+            string? userIdClaim = jwt.Claims.FirstOrDefault(c =>
+                c.Type == ClaimTypes.NameIdentifier ||
+                c.Type == "nameid" ||
+                c.Type == "sub")?.Value;
+
+            return int.TryParse(userIdClaim, out int userId) ? userId : -1;
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    private async void RosaryAudioTapped(object sender, TappedEventArgs e)
+    {
+        // Jeśli gra lub ładuje się lektor rozważania -> najpierw zatrzymaj
+        if (_activeAudioMode == AudioMode.Meditation)
+        {
+            StopSpeaking();
+        }
+
+        // Jeśli trwa ładowanie nagrania różańca -> anuluj
+        if (_activeAudioMode == AudioMode.RosaryDecade && _isLoadingAudio)
+        {
+            StopSpeaking();
+            return;
+        }
+
+        // Jeśli gra nagranie różańca -> pauza / wznowienie w tym samym miejscu
+        if (_activeAudioMode == AudioMode.RosaryDecade && _audioPlayer != null)
+        {
+            if (_audioPlayer.IsPlaying)
+            {
+                _audioPlayer.Pause();
+                _isAudioPaused = true;
+                SetRosaryAudioButtonStatus("▶");
+                return;
+            }
+
+            if (_isAudioPaused)
+            {
+                _audioPlayer.Play();
+                _isAudioPaused = false;
+                SetRosaryAudioButtonStatus("⏸");
+                return;
+            }
+        }
+
+        _ttsCts = new CancellationTokenSource();
+        var token = _ttsCts.Token;
+        _activeAudioMode = AudioMode.RosaryDecade;
+        _isLoadingAudio = true;
+        SetRosaryAudioButtonStatus("⏳");
+
+        try
+        {
+            string? audioPath = await _audioService.GetOrDownloadRosaryDecadeAudioPathAsync(token);
+            token.ThrowIfCancellationRequested();
+
+            if (!string.IsNullOrEmpty(audioPath) && TryStartAudioPlayer(audioPath, AudioMode.RosaryDecade))
+            {
+                _isLoadingAudio = false;
+                return;
+            }
+
+            StopSpeaking();
+            await DisplayAlertAsync("Brak nagrania", "Nagranie dziesiątki różańca nie jest jeszcze dostępne na serwerze.", "OK");
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Rosary audio error: {ex.Message}");
+            StopSpeaking();
+            await DisplayAlertAsync("Błąd", "Nie udało się odtworzyć modlitwy różańcowej.", "OK");
+        }
+        finally
+        {
+            _isLoadingAudio = false;
+            if (_audioPlayer == null && _activeAudioMode == AudioMode.RosaryDecade)
+            {
+                _activeAudioMode = AudioMode.None;
+                SetRosaryAudioButtonStatus(null);
+            }
+        }
+    }
+
+    private void SetRosaryAudioButtonStatus(string? symbol)
+    {
+        bool showSymbol = !string.IsNullOrEmpty(symbol);
+        RosaryAudioIcon.IsVisible = !showSymbol;
+        RosaryAudioStatusLabel.IsVisible = showSymbol;
+        if (showSymbol)
+        {
+            RosaryAudioStatusLabel.Text = symbol;
+        }
+    }
+
+    private async void IntentionsTapped(object sender, TappedEventArgs e)
+    {
+        if (_isOpeningIntentions)
+        {
+            return;
+        }
+
+        _isOpeningIntentions = true;
+        try
+        {
+            string papalHtml = Preferences.Default.Get("PapalIntentionsHtml", string.Empty);
+            bool hasParish = _userParishId > 0;
+            string parishName = _userParishName;
+            string parishHtml = hasParish
+                ? Preferences.Default.Get($"ParishIntentions_{_userParishId}", string.Empty)
+                : string.Empty;
+
+            var papalTask = _parishService.GetPapalIntentionsAsync();
+            Task<(bool isSuccess, ParishService.ParishIntentionsDto? Data, string? ErrorMessage)>? parishTask =
+                hasParish ? _parishService.GetParishIntentionsAsync(_userParishId) : null;
+
+            var papalResult = await papalTask;
+            if (papalResult.isSuccess)
+            {
+                papalHtml = papalResult.Content ?? string.Empty;
+                Preferences.Default.Set("PapalIntentionsHtml", papalHtml);
+            }
+
+            if (parishTask != null)
+            {
+                var parishResult = await parishTask;
+                if (parishResult.isSuccess && parishResult.Data != null)
+                {
+                    parishName = string.IsNullOrWhiteSpace(parishResult.Data.ParishName) ? parishName : parishResult.Data.ParishName;
+                    parishHtml = parishResult.Data.Content ?? string.Empty;
+                    Preferences.Default.Set($"ParishIntentions_{_userParishId}", parishHtml);
+                }
+            }
+
+            await this.ShowPopupAsync(new ParishIntentionsPopup(papalHtml, hasParish, parishName, parishHtml));
+        }
+        finally
+        {
+            _isOpeningIntentions = false;
+        }
     }
 
     /// <summary>
@@ -353,8 +576,9 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
     }
 
     /// <summary>
-    /// Obsługuje dotknięcie przycisku oznaczającego bieżące rozważanie jako odmówione.
-    /// Zapisuje ukończenie danego dnia i tajemnicy w <see cref="RosaryCycle"/> z dzisiejszą datą oraz zmniejsza krycie przycisku <c>Complete</c> jako potwierdzenie wizualne.
+    /// Obsługuje dotknięcie przycisku oznaczającego bieżące rozważanie jako odmówione lub cofającego jego ukończenie.
+    /// Przy ponownym kliknięciu już ukończonego dnia przywraca poprzednio zapisany postęp w <see cref="RosaryCycle"/>,
+    /// a przy nowym ukończeniu zapisuje bieżący dzień i tajemnicę z dzisiejszą datą.
     /// </summary>
     /// <param name="sender">Kontrolka przycisku ukończenia rozważania, która wywołała zdarzenie.</param>
     /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
@@ -369,6 +593,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         RosaryCycle.ExpireIfDue(DateTime.Today);
         if (date <= RosaryCycle.CompletedDay(mystery))
         {
+            RosaryCycle.Uncomplete(mystery, date, DateTime.Today);
             UpdateCompleteButtonState(mystery, date);
             return;
         }
@@ -552,6 +777,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
     /// <param name="e">Argumenty zdarzenia dotknięcia kontrolki.</param>
     private async void ReadTapped(object sender, TappedEventArgs e)
     {
+        // Jeśli gra nagranie różańca -> najpierw zatrzymaj
+        if (_activeAudioMode == AudioMode.RosaryDecade)
+        {
+            StopSpeaking();
+        }
+
         // Jeśli trwa pobieranie lub lektor TTS właśnie czyta -> zatrzymaj
         if (_isLoadingAudio || _isSpeaking)
         {
@@ -581,6 +812,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
 
         _ttsCts = new CancellationTokenSource();
         var token = _ttsCts.Token;
+        _activeAudioMode = AudioMode.Meditation;
         _isLoadingAudio = true;
         ReadLabel.Text = "⏳";
 
@@ -590,7 +822,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             string? audioPath = await _audioService.GetOrDownloadAudioPathAsync(_currentMystery, date, token);
             token.ThrowIfCancellationRequested();
 
-            if (!string.IsNullOrEmpty(audioPath) && TryStartAudioPlayer(audioPath))
+            if (!string.IsNullOrEmpty(audioPath) && TryStartAudioPlayer(audioPath, AudioMode.Meditation))
             {
                 _isLoadingAudio = false;
                 return;
@@ -600,6 +832,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             _isLoadingAudio = false;
             if (string.IsNullOrWhiteSpace(_plainText))
             {
+                _activeAudioMode = AudioMode.None;
                 ReadLabel.Text = "🔊";
                 return;
             }
@@ -628,9 +861,10 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         finally
         {
             _isLoadingAudio = false;
-            if (_audioPlayer == null)
+            if (_audioPlayer == null && _activeAudioMode == AudioMode.Meditation)
             {
                 _isSpeaking = false;
+                _activeAudioMode = AudioMode.None;
                 ReadLabel.Text = "🔊";
             }
         }
@@ -640,9 +874,10 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
     /// Inicjalizuje natywny odtwarzacz audio dla wskazanego pliku MP3 i rozpoczyna jego odtwarzanie.
     /// Zwalnia ewentualny poprzedni odtwarzacz, otwiera strumień pliku, podpina obsługę zakończenia nagrania oraz aktualizuje ikonę przycisku na symbol pauzy.
     /// </summary>
-    /// <param name="filePath">Pełna ścieżka lokalna do pliku MP3 z nagraniem rozważania.</param>
+    /// <param name="filePath">Pełna ścieżka lokalna do pliku MP3 z nagraniem.</param>
+    /// <param name="mode">Tryb odtwarzania (lektor rozważania lub dziesiątka różańca).</param>
     /// <returns>Wartość <see langword="true"/>, jeśli odtwarzanie pliku MP3 zostało pomyślnie uruchomione; w razie błędu <see langword="false"/>.</returns>
-    private bool TryStartAudioPlayer(string filePath)
+    private bool TryStartAudioPlayer(string filePath, AudioMode mode)
     {
         try
         {
@@ -652,7 +887,17 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             _audioPlayer.PlaybackEnded += OnAudioPlaybackEnded;
             _audioPlayer.Play();
             _isAudioPaused = false;
-            ReadLabel.Text = "⏸";
+            _activeAudioMode = mode;
+
+            if (mode == AudioMode.RosaryDecade)
+            {
+                SetRosaryAudioButtonStatus("⏸");
+            }
+            else
+            {
+                ReadLabel.Text = "⏸";
+            }
+
             return true;
         }
         catch (Exception ex)
@@ -665,7 +910,7 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
 
     /// <summary>
     /// Obsługuje zdarzenie naturalnego zakończenia odtwarzania strumienia MP3 przez odtwarzacz audio.
-    /// W głównym wątku UI zwalnia zasoby odtwarzacza oraz przywraca domyślną ikonę głośnika na przycisku odsłuchu.
+    /// W głównym wątku UI zwalnia zasoby odtwarzacza oraz przywraca domyślne ikony przycisków.
     /// </summary>
     /// <param name="sender">Instancja odtwarzacza audio zgłaszająca zakończenie odtwarzania.</param>
     /// <param name="e">Argumenty zdarzenia zakończenia odtwarzania pliku.</param>
@@ -674,7 +919,9 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         MainThread.BeginInvokeOnMainThread(() =>
         {
             DisposeAudioPlayer();
+            _activeAudioMode = AudioMode.None;
             ReadLabel.Text = "🔊";
+            SetRosaryAudioButtonStatus(null);
         });
     }
 
@@ -722,8 +969,10 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         _ttsCts = null;
         _isLoadingAudio = false;
         _isSpeaking = false;
+        _activeAudioMode = AudioMode.None;
         DisposeAudioPlayer();
         ReadLabel.Text = "🔊";
+        SetRosaryAudioButtonStatus(null);
     }
 
     /// <summary>

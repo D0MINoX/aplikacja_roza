@@ -85,5 +85,111 @@ namespace MauiApp1.Services
                 return (false, null, $"Błąd połączenia: {ex.Message}");
             }
         }
+
+        public sealed class ParishIntentionsDto
+        {
+            public int ParishId { get; set; }
+            public string ParishName { get; set; } = string.Empty;
+            public string Content { get; set; } = string.Empty;
+        }
+
+        /// <summary>
+        /// Pobiera treść intencji parafialnych (HTML) dla wskazanej parafii z endpointu <c>api/Parish/intentions/{parishId}</c>.
+        /// </summary>
+        public async Task<(bool isSuccess, ParishIntentionsDto? Data, string? ErrorMessage)> GetParishIntentionsAsync(int parishId)
+        {
+            string url = $"api/Parish/intentions/{parishId}";
+            try
+            {
+                var response = await _httpClient.GetAsync(url);
+                if (response.IsSuccessStatusCode)
+                {
+                    var data = await response.Content.ReadFromJsonAsync<ParishIntentionsDto>();
+                    return (true, data, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, null, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent);
+            }
+            catch (Exception ex)
+            {
+                return (false, null, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Zapisuje treść intencji parafialnych (HTML) dla wskazanej parafii przez endpoint <c>PUT api/Parish/intentions/{parishId}</c>.
+        /// </summary>
+        public async Task<(bool isSuccess, string? ErrorMessage)> UpdateParishIntentionsAsync(int parishId, string content)
+        {
+            string url = $"api/Parish/intentions/{parishId}";
+            try
+            {
+                var response = await _httpClient.PutAsJsonAsync(url, new { Content = content ?? string.Empty });
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent);
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        public sealed class PapalIntentionsDto
+        {
+            public string Content { get; set; } = string.Empty;
+        }
+
+        /// <summary>
+        /// Pobiera globalną treść intencji papieskich (HTML) z publicznego endpointu <c>GET api/Parish/papal-intentions</c>.
+        /// </summary>
+        public async Task<(bool isSuccess, string Content, string? ErrorMessage)> GetPapalIntentionsAsync()
+        {
+            const string url = "api/Parish/papal-intentions";
+            try
+            {
+                var response = await _httpClient.GetAsync(url);
+                if (response.IsSuccessStatusCode)
+                {
+                    var data = await response.Content.ReadFromJsonAsync<PapalIntentionsDto>();
+                    return (true, data?.Content ?? string.Empty, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.Empty, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent);
+            }
+            catch (Exception ex)
+            {
+                return (false, string.Empty, $"Błąd połączenia: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Zapisuje globalną treść intencji papieskich (HTML) przez endpoint <c>PUT api/Parish/papal-intentions</c> (tylko administrator).
+        /// </summary>
+        public async Task<(bool isSuccess, string? ErrorMessage)> UpdatePapalIntentionsAsync(string content)
+        {
+            const string url = "api/Parish/papal-intentions";
+            try
+            {
+                var response = await _httpClient.PutAsJsonAsync(url, new { Content = content ?? string.Empty });
+                if (response.IsSuccessStatusCode)
+                {
+                    return (true, null);
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return (false, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent);
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Błąd połączenia: {ex.Message}");
+            }
+        }
     }
 }

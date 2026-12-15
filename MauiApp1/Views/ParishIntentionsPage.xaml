@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="MauiApp1.Views.ParishIntentionsPage"
+             Title="Intencje parafialne"
+             BackgroundColor="{DynamicResource Primary}">
+
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="1100"
+                             HorizontalOptions="Fill"
+                             Padding="24,18,24,32"
+                             Spacing="18">
+            <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
+            <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
+
+            <!-- Nagłówek spójny z panelem administracyjnym -->
+            <Border Background="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16"/>
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                </Border.Shadow>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border Grid.Column="0"
+                            WidthRequest="52"
+                            HeightRequest="52"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            StrokeThickness="0"
+                            VerticalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="26"/>
+                        </Border.StrokeShape>
+                        <Image Source="church.png" HeightRequest="28" WidthRequest="28" VerticalOptions="Center" HorizontalOptions="Center">
+                            <Image.Behaviors>
+                                <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                            </Image.Behaviors>
+                        </Image>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label x:Name="HeaderTitleLabel"
+                               Text="Intencje parafialne"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+                        <Label x:Name="HeaderSubtitleLabel"
+                               Text="Wpisuj i aktualizuj intencje modlitewne dla parafii"
+                               FontSize="12"
+                               TextColor="{DynamicResource FadedText}"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Karta wyboru parafii i edytora HTML -->
+            <Border Padding="18,16"
+                    StrokeShape="RoundRectangle 16"
+                    BackgroundColor="{DynamicResource Primary}"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1">
+                <Border.Shadow>
+                    <Shadow Brush="{DynamicResource Secondary}" Offset="0,3" Radius="10" Opacity="0.45"/>
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout x:Name="ParishSection" Spacing="12">
+                        <Label Text="Parafia" FontSize="12" TextColor="{DynamicResource FadedText}"/>
+                        <Label x:Name="SelectedParishLabel"
+                               Text="Wybrana: ładowanie..."
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{DynamicResource Text}"/>
+
+                        <!-- Wybór parafii widoczny wyłącznie dla Administratora -->
+                        <VerticalStackLayout x:Name="ParishFilterSection" IsVisible="False" Spacing="8">
+                            <Border StrokeShape="RoundRectangle 10"
+                                    Stroke="{DynamicResource Accent}"
+                                    StrokeThickness="1"
+                                    Padding="8,2">
+                                <Picker x:Name="CityPicker"
+                                        Title="Miejscowość"
+                                        TitleColor="{DynamicResource FadedText}"
+                                        TextColor="{DynamicResource Text}"
+                                        SelectedIndexChanged="CityPicker_SelectedIndexChanged"/>
+                            </Border>
+
+                            <Border StrokeShape="RoundRectangle 10"
+                                    Stroke="{DynamicResource Accent}"
+                                    StrokeThickness="1"
+                                    Padding="8,2">
+                                <Entry x:Name="ParishSearchEntry"
+                                       Placeholder="Wyszukaj parafię po nazwie..."
+                                       HeightRequest="42"
+                                       PlaceholderColor="{DynamicResource FadedText}"
+                                       TextColor="{DynamicResource Text}"
+                                       TextChanged="ParishSearchEntry_TextChanged"/>
+                            </Border>
+
+                            <ScrollView MaximumHeightRequest="170">
+                                <VerticalStackLayout x:Name="ParishListContainer" Spacing="6" Padding="0,2"/>
+                            </ScrollView>
+                        </VerticalStackLayout>
+
+                        <BoxView HeightRequest="1" BackgroundColor="{DynamicResource Accent}" Opacity="0.4" Margin="0,4"/>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="Treść intencji"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{DynamicResource Text}"/>
+                        <ActivityIndicator x:Name="LoadingIndicator"
+                                           Grid.Column="1"
+                                           IsRunning="False"
+                                           IsVisible="False"
+                                           WidthRequest="20"
+                                           HeightRequest="20"
+                                           Color="{DynamicResource Tertiary}"/>
+                    </Grid>
+
+                    <Border StrokeShape="RoundRectangle 12"
+                            StrokeThickness="1"
+                            Stroke="{DynamicResource Accent}"
+                            HeightRequest="340"
+                            Padding="0">
+                        <WebView x:Name="HtmlEditorWebView"
+                                 HorizontalOptions="Fill"
+                                 VerticalOptions="Fill"/>
+                    </Border>
+
+                    <Button x:Name="SaveButton"
+                            Text="Zapisz intencje"
+                            Clicked="Save_Clicked"
+                            CornerRadius="12"
+                            HeightRequest="48"
+                            Margin="0,6,0,0"
+                            BackgroundColor="{DynamicResource Secondary}"
+                            TextColor="{StaticResource TextOnSecondary}"
+                            FontAttributes="Bold"/>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

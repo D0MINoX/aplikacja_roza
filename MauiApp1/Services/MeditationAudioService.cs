@@ -321,6 +321,84 @@ namespace MauiApp1.Services
             }
         }
 
+        private const string RosaryDecadeFileName = "dziesiatka.mp3";
+        private const string RosaryDecadeETagKey = "RosaryDecadeAudioETag";
+
+        /// <summary>
+        /// Zwraca lokalną ścieżkę do nagrania dziesiątki różańca (<c>dziesiatka.mp3</c>).
+        /// Jeśli plik jest już w cache offline, sprawdza warunkowo (ETag / If-None-Match), czy na serwerze nie pojawiła się nowsza wersja;
+        /// w razie braku połączenia zwraca lokalną kopię offline.
+        /// </summary>
+        public async Task<string?> GetOrDownloadRosaryDecadeAudioPathAsync(CancellationToken cancellationToken = default)
+        {
+            Directory.CreateDirectory(_cacheRoot);
+            string finalPath = Path.Combine(_cacheRoot, RosaryDecadeFileName);
+            bool hasCached = File.Exists(finalPath) && new FileInfo(finalPath).Length >= MinValidAudioBytes;
+            string cachedEtag = hasCached ? Preferences.Default.Get(RosaryDecadeETagKey, string.Empty) : string.Empty;
+
+            string tempPath = Path.Combine(_cacheRoot, $".dziesiatka.{Guid.NewGuid():N}.tmp");
+
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, "api/meditations/audio/rosary-decade");
+                if (!string.IsNullOrWhiteSpace(cachedEtag))
+                {
+                    request.Headers.TryAddWithoutValidation("If-None-Match", cachedEtag);
+                }
+
+                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                timeoutCts.CancelAfter(TimeSpan.FromSeconds(hasCached ? 6 : 30));
+
+                using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token);
+
+                if (response.StatusCode == System.Net.HttpStatusCode.NotModified && hasCached)
+                {
+                    return finalPath;
+                }
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    Debug.WriteLine($"### ROSARY DECADE AUDIO API ({response.StatusCode})");
+                    return hasCached ? finalPath : null;
+                }
+
+                await using (var remoteStream = await response.Content.ReadAsStreamAsync(timeoutCts.Token))
+                await using (var localStream = File.Create(tempPath))
+                {
+                    await remoteStream.CopyToAsync(localStream, timeoutCts.Token);
+                }
+
+                if (new FileInfo(tempPath).Length < MinValidAudioBytes)
+                {
+                    SafeDelete(tempPath);
+                    return hasCached ? finalPath : null;
+                }
+
+                File.Move(tempPath, finalPath, overwrite: true);
+                if (response.Headers.ETag != null)
+                {
+                    Preferences.Default.Set(RosaryDecadeETagKey, response.Headers.ETag.ToString());
+                }
+
+                return finalPath;
+            }
+            catch (OperationCanceledException)
+            {
+                SafeDelete(tempPath);
+                if (!cancellationToken.IsCancellationRequested && hasCached)
+                {
+                    return finalPath;
+                }
+                throw;
+            }
+            catch (Exception ex)
+            {
+                SafeDelete(tempPath);
+                Debug.WriteLine($"### BŁĄD POBIERANIA AUDIO DZIESIĄTKI: {ex.Message}");
+                return hasCached ? finalPath : null;
+            }
+        }
+
         /// <summary>
         /// Mapuje pełną polską nazwę tajemnicy różańcowej na ustaloną, bezpieczną nazwę podkatalogu w systemie plików (np. <c>01_Zwiastowanie</c>).
         /// Jeżeli tytuł nie występuje w słowniku predefiniowanym, tworzy znormalizowaną nazwę zastępczą pozbawioną spacji i ograniczoną do 24 znaków.

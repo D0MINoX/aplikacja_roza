@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="MauiApp1.Components.SmsBatchQueuePopup"
+               BackgroundColor="{DynamicResource Primary}"
+               Margin="12,24"
+               Padding="0"
+               HorizontalOptions="Fill"
+               VerticalOptions="Center">
+
+    <Border BackgroundColor="{DynamicResource Primary}"
+            Stroke="{DynamicResource Accent}"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 16"
+            HorizontalOptions="Fill"
+            Padding="16">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="10">
+            <!-- Nagłówek z przyciskiem X -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                    <Label Text="Wysyłka SMS po różach"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Text}"/>
+                    <Label x:Name="ProgressLabel"
+                           Text="Wysłano: 0 / 0 paczek"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"/>
+                </VerticalStackLayout>
+
+                <Border Grid.Column="1"
+                        WidthRequest="34"
+                        HeightRequest="34"
+                        BackgroundColor="{DynamicResource Secondary}"
+                        StrokeThickness="0"
+                        VerticalOptions="Start"
+                        SemanticProperties.Description="Zamknij">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="17"/>
+                    </Border.StrokeShape>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Close_Tapped"/>
+                    </Border.GestureRecognizers>
+                    <Label Text="✕"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           TextColor="{StaticResource TextOnSecondary}"
+                           InputTransparent="True"/>
+                </Border>
+            </Grid>
+
+            <!-- Krótka instrukcja -->
+            <Label Grid.Row="1"
+                   x:Name="HintLabel"
+                   Text="Kliknij przycisk poniżej, wyślij SMS w aplikacji Wiadomości i wróć tutaj po kolejną różę."
+                   FontSize="12"
+                   TextColor="{DynamicResource FadedText}"/>
+
+            <!-- Lista paczek (róże) -->
+            <Border Grid.Row="2"
+                    Stroke="{DynamicResource Accent}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="8">
+                <ScrollView MaximumHeightRequest="280">
+                    <VerticalStackLayout x:Name="BatchesContainer" Spacing="8"/>
+                </ScrollView>
+            </Border>
+
+            <!-- Główny przycisk wysyłki kolejnej paczki -->
+            <Border Grid.Row="3"
+                    x:Name="PrimaryActionButton"
+                    BackgroundColor="{DynamicResource Secondary}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="14,12">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="PrimaryAction_Tapped"/>
+                </Border.GestureRecognizers>
+                <Label x:Name="PrimaryActionLabel"
+                       Text="Wyślij następną paczkę"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource TextOnSecondary}"
+                       InputTransparent="True"/>
+            </Border>
+
+            <!-- Opcja wyczyszczenia niedokończonej kolejki -->
+            <Label Grid.Row="4"
+                   x:Name="ClearQueueLabel"
+                   Text="Wyczyść i zakończ kolejkę"
+                   FontSize="12"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{DynamicResource FadedText}"
+                   Padding="0,4">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="ClearQueue_Tapped"/>
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
+    </Border>
+
+</toolkit:Popup>

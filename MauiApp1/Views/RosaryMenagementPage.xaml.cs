@@ -104,7 +104,7 @@ public partial class RosaryMenagementPage : ContentPage
                 foreach (var z in zelatorsResult.Data)
                 {
                     string roleSuffix = z.UserRole == 1 ? " (Zelator główny)" : string.Empty;
-                    _zelatorOptions.Add((z.UserId, $"{z.UserId} {z.UserName} {z.UserSurname}{roleSuffix}"));
+                    _zelatorOptions.Add((z.UserId, $"{z.UserName} {z.UserSurname}".Trim() + roleSuffix));
                 }
             }
 
@@ -194,7 +194,7 @@ public partial class RosaryMenagementPage : ContentPage
             return;
         }
 
-        string displayName = _details?.Name ?? $"#{RosaryId}";
+        string displayName = string.IsNullOrWhiteSpace(_details?.Name) ? "wybrana róża" : _details.Name;
         bool confirm = await DisplayAlertAsync(
             "Potwierdź usunięcie róży",
             $"Czy na pewno chcesz trwale usunąć różę \"{displayName}\" wraz z jej ogłoszeniami, przypisaniami członków i numerami zewnętrznymi?\n\nTej operacji nie można cofnąć.",
