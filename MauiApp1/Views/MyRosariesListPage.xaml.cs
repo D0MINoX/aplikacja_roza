@@ -585,7 +585,7 @@ public partial class MyRosariesListPage : ContentPage
 
     /// <summary>
     /// Otwiera okno modalne <see cref="NewMessagePopup"/> i po zatwierdzeniu treści rozsyła wiadomość kolejno do każdej róży ze wskazanej kolekcji.
-    /// Zlicza liczbę udanych i odrzuconych wysyłek, a po zakończeniu prezentuje użytkownikowi podsumowanie lub powód błędu zwrócony przez API.
+    /// Dla grup, do których publikacja się powiodła, zbiera unikalne numery telefonów członków zewnętrznych i otwiera systemowy kompozytor SMS, a następnie prezentuje użytkownikowi podsumowanie wysyłki.
     /// </summary>
     /// <param name="rosaryIds">Kolekcja identyfikatorów róż różańcowych będących adresatami nowej wiadomości.</param>
     /// <returns>Zadanie asynchroniczne reprezentujące cały proces grupowej wysyłki wiadomości.</returns>
@@ -616,6 +616,7 @@ public partial class MyRosariesListPage : ContentPage
 
         int sentCount = 0;
         string? lastError = null;
+        var externalPhones = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var rosaryId in rosaryIds)
         {
@@ -624,10 +625,42 @@ public partial class MyRosariesListPage : ContentPage
             if (sendResult.IsSuccess)
             {
                 sentCount++;
+                var phones = await _messagesService.getExternalNumbers(rosaryId);
+                if (phones != null)
+                {
+                    foreach (var phone in phones)
+                    {
+                        if (!string.IsNullOrWhiteSpace(phone))
+                        {
+                            externalPhones.Add(phone.Trim());
+                        }
+                    }
+                }
             }
             else
             {
                 lastError = sendResult.ErrorMessage;
+            }
+        }
+
+        if (sentCount > 0 && externalPhones.Count > 0)
+        {
+            try
+            {
+                string[] recipients = externalPhones.ToArray();
+                var smsMessage = new SmsMessage(
+                    $"{message.MessageTitle}: {message.MessageBody}",
+                    recipients);
+
+                await Sms.Default.ComposeAsync(smsMessage);
+            }
+            catch (FeatureNotSupportedException)
+            {
+                await DisplayAlertAsync("Informacja", "Wiadomość w aplikacji została zapisana, ale SMS nie jest obsługiwany na tym urządzeniu.", "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlertAsync("Błąd SMS", $"Wiadomość w aplikacji została zapisana, ale nie udało się otworzyć SMS: {ex.Message}", "OK");
             }
         }
 
