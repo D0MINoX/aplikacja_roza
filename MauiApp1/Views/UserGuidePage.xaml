@@ -13,23 +13,27 @@
         <!-- ten label jest tylko po to zeby zmieniac kolor ikonek dynamicnie -->
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
 
-        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="16,12">
-            <Button Text="Wstecz"
-                    Clicked="Back_Clicked"
-                    FontSize="18"
-                    MinimumHeightRequest="48"
-                    Padding="12,8"
-                    CornerRadius="12"
-                    BorderWidth="1"
-                    BackgroundColor="{DynamicResource Primary}"
-                    TextColor="{DynamicResource Text}"
-                    BorderColor="{DynamicResource LinkText}" />
+        <Grid ColumnDefinitions="44,*,44" Grid.Row="0" Style="{StaticResource Head}">
+            <Grid Grid.Column="0" Grid.Row="0" WidthRequest="24" HeightRequest="24"
+                  Margin="10,0,10,0" VerticalOptions="Center" HorizontalOptions="Center"
+                  SemanticProperties.Description="Wstecz">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="Back_Clicked" />
+                </Grid.GestureRecognizers>
+                <Image Source="left_arrow.png"
+                       Style="{StaticResource OptionImage}"
+                       InputTransparent="True">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                    </Image.Behaviors>
+                </Image>
+            </Grid>
             <Label Grid.Column="1"
                    Text="Jak działa aplikacja"
-                   FontSize="24"
-                   FontAttributes="Bold"
+                   Style="{StaticResource HeaderLabel}"
                    TextColor="{DynamicResource Text}"
                    VerticalOptions="Center"
+                   LineBreakMode="WordWrap"
                    SemanticProperties.HeadingLevel="Level1" />
         </Grid>
 

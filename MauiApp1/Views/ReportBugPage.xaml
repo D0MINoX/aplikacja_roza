@@ -15,7 +15,7 @@
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Spacing="20">
 
-                <Grid ColumnDefinitions="auto,*" Grid.Row="0" Grid.Column="1" Style="{StaticResource Head}">
+                <Grid ColumnDefinitions="44,*,44" Style="{StaticResource Head}">
                     <Grid Grid.Column="0" Grid.Row="0" WidthRequest="24" HeightRequest="24"
                           Margin="10,0,10,0" VerticalOptions="Center" HorizontalOptions="Center"
                           SemanticProperties.Description="Wstecz">
@@ -30,7 +30,7 @@
                             </Image.Behaviors>
                         </Image>
                     </Grid>
-                    <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">
+                    <Label Grid.Column="1" VerticalOptions="Center" Style="{StaticResource HeaderLabel}">
                         Zgłoś błąd
                     </Label>
                 </Grid>
