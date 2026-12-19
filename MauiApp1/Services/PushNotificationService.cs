@@ -29,6 +29,7 @@ namespace MauiApp1.Services
         private readonly AuthTokenStore _tokenStore;
         private readonly IPushTokenProvider _tokenProvider;
         private int? _pendingRosaryId;
+        private bool _pendingLeaderChat;
 
         public PushNotificationService(
             HttpClient httpClient,
@@ -140,10 +141,12 @@ namespace MauiApp1.Services
             if (Shell.Current == null)
             {
                 _pendingRosaryId = rosaryId;
+                _pendingLeaderChat = false;
                 return;
             }
 
             _pendingRosaryId = null;
+            _pendingLeaderChat = false;
             await MainThread.InvokeOnMainThreadAsync(async () =>
             {
                 try
@@ -161,14 +164,56 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
-        /// Realizuje ewentualną oczekującą nawigację z powiadomienia push, które uruchomiło aplikację ze stanu zamkniętego.
+        /// Otwiera wspólny czat zelatorów głównych i administratorów po kliknięciu w powiadomienie push typu <c>leader_chat</c>.
         /// </summary>
-        public async Task ConsumePendingNavigationAsync()
+        public async Task HandleLeaderChatNotificationTapAsync()
         {
+            if (Shell.Current == null)
+            {
+                _pendingLeaderChat = true;
+                _pendingRosaryId = null;
+                return;
+            }
+
+            _pendingLeaderChat = false;
+            _pendingRosaryId = null;
+            await MainThread.InvokeOnMainThreadAsync(async () =>
+            {
+                try
+                {
+                    if (Shell.Current.CurrentPage is Views.LeaderChatPage)
+                    {
+                        return;
+                    }
+
+                    await Shell.Current.GoToAsync("LeaderChat");
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"HandleLeaderChatNotificationTapAsync navigation error: {ex.Message}");
+                }
+            });
+        }
+
+        /// <summary>
+        /// Realizuje ewentualną oczekującą nawigację z powiadomienia push, które uruchomiło aplikację ze stanu zamkniętego.
+        /// Zwraca <c>true</c>, jeśli wykonano nawigację do widoku docelowego.
+        /// </summary>
+        public async Task<bool> ConsumePendingNavigationAsync()
+        {
+            if (_pendingLeaderChat && Shell.Current != null)
+            {
+                await HandleLeaderChatNotificationTapAsync();
+                return true;
+            }
+
             if (_pendingRosaryId is int rosaryId && rosaryId > 0 && Shell.Current != null)
             {
                 await HandleRosaryMessageNotificationTapAsync(rosaryId);
+                return true;
             }
+
+            return false;
         }
 
         private async Task SendRegisterTokenAsync(string fcmToken)

@@ -91,6 +91,7 @@ public partial class MyRosariesListPage : ContentPage
         var idClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "nameid" || c.Type == ClaimTypes.NameIdentifier);
         var roleClaim = jsonToken.Claims.FirstOrDefault(c => c.Type == "role" || c.Type == ClaimTypes.Role);
         _userRole = int.TryParse(roleClaim?.Value, out int parsedRole) ? parsedRole : 5;
+        LeaderChatCard.IsVisible = _userRole == 0 || _userRole == 1;
 
         if (idClaim != null && int.TryParse(idClaim.Value, out int userId))
         {
@@ -707,6 +708,16 @@ public partial class MyRosariesListPage : ContentPage
         {
             ResumeSmsQueueButton.IsVisible = false;
         }
+    }
+
+    private async void LeaderChat_Tapped(object sender, TappedEventArgs e)
+    {
+        if (_userRole != 0 && _userRole != 1)
+        {
+            return;
+        }
+
+        await Shell.Current.GoToAsync("LeaderChat");
     }
 
     private async void ResumeSmsQueue_Tapped(object sender, TappedEventArgs e)

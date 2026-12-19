@@ -14,9 +14,17 @@ namespace MauiApp1.Views;
 [QueryProperty(nameof(Mode), "Mode")]
 public partial class ParishIntentionsPage : ContentPage
 {
+    private static readonly string[] MonthNames =
+    {
+        "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec",
+        "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"
+    };
+
     private readonly ParishService _parishService;
     private List<Parish> _allParishes = new();
     private int? _selectedParishId;
+    private int _selectedMonth = DateTime.Now.Month;
+    private bool _isInitializingMonth;
     private bool _isWebViewLoaded;
     private bool _isBusy;
 
@@ -30,6 +38,12 @@ public partial class ParishIntentionsPage : ContentPage
     {
         _parishService = parishService;
         InitializeComponent();
+
+        _isInitializingMonth = true;
+        MonthPicker.ItemsSource = MonthNames;
+        MonthPicker.SelectedIndex = Math.Clamp(_selectedMonth - 1, 0, 11);
+        _isInitializingMonth = false;
+        UpdateContentHeaderLabel();
 
         HtmlEditorWebView.Navigating += (s, e) =>
         {
@@ -281,6 +295,38 @@ public partial class ParishIntentionsPage : ContentPage
         RefreshParishList();
     }
 
+    private string SelectedMonthName => MonthNames[Math.Clamp(_selectedMonth - 1, 0, 11)];
+
+    private void UpdateContentHeaderLabel()
+    {
+        ContentHeaderLabel.Text = $"Treść intencji – {SelectedMonthName}";
+    }
+
+    private async void MonthPicker_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_isInitializingMonth || MonthPicker.SelectedIndex < 0 || MonthPicker.SelectedIndex >= MonthNames.Length)
+        {
+            return;
+        }
+
+        _selectedMonth = MonthPicker.SelectedIndex + 1;
+        UpdateContentHeaderLabel();
+
+        if (!_isWebViewLoaded)
+        {
+            return;
+        }
+
+        if (IsPapalMode)
+        {
+            await LoadPapalIntentionsAsync();
+        }
+        else if (_selectedParishId.HasValue && _selectedParishId.Value > 0)
+        {
+            await LoadSelectedParishIntentionsAsync();
+        }
+    }
+
     private async Task LoadPapalIntentionsAsync()
     {
         if (!_isWebViewLoaded)
@@ -291,7 +337,7 @@ public partial class ParishIntentionsPage : ContentPage
         SetLoading(true);
         try
         {
-            var (isSuccess, content, _) = await _parishService.GetPapalIntentionsAsync();
+            var (isSuccess, content, _, _) = await _parishService.GetPapalIntentionsAsync(_selectedMonth);
             string html = isSuccess ? (content ?? string.Empty) : string.Empty;
             string safeHtml = System.Web.HttpUtility.JavaScriptStringEncode(html);
             await HtmlEditorWebView.EvaluateJavaScriptAsync($"setHtml(\"{safeHtml}\")");
@@ -316,7 +362,7 @@ public partial class ParishIntentionsPage : ContentPage
         SetLoading(true);
         try
         {
-            var (isSuccess, data, _) = await _parishService.GetParishIntentionsAsync(_selectedParishId.Value);
+            var (isSuccess, data, _) = await _parishService.GetParishIntentionsAsync(_selectedParishId.Value, _selectedMonth);
             string html = isSuccess && data != null ? (data.Content ?? string.Empty) : string.Empty;
             string safeHtml = System.Web.HttpUtility.JavaScriptStringEncode(html);
             await HtmlEditorWebView.EvaluateJavaScriptAsync($"setHtml(\"{safeHtml}\")");
@@ -358,13 +404,15 @@ public partial class ParishIntentionsPage : ContentPage
                 content = string.Empty;
             }
 
+            string monthName = SelectedMonthName;
+
             if (IsPapalMode)
             {
                 bool confirmPapal = await DisplayAlertAsync(
                     "Potwierdzenie",
                     string.IsNullOrWhiteSpace(content)
-                        ? "Pole intencji papieskich jest puste. Czy chcesz je wyczyścić?"
-                        : "Czy na pewno chcesz zapisać intencje papieskie?",
+                        ? $"Pole intencji papieskich ({monthName}) jest puste. Czy chcesz je wyczyścić?"
+                        : $"Czy na pewno chcesz zapisać intencje papieskie na miesiąc: {monthName}?",
                     "Tak",
                     "Anuluj");
 
@@ -373,11 +421,11 @@ public partial class ParishIntentionsPage : ContentPage
                     return;
                 }
 
-                var (isSuccessPapal, errorPapal) = await _parishService.UpdatePapalIntentionsAsync(content);
+                var (isSuccessPapal, errorPapal) = await _parishService.UpdatePapalIntentionsAsync(content, _selectedMonth);
                 if (isSuccessPapal)
                 {
-                    Preferences.Default.Set("PapalIntentionsHtml", content);
-                    await DisplayAlertAsync("Zapisano", "Intencje papieskie zostały zaktualizowane.", "OK");
+                    Preferences.Default.Set($"PapalIntentionsHtml_m{_selectedMonth}", content);
+                    await DisplayAlertAsync("Zapisano", $"Intencje papieskie ({monthName}) zostały zaktualizowane.", "OK");
                 }
                 else
                 {
@@ -390,8 +438,8 @@ public partial class ParishIntentionsPage : ContentPage
             bool confirm = await DisplayAlertAsync(
                 "Potwierdzenie",
                 string.IsNullOrWhiteSpace(content)
-                    ? "Pole intencji jest puste. Czy chcesz wyczyścić zapisane intencje dla tej parafii?"
-                    : "Czy na pewno chcesz zapisać intencje parafialne?",
+                    ? $"Pole intencji ({monthName}) jest puste. Czy chcesz wyczyścić zapisane intencje dla tej parafii?"
+                    : $"Czy na pewno chcesz zapisać intencje parafialne na miesiąc: {monthName}?",
                 "Tak",
                 "Anuluj");
 
@@ -400,11 +448,11 @@ public partial class ParishIntentionsPage : ContentPage
                 return;
             }
 
-            var (isSuccess, errorMessage) = await _parishService.UpdateParishIntentionsAsync(_selectedParishId!.Value, content);
+            var (isSuccess, errorMessage) = await _parishService.UpdateParishIntentionsAsync(_selectedParishId!.Value, content, _selectedMonth);
             if (isSuccess)
             {
-                Preferences.Default.Set($"ParishIntentions_{_selectedParishId.Value}", content);
-                await DisplayAlertAsync("Zapisano", "Intencje parafialne zostały zaktualizowane.", "OK");
+                Preferences.Default.Set($"ParishIntentions_{_selectedParishId.Value}_m{_selectedMonth}", content);
+                await DisplayAlertAsync("Zapisano", $"Intencje parafialne ({monthName}) zostały zaktualizowane.", "OK");
             }
             else
             {

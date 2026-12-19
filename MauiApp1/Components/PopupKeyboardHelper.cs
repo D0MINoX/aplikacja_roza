@@ -48,6 +48,8 @@ public static class PopupKeyboardHelper
         private NSObject? _willShowObserver;
         private NSObject? _willChangeFrameObserver;
         private NSObject? _willHideObserver;
+#elif WINDOWS
+        private Window? _observedWindow;
 #endif
 
         public KeyboardController(Popup popup, ScrollView? scrollView)
@@ -88,6 +90,9 @@ public static class PopupKeyboardHelper
 
         private void ApplyInitialFullWidth()
         {
+#if WINDOWS
+            ApplyWindowsWindowBounds();
+#else
             if (!_manageFullWidth)
             {
                 return;
@@ -98,6 +103,7 @@ public static class PopupKeyboardHelper
             {
                 ApplyFullWidth(displayInfo.Width / displayInfo.Density);
             }
+#endif
         }
 
         private void ApplyFullWidth(double availableWidthDp)
@@ -327,6 +333,14 @@ public static class PopupKeyboardHelper
             _willHideObserver = NSNotificationCenter.DefaultCenter.AddObserver(
                 UIKeyboard.WillHideNotification,
                 OnIosKeyboardHide);
+#elif WINDOWS
+            _observedWindow = FindHostPage(_popup)?.Window ?? Application.Current?.Windows.FirstOrDefault();
+            if (_observedWindow != null)
+            {
+                _observedWindow.SizeChanged += OnWindowsWindowSizeChanged;
+            }
+
+            ApplyWindowsWindowBounds();
 #endif
         }
 
@@ -347,6 +361,12 @@ public static class PopupKeyboardHelper
             RemoveObserver(ref _willShowObserver);
             RemoveObserver(ref _willChangeFrameObserver);
             RemoveObserver(ref _willHideObserver);
+#elif WINDOWS
+            if (_observedWindow != null)
+            {
+                _observedWindow.SizeChanged -= OnWindowsWindowSizeChanged;
+                _observedWindow = null;
+            }
 #endif
         }
 
@@ -506,6 +526,76 @@ public static class PopupKeyboardHelper
         private void OnIosKeyboardHide(NSNotification notification)
         {
             MainThread.BeginInvokeOnMainThread(RestoreBaseBounds);
+        }
+#elif WINDOWS
+        private void OnWindowsWindowSizeChanged(object? sender, EventArgs e)
+        {
+            MainThread.BeginInvokeOnMainThread(ApplyWindowsWindowBounds);
+        }
+
+        private void ApplyWindowsWindowBounds()
+        {
+            var window = _observedWindow
+                ?? FindHostPage(_popup)?.Window
+                ?? Application.Current?.Windows.FirstOrDefault();
+
+            var displayInfo = DeviceDisplay.Current.MainDisplayInfo;
+            double density = displayInfo.Density > 0 ? displayInfo.Density : 1.0;
+
+            double availWidth = window != null && window.Width > 0
+                ? window.Width
+                : displayInfo.Width / density;
+            double availHeight = window != null && window.Height > 0
+                ? window.Height
+                : displayInfo.Height / density;
+
+            if (_manageFullWidth && availWidth > 0)
+            {
+                double horizontalReserve = Math.Max(48, _baseMargin.Left + _baseMargin.Right + 32);
+                double maxPopupWidth = Math.Max(240, availWidth - horizontalReserve);
+                double targetWidth = Math.Min(maxPopupWidth, 680);
+
+                if (_popup.HorizontalOptions.Alignment != LayoutAlignment.Center)
+                {
+                    _popup.HorizontalOptions = LayoutOptions.Center;
+                }
+
+                if (double.IsNaN(_popup.WidthRequest) || _popup.WidthRequest < 0 || Math.Abs(_popup.WidthRequest - targetWidth) > 0.5)
+                {
+                    _popup.WidthRequest = targetWidth;
+                }
+
+                if (!AreEqual(_popup.MaximumWidthRequest, targetWidth))
+                {
+                    _popup.MaximumWidthRequest = targetWidth;
+                }
+            }
+
+            if (availHeight > 0)
+            {
+                double verticalReserve = Math.Max(64, _baseMargin.Top + _baseMargin.Bottom + 32);
+                double maxWindowHeight = Math.Max(220, availHeight - verticalReserve);
+                double targetMaxHeight = _baseMaxHeight > 0 && !double.IsInfinity(_baseMaxHeight)
+                    ? Math.Min(_baseMaxHeight, maxWindowHeight)
+                    : maxWindowHeight;
+
+                if (!AreEqual(_popup.MaximumHeightRequest, targetMaxHeight))
+                {
+                    _popup.MaximumHeightRequest = targetMaxHeight;
+                }
+
+                if (_scrollView != null)
+                {
+                    double targetScrollMax = _baseScrollMaxHeight > 0 && !double.IsInfinity(_baseScrollMaxHeight)
+                        ? Math.Min(_baseScrollMaxHeight, maxWindowHeight)
+                        : maxWindowHeight;
+
+                    if (!AreEqual(_scrollView.MaximumHeightRequest, targetScrollMax))
+                    {
+                        _scrollView.MaximumHeightRequest = targetScrollMax;
+                    }
+                }
+            }
         }
 #endif
     }

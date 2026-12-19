@@ -15,7 +15,8 @@
     <Border BackgroundColor="{DynamicResource Primary}"
             StrokeThickness="0"
             HorizontalOptions="Fill">
-        <VerticalStackLayout Padding="15" Spacing="10">
+        <ScrollView x:Name="FormScrollView">
+            <VerticalStackLayout Padding="15" Spacing="10">
 
             <Label Text="Nowe ogłoszenie"
                    Style="{StaticResource HeaderLabel}"
@@ -77,7 +78,8 @@
 
             </Grid>
 
-        </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
     </Border>
 
 </toolkit:Popup>

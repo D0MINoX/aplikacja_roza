@@ -3,23 +3,26 @@
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                x:Class="MauiApp1.Components.ParishIntentionsPopup"
-               BackgroundColor="{DynamicResource Primary}"
+               BackgroundColor="Transparent"
                Margin="12,24"
                Padding="0"
-               HorizontalOptions="Fill"
+               HorizontalOptions="Center"
                VerticalOptions="Center">
 
-    <Border BackgroundColor="{DynamicResource Primary}"
+    <Border x:Name="RootBorder"
+            BackgroundColor="{DynamicResource Primary}"
             Stroke="{DynamicResource Accent}"
             StrokeThickness="1"
             StrokeShape="RoundRectangle 16"
+            WidthRequest="340"
             HorizontalOptions="Fill"
             Padding="16">
         <Grid RowDefinitions="Auto,*" RowSpacing="12">
             <!-- Nagłówek z przyciskiem X -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-                    <Label Text="Intencje"
+                    <Label x:Name="TitleLabel"
+                           Text="Intencje"
                            FontSize="19"
                            FontAttributes="Bold"
                            TextColor="{DynamicResource Text}"/>
@@ -49,7 +52,8 @@
             </Grid>
 
             <!-- Treść HTML intencji -->
-            <Border Grid.Row="1"
+            <Border x:Name="WebViewBorder"
+                    Grid.Row="1"
                     Stroke="{DynamicResource Accent}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 12"

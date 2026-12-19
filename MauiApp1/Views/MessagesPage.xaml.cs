@@ -18,6 +18,7 @@ public partial class MessagesPage : ContentPage, IQueryAttributable
     public AuthService _authService;
     private bool _isLoading = false;
     private bool _canModerateMessages = false;
+    private bool _hasAppeared = false;
 
     /// <summary>
     /// Inicjalizuje nową instancję strony <see cref="MessagesPage"/> oraz tworzy elementy wizualne z pliku XAML.
@@ -41,21 +42,40 @@ public partial class MessagesPage : ContentPage, IQueryAttributable
     {
         if (query.TryGetValue("RosaryId", out object? rawRosaryId) && rawRosaryId != null)
         {
-            if (int.TryParse(rawRosaryId.ToString(), out int parsedId))
+            if (int.TryParse(rawRosaryId.ToString(), out int parsedId) && parsedId > 0)
             {
+                bool changed = RosaryId != parsedId;
                 RosaryId = parsedId;
+
+                if (_hasAppeared && changed)
+                {
+                    _ = LoadMessagesWithSessionAsync();
+                }
             }
         }
     }
 
     /// <summary>
     /// Metoda cyklu życia wywoływana przy pojawieniu się strony wiadomości na ekranie.
-    /// Pobiera najnowszą listę komunikatów róży i ustawia widoczność przycisku tworzenia wiadomości (<c>FabButton</c>) na podstawie uprawnień roli oraz flagi wysyłki SMS.
+    /// Upewnia się, że sesja JWT została przywrócona (np. po wejściu bezpośrednio z powiadomienia push),
+    /// pobiera najnowszą listę komunikatów róży i ustawia widoczność przycisku tworzenia wiadomości (<c>FabButton</c>).
     /// </summary>
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _hasAppeared = true;
+        await LoadMessagesWithSessionAsync();
+    }
+
+    private async Task LoadMessagesWithSessionAsync()
+    {
         FabButton.IsVisible = false;
+
+        if (string.IsNullOrEmpty(_authService.Token))
+        {
+            await _authService.CheckAndSetTokenAsync();
+        }
+
         _canModerateMessages = await _authService.CanUserSendSmsAsync();
         FabButton.IsVisible = _canModerateMessages;
         await UpdateDataAsync();

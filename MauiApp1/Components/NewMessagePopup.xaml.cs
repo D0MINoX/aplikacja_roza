@@ -20,7 +20,7 @@ public partial class NewMessagePopup : Popup<RosaryMessage>
     {
         InitializeComponent();
         _message = message;
-        PopupKeyboardHelper.Attach(this);
+        PopupKeyboardHelper.Attach(this, FormScrollView);
     }
 
     private void TitleEntry_Completed(object? sender, EventArgs e)

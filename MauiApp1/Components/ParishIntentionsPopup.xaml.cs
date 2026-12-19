@@ -10,10 +10,21 @@ namespace MauiApp1.Components;
 /// </summary>
 public partial class ParishIntentionsPopup : Popup
 {
-    public ParishIntentionsPopup(string papalHtml, bool showParishIntentions, string parishName, string parishHtml)
+    private static readonly string[] MonthNames =
+    {
+        "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec",
+        "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"
+    };
+
+    public ParishIntentionsPopup(string papalHtml, bool showParishIntentions, string parishName, string parishHtml, int month = 0)
     {
         InitializeComponent();
+        ApplyResponsiveSize();
 
+        if (month is >= 1 and <= 12)
+        {
+            TitleLabel.Text = $"Intencje – {MonthNames[month - 1]}";
+        }
 
         var body = new StringBuilder();
 
@@ -55,6 +66,28 @@ public partial class ParishIntentionsPopup : Popup
         }
 
         LoadHtml(body.ToString());
+    }
+
+    private void ApplyResponsiveSize()
+    {
+        var window = Application.Current?.Windows.FirstOrDefault();
+        double availWidth = window?.Width > 0
+            ? window.Width
+            : DeviceDisplay.Current.MainDisplayInfo.Width / Math.Max(1.0, DeviceDisplay.Current.MainDisplayInfo.Density);
+        double availHeight = window?.Height > 0
+            ? window.Height
+            : DeviceDisplay.Current.MainDisplayInfo.Height / Math.Max(1.0, DeviceDisplay.Current.MainDisplayInfo.Density);
+
+        bool isDesktop = DeviceInfo.Current.Idiom == DeviceIdiom.Desktop || DeviceInfo.Current.Platform == DevicePlatform.WinUI;
+        double popupWidth = isDesktop
+            ? Math.Clamp(availWidth * 0.72, 460, 720)
+            : Math.Clamp(availWidth - 32, 300, 520);
+        double webHeight = isDesktop
+            ? Math.Clamp(availHeight * 0.62, 380, 560)
+            : Math.Clamp(availHeight * 0.56, 320, 480);
+
+        RootBorder.WidthRequest = popupWidth;
+        WebViewBorder.HeightRequest = webHeight;
     }
 
     private static string NormalizeHtml(string? html)

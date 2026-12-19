@@ -27,7 +27,7 @@ namespace MauiApp1
 
         private void EnsureRosaryMessagesNotificationChannel()
         {
-            if (Build.VERSION.SdkInt < BuildVersionCodes.O)
+            if (!OperatingSystem.IsAndroidVersionAtLeast(26))
             {
                 return;
             }
@@ -53,9 +53,23 @@ namespace MauiApp1
                 return;
             }
 
+            string? notificationType = intent.Extras.GetString("type");
+            if (string.Equals(notificationType, "leader_chat", StringComparison.OrdinalIgnoreCase))
+            {
+                intent.RemoveExtra("type");
+                var pushService = IPlatformApplication.Current?.Services.GetService<PushNotificationService>();
+                if (pushService != null)
+                {
+                    _ = pushService.HandleLeaderChatNotificationTapAsync();
+                }
+
+                return;
+            }
+
             string? rawRosaryId = intent.Extras.GetString("rosaryId");
             if (int.TryParse(rawRosaryId, out int rosaryId) && rosaryId > 0)
             {
+                intent.RemoveExtra("rosaryId");
                 var pushService = IPlatformApplication.Current?.Services.GetService<PushNotificationService>();
                 if (pushService != null)
                 {

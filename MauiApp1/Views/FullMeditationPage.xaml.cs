@@ -283,11 +283,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
         _isOpeningIntentions = true;
         try
         {
-            string papalHtml = Preferences.Default.Get("PapalIntentionsHtml", string.Empty);
+            int resolvedMonth = DateTime.Now.Month;
+            string papalHtml = Preferences.Default.Get($"PapalIntentionsHtml_m{resolvedMonth}", string.Empty);
             bool hasParish = _userParishId > 0;
             string parishName = _userParishName;
             string parishHtml = hasParish
-                ? Preferences.Default.Get($"ParishIntentions_{_userParishId}", string.Empty)
+                ? Preferences.Default.Get($"ParishIntentions_{_userParishId}_m{resolvedMonth}", string.Empty)
                 : string.Empty;
 
             var papalTask = _parishService.GetPapalIntentionsAsync();
@@ -297,8 +298,12 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
             var papalResult = await papalTask;
             if (papalResult.isSuccess)
             {
+                if (papalResult.Month is >= 1 and <= 12)
+                {
+                    resolvedMonth = papalResult.Month;
+                }
                 papalHtml = papalResult.Content ?? string.Empty;
-                Preferences.Default.Set("PapalIntentionsHtml", papalHtml);
+                Preferences.Default.Set($"PapalIntentionsHtml_m{resolvedMonth}", papalHtml);
             }
 
             if (parishTask != null)
@@ -306,13 +311,17 @@ public partial class FullMeditationPage : ContentPage, IQueryAttributable
                 var parishResult = await parishTask;
                 if (parishResult.isSuccess && parishResult.Data != null)
                 {
+                    if (parishResult.Data.Month is >= 1 and <= 12)
+                    {
+                        resolvedMonth = parishResult.Data.Month;
+                    }
                     parishName = string.IsNullOrWhiteSpace(parishResult.Data.ParishName) ? parishName : parishResult.Data.ParishName;
                     parishHtml = parishResult.Data.Content ?? string.Empty;
-                    Preferences.Default.Set($"ParishIntentions_{_userParishId}", parishHtml);
+                    Preferences.Default.Set($"ParishIntentions_{_userParishId}_m{resolvedMonth}", parishHtml);
                 }
             }
 
-            await this.ShowPopupAsync(new ParishIntentionsPopup(papalHtml, hasParish, parishName, parishHtml));
+            await this.ShowPopupAsync(new ParishIntentionsPopup(papalHtml, hasParish, parishName, parishHtml, resolvedMonth));
         }
         finally
         {

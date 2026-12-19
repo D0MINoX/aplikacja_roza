@@ -4,7 +4,10 @@
              x:Class="MauiApp1.Views.AdminRosariesPage"
              Title="Wybierz różę"
              BackgroundColor="{DynamicResource Primary}">
-    <ScrollView Padding="12">
-        <VerticalStackLayout x:Name="RosariesContainer" Spacing="8"/>
-    </ScrollView>
+    <Grid>
+        <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
+        <ScrollView Padding="12">
+            <VerticalStackLayout x:Name="RosariesContainer" Spacing="8"/>
+        </ScrollView>
+    </Grid>
 </ContentPage>
