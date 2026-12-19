@@ -49,6 +49,22 @@ internal static class RosaryCycle
         !ExpireIfDue(today);
 
     /// <summary>
+    /// Sprawdza bez modyfikowania preferencji, czy istnieje aktywna, niewygasła tajemnica do przywrócenia na starcie aplikacji.
+    /// </summary>
+    /// <param name="today">Aktualna data porównywana z zaplanowanym terminem resetu cyklu.</param>
+    /// <returns><c>true</c>, jeżeli zapisaną tajemnicę można przywrócić bez wywołania resetu; w przeciwnym razie <c>false</c>.</returns>
+    internal static bool HasRestorableMystery(DateTime today)
+    {
+        if (string.IsNullOrEmpty(SavedMystery) || !Preferences.Default.Get(RestoreKey, true))
+        {
+            return false;
+        }
+
+        long scheduled = Preferences.Default.Get(ResetDateKey, 0L);
+        return scheduled == 0 || today.Date.Ticks < scheduled;
+    }
+
+    /// <summary>
     /// Sprawdza, czy bieżąca data osiągnęła lub przekroczyła zaplanowany w <see cref="Preferences"/> dzień resetu cyklu różańcowego (<c>RosaryCycleResetDate</c>).
     /// Jeśli termin nadszedł, wyłącza flagę przywracania kalendarza i usuwa klucz daty resetu, przygotowując aplikację na rozpoczęcie nowej tajemnicy w nowym miesiącu.
     /// </summary>

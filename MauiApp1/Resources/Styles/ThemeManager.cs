@@ -1,4 +1,6 @@
-﻿using MauiApp1.Resources.Styles;
+﻿using MauiApp1;
+using MauiApp1.Resources.Styles;
+using MauiApp1.Services;
 
 /// <summary>
 /// Statyczny menedżer motywów wizualnych aplikacji „Różańcowy Szlak”.
@@ -17,6 +19,12 @@ public static class ThemeManager
     public static void ApplySavedTheme()
     {
         string themeName = Preferences.Get(ThemeKey, "Radosne");
+        if (RosaryCycle.HasRestorableMystery(DateTime.Today) &&
+            MainPage.FindPartForMystery(RosaryCycle.SavedMystery) is { } restoredPart)
+        {
+            themeName = restoredPart;
+        }
+
         bool mainThemeName = Preferences.Get(MainThemeKey, false);
         ApplyTheme(themeName);
         ApplyMainTheme(mainThemeName);

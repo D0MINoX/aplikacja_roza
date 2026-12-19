@@ -84,7 +84,53 @@ namespace MauiApp1
             _authService = authService;
             _rosaryService = rosaryService;
             _errorService = errorService;
-            _firstload = true;
+
+            UpdateBackgroundImage();
+
+            if (ResetExpiredCalendar())
+            {
+                _firstload = false;
+            }
+            else if (TryRestoreCalendar())
+            {
+                _firstload = false;
+                _resetMenuOnReturn = false;
+            }
+            else
+            {
+                _firstload = true;
+            }
+        }
+
+        /// <summary>
+        /// Wyszukuje nazwę części różańca, do której należy podana tajemnica.
+        /// </summary>
+        /// <param name="fullDescription">Pełny opis tajemnicy różańcowej.</param>
+        /// <returns>Nazwa części różańca lub <see langword="null"/>, jeśli nie znaleziono dopasowania.</returns>
+        internal static string? FindPartForMystery(string? fullDescription)
+        {
+            if (string.IsNullOrEmpty(fullDescription))
+            {
+                return null;
+            }
+
+            foreach (var (part, mysteries) in _itemsMap)
+            {
+                if (mysteries.Any(mystery =>
+                    string.Equals(mystery.FullDescription, fullDescription, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return part;
+                }
+            }
+
+            return null;
+        }
+
+        private void UpdateBackgroundImage()
+        {
+            background.Source = Preferences.Get("app_main_theme", false)
+                ? "mainpagebackgrounddark.jpg"
+                : "mainpagebackground.png";
         }
 
         /// <summary>
@@ -94,6 +140,34 @@ namespace MauiApp1
         protected override async void OnAppearing()
         {
             base.OnAppearing();
+
+            UpdateBackgroundImage();
+
+            if (Window is { } window && _observedWindow == null)
+            {
+                _observedWindow = window;
+                window.Resumed += OnWindowResumed;
+            }
+
+            bool expired = ResetExpiredCalendar();
+            if (!expired)
+            {
+                if (!CalendarContainer.IsVisible && TryRestoreCalendar())
+                {
+                    _resetMenuOnReturn = false;
+                }
+                else if (_resetMenuOnReturn)
+                {
+                    _resetMenuOnReturn = false;
+                    ResetRosaryMenu();
+                }
+
+                string? activePart = CalendarContainer.IsVisible ? _calendarPart : _selectedPart;
+                if (!string.IsNullOrEmpty(activePart))
+                {
+                    ThemeManager.SetTheme(activePart);
+                }
+            }
 
             if (string.IsNullOrEmpty(_authService.Token))
             {
@@ -105,36 +179,15 @@ namespace MauiApp1
             {
                 return;
             }
-            if (Window is { } window && _observedWindow == null)
-            {
-                _observedWindow = window;
-                window.Resumed += OnWindowResumed;
-            }
 
-            if (Preferences.Get("app_main_theme", false))
+            if (expired || CalendarContainer.IsVisible)
             {
-                background.Source = "mainpagebackgrounddark.jpg";
-            }
-            else
-            {
-                background.Source = "mainpagebackground.png";
+                await CrashReportService.PromptAndSendPendingCrashAsync(this, _errorService);
+                return;
             }
 
             bool firstLoad = _firstload;
             _firstload = false;
-            if (ResetExpiredCalendar())
-            {
-                await CrashReportService.PromptAndSendPendingCrashAsync(this, _errorService);
-                return;
-            }
-
-            if (!CalendarContainer.IsVisible && TryRestoreCalendar())
-            {
-                _resetMenuOnReturn = false;
-                await CrashReportService.PromptAndSendPendingCrashAsync(this, _errorService);
-                return;
-            }
-
             if (firstLoad)
             {
                 _transitionInProgress = true;
@@ -146,18 +199,6 @@ namespace MauiApp1
                 {
                     _transitionInProgress = false;
                 }
-            }
-
-            if (_resetMenuOnReturn)
-            {
-                _resetMenuOnReturn = false;
-                ResetRosaryMenu();
-            }
-
-            string? activePart = CalendarContainer.IsVisible ? _calendarPart : _selectedPart;
-            if (!string.IsNullOrEmpty(activePart))
-            {
-                ThemeManager.SetTheme(activePart);
             }
 
             await CrashReportService.PromptAndSendPendingCrashAsync(this, _errorService);
