@@ -94,9 +94,16 @@ namespace MauiApp1
         protected override async void OnAppearing()
         {
             base.OnAppearing();
-            if (Handler?.MauiContext?.Services.GetService<PushNotificationService>() is { } pushService)
+
+            if (string.IsNullOrEmpty(_authService.Token))
             {
-                _ = pushService.ConsumePendingNavigationAsync();
+                await _authService.CheckAndSetTokenAsync();
+            }
+
+            if (Handler?.MauiContext?.Services.GetService<PushNotificationService>() is { } pushService &&
+                await pushService.ConsumePendingNavigationAsync())
+            {
+                return;
             }
             if (Window is { } window && _observedWindow == null)
             {

@@ -90,15 +90,19 @@ namespace MauiApp1.Services
         {
             public int ParishId { get; set; }
             public string ParishName { get; set; } = string.Empty;
+            public int Month { get; set; }
             public string Content { get; set; } = string.Empty;
         }
 
         /// <summary>
         /// Pobiera treść intencji parafialnych (HTML) dla wskazanej parafii z endpointu <c>api/Parish/intentions/{parishId}</c>.
+        /// Gdy <paramref name="month"/> jest <c>null</c>, API automatycznie zwraca intencję dla bieżącego miesiąca.
         /// </summary>
-        public async Task<(bool isSuccess, ParishIntentionsDto? Data, string? ErrorMessage)> GetParishIntentionsAsync(int parishId)
+        public async Task<(bool isSuccess, ParishIntentionsDto? Data, string? ErrorMessage)> GetParishIntentionsAsync(int parishId, int? month = null)
         {
-            string url = $"api/Parish/intentions/{parishId}";
+            string url = month.HasValue
+                ? $"api/Parish/intentions/{parishId}?month={month.Value}"
+                : $"api/Parish/intentions/{parishId}";
             try
             {
                 var response = await _httpClient.GetAsync(url);
@@ -118,14 +122,16 @@ namespace MauiApp1.Services
         }
 
         /// <summary>
-        /// Zapisuje treść intencji parafialnych (HTML) dla wskazanej parafii przez endpoint <c>PUT api/Parish/intentions/{parishId}</c>.
+        /// Zapisuje treść intencji parafialnych (HTML) dla wskazanej parafii i miesiąca (1–12) przez endpoint <c>PUT api/Parish/intentions/{parishId}</c>.
         /// </summary>
-        public async Task<(bool isSuccess, string? ErrorMessage)> UpdateParishIntentionsAsync(int parishId, string content)
+        public async Task<(bool isSuccess, string? ErrorMessage)> UpdateParishIntentionsAsync(int parishId, string content, int? month = null)
         {
-            string url = $"api/Parish/intentions/{parishId}";
+            string url = month.HasValue
+                ? $"api/Parish/intentions/{parishId}?month={month.Value}"
+                : $"api/Parish/intentions/{parishId}";
             try
             {
-                var response = await _httpClient.PutAsJsonAsync(url, new { Content = content ?? string.Empty });
+                var response = await _httpClient.PutAsJsonAsync(url, new { Content = content ?? string.Empty, Month = month });
                 if (response.IsSuccessStatusCode)
                 {
                     return (true, null);
@@ -142,42 +148,51 @@ namespace MauiApp1.Services
 
         public sealed class PapalIntentionsDto
         {
+            public int Month { get; set; }
             public string Content { get; set; } = string.Empty;
         }
 
         /// <summary>
-        /// Pobiera globalną treść intencji papieskich (HTML) z publicznego endpointu <c>GET api/Parish/papal-intentions</c>.
+        /// Pobiera treść intencji papieskich (HTML) z publicznego endpointu <c>GET api/Parish/papal-intentions</c>.
+        /// Gdy <paramref name="month"/> jest <c>null</c>, API automatycznie zwraca intencję dla bieżącego miesiąca.
         /// </summary>
-        public async Task<(bool isSuccess, string Content, string? ErrorMessage)> GetPapalIntentionsAsync()
+        public async Task<(bool isSuccess, string Content, int Month, string? ErrorMessage)> GetPapalIntentionsAsync(int? month = null)
         {
-            const string url = "api/Parish/papal-intentions";
+            string url = month.HasValue
+                ? $"api/Parish/papal-intentions?month={month.Value}"
+                : "api/Parish/papal-intentions";
             try
             {
                 var response = await _httpClient.GetAsync(url);
                 if (response.IsSuccessStatusCode)
                 {
                     var data = await response.Content.ReadFromJsonAsync<PapalIntentionsDto>();
-                    return (true, data?.Content ?? string.Empty, null);
+                    int resolvedMonth = data?.Month is >= 1 and <= 12
+                        ? data.Month
+                        : (month ?? DateTime.Now.Month);
+                    return (true, data?.Content ?? string.Empty, resolvedMonth, null);
                 }
 
                 var errorContent = await response.Content.ReadAsStringAsync();
-                return (false, string.Empty, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent);
+                return (false, string.Empty, month ?? DateTime.Now.Month, string.IsNullOrWhiteSpace(errorContent) ? $"Błąd serwera: {response.StatusCode}" : errorContent);
             }
             catch (Exception ex)
             {
-                return (false, string.Empty, $"Błąd połączenia: {ex.Message}");
+                return (false, string.Empty, month ?? DateTime.Now.Month, $"Błąd połączenia: {ex.Message}");
             }
         }
 
         /// <summary>
-        /// Zapisuje globalną treść intencji papieskich (HTML) przez endpoint <c>PUT api/Parish/papal-intentions</c> (tylko administrator).
+        /// Zapisuje treść intencji papieskich (HTML) dla wskazanego miesiąca (1–12) przez endpoint <c>PUT api/Parish/papal-intentions</c> (tylko administrator).
         /// </summary>
-        public async Task<(bool isSuccess, string? ErrorMessage)> UpdatePapalIntentionsAsync(string content)
+        public async Task<(bool isSuccess, string? ErrorMessage)> UpdatePapalIntentionsAsync(string content, int? month = null)
         {
-            const string url = "api/Parish/papal-intentions";
+            string url = month.HasValue
+                ? $"api/Parish/papal-intentions?month={month.Value}"
+                : "api/Parish/papal-intentions";
             try
             {
-                var response = await _httpClient.PutAsJsonAsync(url, new { Content = content ?? string.Empty });
+                var response = await _httpClient.PutAsJsonAsync(url, new { Content = content ?? string.Empty, Month = month });
                 if (response.IsSuccessStatusCode)
                 {
                     return (true, null);

@@ -2,24 +2,73 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:mauiapp1="clr-namespace:MauiApp1"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MauiApp1.Views.MyRosariesListPage"
              Title="Lista Róż"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{DynamicResource Primary}">
     
-    <Grid RowDefinitions="auto,*,auto,auto,auto,auto">
+    <Grid RowDefinitions="auto,auto,*,auto,auto,auto,auto">
         <Label x:Name="Ref" BackgroundColor="{DynamicResource Text}" IsEnabled="False" IsVisible="False" />
-        <Grid ColumnDefinitions="auto,*" Grid.Row="0"  Style="{StaticResource Head}">
-            
+        <Label x:Name="RefTertiary" BackgroundColor="{DynamicResource Tertiary}" IsEnabled="False" IsVisible="False" />
+
+        <Grid ColumnDefinitions="auto,*" Grid.Row="0" Style="{StaticResource Head}">
             <Label Grid.Column="1" Style="{StaticResource HeaderLabel}">
                 Lista Róż
             </Label>
         </Grid>
-        <ScrollView Grid.Row="1">
+
+        <!-- Kafelek czatu dla zelatorów głównych (rola 1) i administratorów (rola 0) -->
+        <Border Grid.Row="1"
+                x:Name="LeaderChatCard"
+                IsVisible="False"
+                Style="{StaticResource ListElement}"
+                Margin="10,0,10,8"
+                Padding="14,12">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="LeaderChat_Tapped" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" InputTransparent="True">
+                <Image Grid.Column="0"
+                       Source="chat.png"
+                       WidthRequest="26"
+                       HeightRequest="26"
+                       VerticalOptions="Center"
+                       InputTransparent="True">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference RefTertiary}, Path=BackgroundColor}" />
+                    </Image.Behaviors>
+                </Image>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center" InputTransparent="True">
+                    <Label Text="Czat zelatorów głównych"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="{DynamicResource Text}"
+                           InputTransparent="True" />
+                    <Label Text="Wspólna rozmowa zelatorów głównych i administratorów"
+                           FontSize="12"
+                           TextColor="{DynamicResource FadedText}"
+                           LineBreakMode="TailTruncation"
+                           InputTransparent="True" />
+                </VerticalStackLayout>
+                <Image Grid.Column="2"
+                       Source="right_arrow.png"
+                       WidthRequest="18"
+                       HeightRequest="18"
+                       VerticalOptions="Center"
+                       InputTransparent="True">
+                    <Image.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference Ref}, Path=BackgroundColor}" />
+                    </Image.Behaviors>
+                </Image>
+            </Grid>
+        </Border>
+
+        <ScrollView Grid.Row="2">
             <VerticalStackLayout x:Name="RosariesContainer"/>
         </ScrollView>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*,*" IsVisible="False" x:Name="SendOptionsGrid">
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" IsVisible="False" x:Name="SendOptionsGrid">
             <Border Grid.Column="0" Style="{StaticResource NavButton}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="ConfirmSend_Tapped"/>
@@ -38,7 +87,7 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="3" x:Name="ResumeSmsQueueButton" IsVisible="False" Style="{StaticResource NavButton}" BackgroundColor="{DynamicResource Secondary}">
+        <Border Grid.Row="4" x:Name="ResumeSmsQueueButton" IsVisible="False" Style="{StaticResource NavButton}" BackgroundColor="{DynamicResource Secondary}">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="ResumeSmsQueue_Tapped"/>
             </Border.GestureRecognizers>
@@ -47,7 +96,7 @@
             </Label>
         </Border>
 
-        <Border Grid.Row="4" x:Name="SendMessage" IsVisible="False" Style="{StaticResource NavButton}">
+        <Border Grid.Row="5" x:Name="SendMessage" IsVisible="False" Style="{StaticResource NavButton}">
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="Send_Tapped"/>
             </Border.GestureRecognizers>
@@ -56,7 +105,7 @@
             </Label>
         </Border>
 
-        <mauiapp1:BottomMenu Grid.Row="5"></mauiapp1:BottomMenu>
+        <mauiapp1:BottomMenu Grid.Row="6"></mauiapp1:BottomMenu>
     </Grid>
     
 </ContentPage>

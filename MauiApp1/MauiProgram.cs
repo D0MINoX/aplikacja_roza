@@ -112,11 +112,16 @@ namespace MauiApp1
             builder.Logging.AddDebug();
 #endif
 
+#if ANDROID
+            builder.Services.AddSingleton<IPushTokenProvider, MauiApp1.Platforms.Android.AndroidPushTokenProvider>();
+#else
             builder.Services.AddSingleton<IPushTokenProvider, NullPushTokenProvider>();
+#endif
             builder.Services.AddSingleton<PushNotificationService>();
             builder.Services.AddSingleton<AuthService>();
             builder.Services.AddSingleton<ParishService>();
             builder.Services.AddSingleton<MessagesService>();
+            builder.Services.AddSingleton<LeaderChatService>();
             builder.Services.AddSingleton<MeditationsService>();
             builder.Services.AddSingleton<MeditationAudioService>();
             builder.Services.AddSingleton<RosaryService>();
@@ -146,6 +151,7 @@ namespace MauiApp1
             builder.Services.AddTransient<MeditationAudioUploadPage>();
             builder.Services.AddTransient<ChangeUserPrivilagiesPage>();
             builder.Services.AddTransient<MessagesPage>();
+            builder.Services.AddTransient<LeaderChatPage>();
             builder.Services.AddTransient<MyRosariesListPage>();
             builder.Services.AddTransient<ParishAddPage>();
             builder.Services.AddTransient<ParishIntentionsPage>();

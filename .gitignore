@@ -380,3 +380,6 @@ appsettings*.local.json
 /installer.iss
 /installer-out
 /audio_rosary
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json

@@ -13,7 +13,14 @@
     		<action android:name="android.intent.action.TTS_SERVICE" />
   		</intent>
 	</queries>
-<application android:allowBackup="false" android:icon="@mipmap/appicon"></application>
+	<application android:allowBackup="false" android:icon="@mipmap/appicon">
+		<meta-data
+			android:name="com.google.firebase.messaging.default_notification_channel_id"
+			android:value="rosary_messages" />
+		<meta-data
+			android:name="com.google.firebase.messaging.default_notification_icon"
+			android:resource="@mipmap/appicon" />
+	</application>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
